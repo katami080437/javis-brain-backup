@@ -88,6 +88,12 @@ function taoMaKP() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const s = [..
 
 // CSKH: khoá link bàn giao (chuỗi "kid.K") bọc bằng khoá mật khẩu
 async function bocChuoi(str, wrap) { const iv = C.ngauNhien(12); return {iv: C.b64(iv), ct: C.b64(new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, wrap, new TextEncoder().encode(str))))}; }
+// khoá CSKH: chuỗi cũ "kid.K" hoặc JSON {k, goi}; đưa sang form qua # (khoá gọi mã base64url)
+function hashCs(s) {
+  if (!s.startsWith('{')) return s;
+  const o = JSON.parse(s);
+  return o.k + (o.goi ? '~' + btoa(unescape(encodeURIComponent(JSON.stringify(o.goi)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : '');
+}
 async function moChuoi(boc, wrap) { return new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: C.unb64(boc.iv)}, wrap, C.unb64(boc.ct))); }
 // ---------- khởi động ----------
 async function khoiDong() {
@@ -109,7 +115,7 @@ async function khoiDong() {
   if (((me.role === 'chu' || me.role === 'quanly') && !S.privChu) || (me.role === 'bacsi' && !S.privLs) || (me.role === 'cskh' && !S.csK)) {
     if (!S.wrap || !(await moKhoaCaNhan(k))) return manMoKhoa();
   }
-  ({chu: manChu, tele: manTele, letan: manLeTan, ketoan: manKeToan, bacsi: manBacSi, quanly: manQuanLy, cskh: () => { if (!me.bg_token) return man(card(loi('Tài khoản CSKH chưa gắn form, báo chủ tạo lại.'))); location.replace(`/bg/${me.bg_token}#${S.csK}`); }, kho: () => khungThe([['Phiếu kho', manPhieuKho], ['Mật khẩu', () => manDoiMatKhau(false)]])})[me.role]();
+  ({chu: manChu, tele: manTele, letan: manLeTan, ketoan: manKeToan, bacsi: manBacSi, quanly: manQuanLy, cskh: () => { if (!me.bg_token) return man(card(loi('Tài khoản CSKH chưa gắn form, báo chủ tạo lại.'))); location.replace(`/bg/${me.bg_token}#${hashCs(S.csK)}`); }, kho: () => khungThe([['Phiếu kho', manPhieuKho], ['Mật khẩu', () => manDoiMatKhau(false)]])})[me.role]();
 }
 async function moKhoaCaNhan(k) {
   try {
@@ -365,10 +371,23 @@ async function manBatOtpMa() {
 }
 
 // ---------- khung có thẻ ----------
+const ICON_TAB = {'Tra cứu': '🔎', 'Chờ ghép': '🧩', 'Nạp dữ liệu': '📥', 'Theo ngày': '📅', 'Ngày': '📅', 'Số tổng': '📊', 'Chấm ghi âm': '🎙️', 'Bàn giao': '🤝',
+  'Kho': '📦', 'Phiếu kho': '🧾', 'Thu chi': '💰', 'Cài đặt': '⚙️', 'Dịch vụ': '💉', 'Ghi hồ sơ': '📝', 'Khách đến': '🚶', 'Lịch hẹn': '🗓️', 'Mã KH': '🏷️',
+  'Mật khẩu': '🔑', 'Nhân sự': '👥', 'Nhật ký': '📜', 'Số tiền': '💵', 'Thu tiền': '💳', 'Tiền khách của tôi': '💵', 'Người dùng': '👤'};
 function khungThe(tabs) {
   let hien = 0;
+  const chon = i => { hien = i; document.querySelector('.menu-phu')?.remove(); ve(); scrollTo(0, 0); };
+  const o = (t, i) => h('button', {type: 'button', class: i === hien ? 'on' : '', onclick: () => chon(i)},
+    h('span', {class: 'ic', text: ICON_TAB[t[0]] || '•'}), h('span', {class: 'nh', text: t[0]}));
+  const moTatCa = () => {
+    const nen = h('div', {class: 'menu-phu', onclick: e => { if (e.target === nen) nen.remove(); }},
+      h('div', {class: 'menu-bang'}, h('div', {class: 'menu-dau'}, h('b', {text: 'Tất cả mục'}), h('button', {type: 'button', class: 'menu-dong', text: '✕', onclick: () => nen.remove()})),
+        h('div', {class: 'menu-luoi'}, tabs.map(o))));
+    document.body.append(nen);
+  };
   const ve = () => {
-    $nav.replaceChildren(...tabs.map((t, i) => h('button', {type: 'button', class: i === hien ? 'on' : '', text: t[0], onclick: () => { hien = i; ve(); }})));
+    $nav.replaceChildren(...tabs.map(o), tabs.length > 4 ? h('button', {type: 'button', class: 'tat-ca', onclick: moTatCa}, h('span', {class: 'ic', text: '☰'}), h('span', {class: 'nh', text: 'Tất cả'})) : '');
+    $nav.querySelector('.on')?.scrollIntoView({inline: 'center', block: 'nearest'});
     const nd = tabs[hien][1]();
     if (nd instanceof Promise) { man(card('Đang tải...')); nd.then(x => x && man(...[x].flat())).catch(e => man(card(loi(e.message)))); }
     else man(...[nd].flat());
@@ -609,12 +628,12 @@ function manHoSo() {
     for (const g of m.values()) g.ten ||= TEN_HIEN.get(chuanMa(g.ma));
     nhom = [...m.values()].sort((a, b) => b.cuoi - a.cuoi);
     for (const g of nhom) g.timKiem = [g.ma, g.ten, g.sdt].join(' ').toLowerCase();
-    tim.classList.remove('hidden'); csv.classList.toggle('hidden', !duLieu.length);
+    tim.classList.remove('hidden'); the2.classList.remove('cho-kq'); csv.classList.toggle('hidden', !duLieu.length);
     ve();
     if (!nhom.length) kq.append(h('p', {class: 'sub', text: 'Không có phiếu nào trong khoảng này.'}));
     else kq.prepend(h('p', {class: 'muted', text: `${duLieu.length} phiếu, ${nhom.length} khách.`}));
   })), csv);
-  return [card(f), card(tim, kq)];
+  const the2 = card(tim, kq); the2.classList.add('cho-kq'); return [card(f), the2];
 }
 function taiCSV(duLieu, f) {
   if (!confirm('File CSV chứa SĐT, tên khách ở dạng đọc được. Chỉ lưu trên máy của chủ và xoá sau khi dùng. Tiếp tục?')) return;
@@ -669,7 +688,14 @@ async function manNhanSu() {
     const dl = await api('GET', '/api/bg-ql');
     if (!dl.khoa) throw new Error('Chưa bật khoá bàn giao (tab Bàn giao)');
     const {k} = await C.moNiemPhong(dl.khoa.env, 'chu', S.privChu);
-    return bocChuoi(`${dl.khoa.kid}.${k}`, d.wrap);
+    let g = await api('GET', '/api/bg-ql/goi');
+    if (!g.pub) { // lần đầu: tạo khoá gọi (SĐT cho nút Gọi/Zalo của CSKH), khoá bí mật niêm phong cho chủ
+      const kp = await C.taoCapKhoa();
+      await api('POST', '/api/bg-ql/goi', {pub: await C.xuatCongKhai(kp.publicKey), priv_env: await C.niemPhongKhoaBiMat(kp.privateKey, {chu: S.pubs.chu})});
+      g = await api('GET', '/api/bg-ql/goi');
+    }
+    const priv = await C.moKhoaBiMatDaNiemPhong(g.priv_env, 'chu', S.privChu);
+    return bocChuoi(JSON.stringify({k: `${dl.khoa.kid}.${k}`, goi: await crypto.subtle.exportKey('jwk', priv)}), d.wrap);
   };
   const bocCho = async (role, d) => role === 'bacsi' ? bocChoBacSi(d) : role === 'quanly' ? C.bocKhoa(S.privChu, d.wrap) : role === 'cskh' ? bocChoCs(d) : undefined;
   const f = h('form', {}, h('h2', {text: 'Thêm nhân sự'}),
@@ -1584,6 +1610,23 @@ function chuThanhMau(txt, cu) {
   });
 }
 const TEN_VAI = {tele: 'Tele', le_tan: 'Lễ tân', dv: 'Tư vấn', dd: 'Điều dưỡng', cskh: 'CSKH'};
+// chủ bật Mini App: dán token bot riêng (khuyên dùng bot tên trung tính) hoặc dùng bot hiện tại
+function theTgCaiDat() {
+  const kq = h('div', {}), oTok = h('input', {type: 'password', placeholder: 'Token bot từ BotFather (dạng 123456:ABC...)', autocomplete: 'off'});
+  const ve = async () => {
+    try {
+      const c = await api('GET', '/api/chu/tg-mini');
+      kq.replaceChildren(c.bat ? h('p', {class: 'sub', text: `Đang bật trên bot @${c.username}. Gửi nhân viên link https://t.me/${c.username}, họ bấm Start rồi bấm nút "Mở phiếu".`}) : h('p', {class: 'muted', text: 'Chưa bật.'}),
+        h('div', {}, oTok), h('div', {class: 'row'},
+          h('button', {type: 'button', class: 'btn small', text: 'Bật bằng bot này', onclick: () => luu({token: oTok.value})}),
+          c.bot_cu ? h('button', {type: 'button', class: 'btn small sec', text: 'Dùng bot hiện tại của app', onclick: () => luu({bot_cu: true})}) : null,
+          c.bat ? h('button', {type: 'button', class: 'btn small sec', text: 'Tắt', onclick: () => confirm('Tắt? Nhân viên sẽ không mở được form từ Telegram.') && luu({tat: true})}) : null));
+    } catch (e) { kq.replaceChildren(loi(e.message)); }
+  };
+  const luu = async b => { try { await api('POST', '/api/chu/tg-mini', b); oTok.value = ''; await ve(); } catch (e) { alert(e.message); } };
+  ve();
+  return h('details', {open: true}, h('summary', {text: 'Cài đặt bot Mini App (chỉ chủ)'}), kq);
+}
 async function manBanGiao() {
   let ngay = '', dl = null, K = null;
   const noi = h('div', {});
@@ -1593,9 +1636,17 @@ async function manBanGiao() {
     if (dl.khoa) { try { const {k} = await C.moNiemPhong(dl.khoa.env, 'chu', S.privChu); K = {raw: k, key: await crypto.subtle.importKey('raw', unb64u(k), 'AES-GCM', false, ['encrypt', 'decrypt'])}; } catch {} }
     for (const x of dl.ds) x.nd = await giai(x.env_k);
     for (const x of dl.cho_thu || []) x.nd = await giai(x.env_k);
+    for (const x of dl.bo_sung || []) x.nd = await giai(x.env_k);
     for (const x of dl.hoan || []) { x.nd = await giai(x.env_k); x.duyet = await giai(x.duyet_k); x.chi = await giai(x.chi_k); }
+    // đổi khoá: niêm phong lại khoá mới cho các máy Telegram đã duyệt (máy chủ không làm thay được)
+    const cu = K ? dl.link.filter(l => l.tg && !l.thu_hoi && l.tg_pub && l.tg_kid !== dl.khoa.kid) : [];
+    if (cu.length) try {
+      const ds = []; for (const l of cu) ds.push({token: l.token, k_env: await niemTg(l.tg_pub)});
+      await api('POST', '/api/bg-ql/tg-niem', {kid: dl.khoa.kid, ds}); for (const l of cu) l.tg_kid = dl.khoa.kid;
+    } catch {}
     ve();
   };
+  const niemTg = async pub => C.niemPhong({k: `${dl.khoa.kid}.${K.raw}`}, {tb: await C.nhapCongKhai(JSON.parse(pub))});
   const taoKhoa = async () => {
     const raw = C.ngauNhien(32);
     await api('POST', '/api/bg-ql/khoa', {env: await C.niemPhong({k: b64u(raw)}, {chu: S.pubs.chu})});
@@ -1614,12 +1665,12 @@ async function manBanGiao() {
     const f = h('form', {});
     f.replaceChildren(h('div', {class: 'row'},
       h('div', {}, truong('Tên link (ai dùng)', nhap('ten', {placeholder: 'vd Tele Team 1, Tư vấn Lan'}))),
-      h('div', {}, truong('Loại', h('select', {name: 'vai'}, h('option', {value: 'tele', text: 'Tele bàn giao khách'}), h('option', {value: 'cskh', text: 'CSKH đặt lịch tái khám'}), h('option', {value: 'le_tan', text: 'Lễ tân tiếp nhận khách'}), h('option', {value: 'dv', text: 'Tư vấn bàn giao dịch vụ'}), h('option', {value: 'dd', text: 'Điều dưỡng (upsale, sản phẩm, tái khám)'}))))),
+      h('div', {}, truong('Loại', h('select', {name: 'vai'}, h('option', {value: 'tele', text: 'Tele bàn giao khách'}), h('option', {value: 'le_tan', text: 'Lễ tân tiếp nhận khách'}), h('option', {value: 'dv', text: 'Tư vấn bàn giao dịch vụ'}), h('option', {value: 'dd', text: 'Điều dưỡng (upsale, sản phẩm, tái khám)'}))))),
       nutGui('Tạo link', () => chay(f, async () => { const r = await api('POST', '/api/bg-ql/link', {ten: giaTri(f, 'ten'), vai: f.elements.vai.value}); await tai(); if (K) chep(r.token); })));
     // mỗi người 1 link: tên khoá cứng, nhân viên không gõ sai tên
     const fr = h('form', {});
     const oDs = h('textarea', {rows: 8, placeholder: 'Mỗi dòng 1 người'});
-    const oVaiR = h('select', {}, h('option', {value: 'tele', text: 'Tele bàn giao khách'}), h('option', {value: 'cskh', text: 'CSKH đặt lịch tái khám'}), h('option', {value: 'le_tan', text: 'Lễ tân tiếp nhận khách'}), h('option', {value: 'dv', text: 'Tư vấn bàn giao dịch vụ'}), h('option', {value: 'dd', text: 'Điều dưỡng (upsale, sản phẩm, tái khám)'}));
+    const oVaiR = h('select', {}, h('option', {value: 'tele', text: 'Tele bàn giao khách'}), h('option', {value: 'le_tan', text: 'Lễ tân tiếp nhận khách'}), h('option', {value: 'dv', text: 'Tư vấn bàn giao dịch vụ'}), h('option', {value: 'dd', text: 'Điều dưỡng (upsale, sản phẩm, tái khám)'}));
     const goiY = () => { oDs.value = (dl.goi_y?.[oVaiR.value] || []).join('\n'); };
     oVaiR.onchange = goiY; goiY();
     fr.replaceChildren(h('p', {class: 'sub', text: 'Mỗi người 1 link riêng, tên điền sẵn và khoá lại nên không ai gõ sai tên hay gửi hộ tên người khác. Người đã có link riêng sẽ được bỏ qua.'}),
@@ -1628,7 +1679,7 @@ async function manBanGiao() {
         const r = await api('POST', '/api/bg-ql/link', {vai: oVaiR.value, ds: oDs.value.split('\n')});
         await tai(); alert(`Đã tạo ${r.tao} link riêng.${r.bo.length ? ' Bỏ qua vì đã có: ' + r.bo.join(', ') : ''} Bấm "Chép tất cả link riêng" để gửi.`); })));
     const chepHet = async () => {
-      const ds = dl.link.filter(l => !l.thu_hoi && l.nguoi);
+      const ds = dl.link.filter(l => !l.thu_hoi && l.nguoi && l.vai !== 'cskh');
       if (!ds.length) return alert('Chưa có link riêng nào.');
       const txt = ds.map(l => `${l.nguoi} (${TEN_VAI[l.vai].toLowerCase()}): ${lienKet(l.token)}`).join('\n');
       try { await navigator.clipboard.writeText(txt); alert(`Đã chép ${ds.length} link, mỗi dòng 1 người. Gửi RIÊNG từng dòng cho đúng người (nhắn riêng, không dán vào nhóm).`); } catch { prompt('Chép:', txt); }
@@ -1640,10 +1691,13 @@ async function manBanGiao() {
       truong('Lễ tân gửi xong, bot báo vào nhóm (chỉ mã KH, tên lễ tân, tele, tư vấn; không có tên, SĐT khách)', oNhomLt),
       h('p', {class: 'sub', text: 'Tele mở link tele để bàn giao khách. Lễ tân mở link lễ tân khi khách tới: chọn khách tele, chụp CCCD, thu phí. Tư vấn mở link dịch vụ, chọn khách trong danh sách tele của ngày rồi điền phần dịch vụ. Nhân viên chỉ thấy danh sách trong ngày làm việc (từ 19h sang hôm sau), không thấy hồ sơ cũ.'}),
       dl.link.length ? (() => { const dongLink = l => h('div', {class: 'kho-cho kho-dong' + (l.thu_hoi ? ' kho-huy' : '')},
-        h('b', {text: l.ten}), h('span', {class: 'muted', text: ` · ${TEN_VAI[l.vai]}${l.nguoi ? ' · riêng' : ' · dùng chung'} · ${l.luot} lượt${l.gui_cuoi ? ' · gửi cuối ' + gio(l.gui_cuoi) : ''}${l.thu_hoi ? ' · ĐÃ THU HỒI' : ''}`}),
+        h('b', {text: l.ten}), h('span', {class: 'muted', text: ` · ${TEN_VAI[l.vai]}${l.nguoi ? ' · riêng' : ' · dùng chung'}${l.tg ? ' · Telegram: ' + (l.tg_ten || 'đã gắn') : ''} · ${l.luot} lượt${l.gui_cuoi ? ' · gửi cuối ' + gio(l.gui_cuoi) : ''}${l.thu_hoi ? ' · ĐÃ THU HỒI' : ''}`}),
         l.thu_hoi || !l.nguoi ? null : h('input', {class: 'bg-link', readOnly: true, value: lienKet(l.token), onclick: e => e.target.select()}),
         l.thu_hoi ? null : h('div', {class: 'row'},
           h('button', {type: 'button', class: 'btn small', text: 'Chép link', onclick: () => chep(l.token)}),
+          l.tg ? h('button', {type: 'button', class: 'btn small sec', text: 'Gỡ Telegram', onclick: async () => {
+            if (!confirm(`Gỡ Telegram khỏi link "${l.ten}"? Người đó phải xin duyệt lại.`)) return;
+            try { await api('POST', '/api/bg-ql/tg-go', {token: l.token}); tai(); } catch (e) { alert(e.message); } }}) : null,
           h('button', {type: 'button', class: 'btn small sec', text: 'Thu hồi', onclick: async () => {
             if (!confirm(`Thu hồi link "${l.ten}"? Người đang giữ link sẽ không gửi được nữa.`)) return;
             try { await api('POST', '/api/bg-ql/link/thu-hoi', {token: l.token}); tai(); } catch (e) { alert(e.message); } }})));
@@ -1664,6 +1718,41 @@ async function manBanGiao() {
       h('details', {}, h('summary', {text: 'Đổi khoá (khi lộ link hoặc nhân viên nghỉ)'}),
         h('p', {class: 'sub', text: 'Đổi khoá thì MỌI link cũ không mở được danh sách nữa, phải chép link mới gửi lại cho tất cả. Hồ sơ đã gửi vẫn nằm nguyên trong Tra cứu.'}),
         nutGui('Đổi khoá ngay', async () => { if (confirm('Đổi khoá bàn giao? Phải gửi lại link mới cho mọi nhân viên.')) await taoKhoa(); }, true))) : null;
+    // Mini App Telegram: nhân viên mở form trong bot; quản lý duyệt mỗi người 1 lần
+    const khongDauT = x => khongDauVN(x || '').trim();
+    const goiYLink = c => { const ds = dl.link.filter(l => !l.thu_hoi && l.nguoi && l.vai === c.vai_khai), t = khongDauT(c.ten_khai);
+      return ds.find(l => khongDauT(l.nguoi) === t) || ds.find(l => t.endsWith(khongDauT(l.nguoi)) || khongDauT(l.nguoi).endsWith(t.split(' ').pop())); };
+    const dongCho = c => {
+      const g = goiYLink(c), loiC = h('div', {class: 'err'});
+      const MOI = '__moi__', coVai = !!TEN_VAI[c.vai_khai] && c.vai_khai !== 'cskh';
+      const oL = h('select', {}, h('option', {value: '', text: '-- Gắn vào link của ai --'}),
+        coVai ? h('option', {value: MOI, selected: g ? null : true, text: `+ Tạo link mới cho "${c.ten_khai}" (${TEN_VAI[c.vai_khai]})`}) : null,
+        [['tele', 'Telesale'], ['le_tan', 'Lễ tân'], ['dv', 'Tư vấn'], ['dd', 'Điều dưỡng']].map(([v, t]) => h('optgroup', {label: t},
+          dl.link.filter(l => !l.thu_hoi && l.nguoi && l.vai === v).map(l => h('option', {value: l.token, selected: g?.token === l.token || null, text: `${l.nguoi}${l.tg ? ' (đang gắn Telegram khác)' : ''}`})))));
+      return h('div', {class: 'ev hen'},
+        h('b', {text: `${c.ten_khai} · khai bộ phận ${TEN_VAI[c.vai_khai] || c.vai_khai}`}),
+        h('div', {class: 'muted', text: `Telegram: ${c.ten_tg}${c.username ? ' @' + c.username : ' (không có @username)'} · xin lúc ${gio(c.luc)}`}),
+        g ? null : h('div', {class: 'muted', text: coVai ? 'Chưa có link riêng trùng tên: bấm Duyệt là app tự tạo link mới đúng tên và bộ phận này, người đó vào luôn danh sách nhân sự. Nếu thực ra là người cũ khai sai tên, chọn tay link của họ.' : 'Không thấy link riêng trùng tên: chọn tay.'}),
+        oL, loiC, h('div', {class: 'row'},
+          h('button', {type: 'button', class: 'btn small', text: 'Duyệt', onclick: async () => {
+            loiC.textContent = ''; if (!oL.value) return loiC.textContent = 'Chọn link của người này';
+            try {
+              let token = oL.value;
+              if (token === MOI) {
+                const r = await api('POST', '/api/bg-ql/link', {vai: c.vai_khai, ds: [c.ten_khai]});
+                token = r.tokens?.[0];
+                if (!token) throw new Error(`Đã có link tên "${c.ten_khai}" ở bộ phận này: chọn link đó trong danh sách`);
+              }
+              await api('POST', '/api/bg-ql/tg-duyet', {tg_id: c.tg_id, token, k_env: await niemTg(c.pub)}); await tai();
+            } catch (e) { loiC.textContent = e.message; } }}),
+          h('button', {type: 'button', class: 'btn small sec', text: 'Từ chối', onclick: async () => {
+            if (!confirm('Từ chối yêu cầu này?')) return; await api('POST', '/api/bg-ql/tg-tu-choi', {tg_id: c.tg_id}); await tai(); }})));
+    };
+    const theTg = dl.khoa && K ? card(h('h2', {text: `Mở form qua Telegram${dl.tg_cho?.length ? ` · ${dl.tg_cho.length} người chờ duyệt` : ''}`}),
+      h('p', {class: 'sub', text: 'Nhân viên mở bot, bấm nút "Mở phiếu" là vào đúng form của mình, không cần giữ link. Lần đầu họ ghi tên và chọn bộ phận, anh chỉ cần bấm Duyệt (app đã chọn sẵn link trùng tên). Link đã gắn Telegram thì chép ra ngoài cũng không mở được.'}),
+      !dl.tg_bat ? h('p', {class: 'err', text: S.me.role === 'chu' ? 'Chưa bật. Bật ở mục Cài đặt bên dưới.' : 'Chưa bật. Chủ bật ở mục này.'}) : null,
+      (dl.tg_cho || []).map(dongCho),
+      S.me.role === 'chu' ? theTgCaiDat() : null) : null;
     // danh sách trong ngày: ghép tele + tư vấn
     const dv = new Map(dl.ds.filter(x => x.buoc === 'dv' && x.cha_id && (x.vong || 1) === 1).map(x => [x.cha_id, x]));
     const dv2 = new Map(dl.ds.filter(x => x.buoc === 'dv' && x.cha_id && x.vong === 2).map(x => [x.cha_id, x]));
@@ -1733,13 +1822,132 @@ async function manBanGiao() {
         .concat(rieng.map(x => h('div', {class: 'ev den'}, h('b', {text: `${x.nd?.ma_kh || '?'} · Khách không qua tele · ${x.buoc === 'dd' ? (MUC_DD[x.muc] || 'Điều dưỡng') : x.vong === 2 ? 'Vòng 2' : 'Tư vấn'} ${x.nguoi} ${gioPhut(x.luc)}${x.buoc === 'dd' ? thuTxt(x) : ''}`}), truongDs(x.nd))))
         : h('p', {class: 'muted', text: 'Chưa có bàn giao nào.'}),
       h('p', {class: 'sub', text: 'Ảnh, ghi âm gửi kèm xem ở Tra cứu theo mã khách. 21h mỗi ngày bot báo anh nếu còn khách tele chưa có phần tư vấn.'}));
+    // phiếu khách ký: danh mục + hồ sơ bị chặn đóng vì thiếu phiếu
+    const TEN_BP = {le_tan: 'Lễ tân', dv: 'Tư vấn', dd: 'Điều dưỡng'};
+    const hangKy = h('tbody', {});
+    const motKy = (x = {}) => {
+      const oT = h('input', {type: 'text', value: x.ten || '', placeholder: 'vd Phiếu cam kết thủ thuật'});
+      const oV = h('select', {}, h('option', {value: '', text: '- Bộ phận -'}), Object.entries(TEN_BP).map(([v, t]) => h('option', {value: v, text: t, selected: x.vai === v})));
+      const oB = h('input', {type: 'checkbox', checked: x.id ? !!x.bat : true});
+      const tr = h('tr', {}, h('td', {}, oT), h('td', {}, oV), h('td', {}, h('label', {}, oB, ' Bắt buộc')), h('td', {}, h('button', {type: 'button', class: 'btn phu', text: 'Xoá', onclick: () => tr.remove()})));
+      tr.lay = () => ({id: x.id, ten: oT.value.trim(), vai: oV.value, bat: oB.checked});
+      hangKy.append(tr);
+    };
+    (dl.phieu_ky || []).forEach(motKy); if (!(dl.phieu_ky || []).length) motKy();
+    const fKy = h('form', {}, h('table', {class: 'bang'}, h('thead', {}, h('tr', {}, h('th', {text: 'Tên phiếu khách ký'}), h('th', {text: 'Bộ phận chụp'}), h('th', {text: ''}), h('th', {text: ''}))), hangKy),
+      h('button', {type: 'button', class: 'btn phu', text: '+ Thêm phiếu', onclick: () => motKy()}),
+      nutGui('Lưu danh mục phiếu', () => chay(fKy, async () => { await api('POST', '/api/bg-ql/phieu-ky', {ds: [...hangKy.children].map(tr => tr.lay()).filter(x => x.ten)}); await tai(); alert('Đã lưu. Nhân viên mở lại link là thấy ô chụp phiếu mới.'); })));
+    const theKy = card(h('h2', {text: 'Phiếu khách ký (hồ sơ bắt buộc)'}),
+      h('p', {class: 'sub', text: 'Mỗi bộ phận thấy ô chụp các phiếu của mình trên link. Điều dưỡng là người cuối bấm Hoàn thiện hồ sơ: còn thiếu ảnh phiếu bắt buộc thì KHÔNG đóng được, bot báo ngay vào nhóm lễ tân tên người phải bổ sung. Phiếu bắt buộc chỉ tính khi khách có qua bộ phận đó.'}),
+      fKy,
+      (dl.bo_sung || []).length ? [h('h3', {text: `Hồ sơ chưa hoàn thiện vì thiếu phiếu (${dl.bo_sung.length})`}),
+        dl.bo_sung.map(r => h('div', {class: 'ev hen'}, h('b', {text: `${r.nd?.ma_kh || '?'} · điều dưỡng ${r.dd} bấm đóng ${gioPhut(r.luc)} ${r.ngay ? r.ngay.split('-').reverse().slice(0, 2).join('/') : ''}`}),
+          h('div', {class: 'muted', text: 'Thiếu: ' + r.thieu.map(t => `${t.ten} (${TEN_BP[t.vai]} ${t.nguoi.join(', ')})`).join('; ')})))] : h('p', {class: 'muted', text: 'Không có hồ sơ nào bị chặn đóng vì thiếu phiếu.'}));
     // mẫu
     const tTele = h('textarea', {rows: 12, text: mauThanhChu(dl.mau.tele)}), tDv = h('textarea', {rows: 12, text: mauThanhChu(dl.mau.dv)}), tLt = h('textarea', {rows: 12, text: mauThanhChu(dl.mau.le_tan || [])});
     const fm = h('form', {}, h('div', {class: 'row'}, h('div', {}, truong('Ô của form tele (mỗi dòng 1 ô)', tTele)), h('div', {}, truong('Ô của form lễ tân', tLt)), h('div', {}, truong('Ô của form tư vấn', tDv))),
       nutGui('Lưu mẫu', () => chay(fm, async () => { await api('POST', '/api/bg-ql/mau', {tele: chuThanhMau(tTele.value, dl.mau.tele), le_tan: chuThanhMau(tLt.value, dl.mau.le_tan || []), dv: chuThanhMau(tDv.value, dl.mau.dv)}); await tai(); alert('Đã lưu mẫu. Nhân viên mở lại link là thấy ô mới.'); })));
     const theMau = card(h('h2', {text: 'Mẫu form'}),
       h('p', {class: 'sub', text: 'Mã KH và người bàn giao luôn có sẵn. Mỗi dòng 1 ô. Dấu * đầu dòng = bắt buộc. Thêm [số], [ngày], [giờ], [dài] hoặc [nhân sự] ở cuối để đổi kiểu ô. Ô chọn: "Kết quả: Chốt làm / Không chốt / Hẹn lại". [nhân sự] lấy danh sách ở Kho > Danh mục.'}), fm);
-    noi.replaceChildren(theKhoa, theLink, dl.khoa && K ? theHoan : null, dl.khoa && K ? theChoThu : null, dl.khoa && K ? theDs : null, theMau);
+    // CSKH: bổ sung SĐT gọi (nút Gọi/Zalo) cho khách cũ, trình duyệt chủ tự mở và niêm phong lại
+    const theGoi = dl.khoa && K ? card(h('h2', {text: 'SĐT cho nút Gọi/Zalo của CSKH'}),
+      h('p', {class: 'sub', text: 'CSKH bấm Gọi hoặc Kết bạn Zalo mà không thấy số trên form. Phiếu mới tự có. Phiếu cũ (1 năm gần nhất) bấm nút dưới để bổ sung. Khoá gọi được tạo khi anh tạo tài khoản CSKH đầu tiên.'}),
+      nutGui('Bổ sung SĐT gọi cho khách cũ', async () => {
+        const g = await api('GET', '/api/bg-ql/goi');
+        if (!g.pub) throw new Error('Chưa có khoá gọi: tạo tài khoản CSKH trước (tab Người dùng)');
+        const pg = {goi: await C.nhapCongKhai(g.pub)}, ds = [];
+        let tong = 0;
+        for (;;) {
+          const {ds: thieu} = await api('GET', '/api/bg-ql/sdt-thieu');
+          if (!thieu.length) break;
+          const lo = [];
+          for (const x of thieu) {
+            let so = '';
+            try { const nd = await C.moNiemPhong(x.env, 'chu', S.privChu); so = String(nd.sdt || layH(nd, 'sdt') || layH(nd, 'dien thoai') || '').replace(/[^\d+]/g, ''); } catch {}
+            // không có số vẫn ghi dấu rỗng để không quét lại mãi
+            lo.push({id: x.id, sdt_goi: await C.niemPhong({sdt: so.length >= 9 ? so : ''}, pg)});
+          }
+          tong += (await api('POST', '/api/bg-ql/sdt-goi', {ds: lo})).n;
+          if (thieu.length < 400) break;
+        }
+        alert(`Đã bổ sung ${tong} khách.`);
+      })) : null;
+    const daDongBo = h('p', {class: 'sub', text: ''});
+    const theCu = dl.khoa && K ? card(h('h2', {text: 'Khách cũ cho CSKH tra cứu'}),
+      h('p', {class: 'sub', text: 'Đưa khách trong kho hồ sơ (Theo ngày) sang mục Tra cứu và Theo ngày của CSKH. Chỉ gửi mã, tên, ngày đến, tên dịch vụ (mã hoá bằng khoá bàn giao). Không gửi tiền, ghi chú, chẩn đoán. SĐT chỉ nằm trong nút Gọi/Zalo. Bấm lại bất cứ lúc nào để cập nhật.'}),
+      daDongBo,
+      nutGui('Đồng bộ khách cũ cho CSKH', async () => {
+        await napTenHien();
+        const r = await api('GET', `/api/chu/phieu?tinh_den=1&tu=2020-01-01&den=${new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)}`);
+        const g = await api('GET', '/api/bg-ql/goi'), pg = g.pub ? {goi: await C.nhapCongKhai(g.pub)} : null;
+        const ngayOf = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 10);
+        const m = new Map();
+        for (const p of r.phieu) {
+          if (p.loai === 'lich_hen' || p.thay_boi) continue;
+          let nd; try { nd = await C.moNiemPhong(p.env, 'chu', S.privChu); if (p.env_phu) nd = {...await C.moNiemPhong(p.env_phu, 'chu', S.privChu), ...nd}; } catch { continue; }
+          const ma = chuanMa(nd.ma_kh || ''); if (!ma) continue;
+          const x = m.get(ma) || {ma, ten: '', so: '', dv: new Set(), ngay: new Map()};
+          x.ten ||= nd.ho_ten || layH(nd, 'ho ten') || '';
+          const so = String(nd.sdt || layH(nd, 'sdt') || '').replace(/[^\d+]/g, ''); if (so.length >= 9) x.so = so;
+          const dv = nd.dich_vu || layH(nd, 'dich vu') || '';
+          if (dv) x.dv.add(String(dv).slice(0, 80));
+          // ngày đến: tin nhóm, khách đến, điều trị, bàn giao (sheet thu tiền chỉ lấy tên dịch vụ, không lấy ngày)
+          if (p.loai !== 'thu_tien' && !p.ghi_am) { const d = p.den_p || ngayOf(p.luc); if (!x.ngay.has(d)) x.ngay.set(d, new Set()); if (dv) x.ngay.get(d).add(String(dv).slice(0, 80)); }
+          m.set(ma, x);
+        }
+        const ds = [...m.values()].filter(x => x.ngay.size);
+        let tong = 0;
+        for (let i = 0; i < ds.length; i += 200) {
+          const lo = [];
+          for (const x of ds.slice(i, i + 200)) {
+            const ten = x.ten || TEN_HIEN.get(x.ma) || '';
+            const cu = [...x.ngay].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([ngay, d]) => ({ngay, dv: [...d].join(', ')}));
+            lo.push({ma: x.ma, ngay: cu.map(c => c.ngay), env_k: await maHoaK({ma_kh: x.ma, truong: [['Họ tên', ten], ['Dịch vụ', [...x.dv].join(', ')]], cu}),
+              sdt_goi: pg && x.so ? await C.niemPhong({sdt: x.so}, pg) : null});
+          }
+          tong += (await api('POST', '/api/bg-ql/cs-cu', {ds: lo})).n;
+          daDongBo.textContent = `Đang gửi... ${tong}/${ds.length}`;
+        }
+        daDongBo.textContent = `Đã đồng bộ ${tong} khách cũ.`;
+        alert(`Đã đồng bộ ${tong} khách cũ sang cho CSKH.`);
+      })) : null;
+    // Nạp hồ sơ CSKH cũ từ Google Sheet (.xlsx tải về máy): đọc và mã hoá ngay trên trình duyệt này, không gửi file đi đâu
+    const baoBang = h('p', {class: 'sub', text: ''}), oBang = h('input', {type: 'file', accept: '.xlsx', multiple: true});
+    const theBang = dl.khoa && K ? card(h('h2', {text: 'Nạp hồ sơ CSKH cũ từ Google Sheet'}),
+      h('p', {class: 'sub', text: 'Mở từng bảng HỒ SƠ CSKH trên Google Sheet, bấm Tệp > Tải xuống > Microsoft Excel (.xlsx), rồi chọn cả 2 file ở đây. App lấy các tab HỒ SƠ KH theo tháng: mã, tên, năm sinh, ngày làm DV, dịch vụ, sản phẩm, ekip, các lần gọi chăm sóc và ghi chú. KHÔNG lấy Tổng bill, nơi ở, nghề nghiệp; số tiền trong ghi chú bị che. SĐT chỉ nằm trong nút Gọi/Zalo và để CSKH tra bằng số. Khách tự về đúng CSKH ghi ở cột CSKH PHỤ TRÁCH. Nạp lại bao nhiêu lần cũng được, lần sau thay lần trước.'}),
+      oBang, baoBang,
+      nutGui('Nạp vào cho CSKH', async () => {
+        if (!oBang.files.length) return alert('Chọn file .xlsx trước');
+        const {docHoSoCs} = await import('./xlsx.js');
+        const g = await api('GET', '/api/bg-ql/goi'), pg = g.pub ? {goi: await C.nhapCongKhai(g.pub)} : null;
+        const {nhom, dem} = await docHoSoCs(oBang.files, C.chuanSo, khongDauVN);
+        if (!dem.dong) return alert('Không thấy tab HỒ SƠ KH nào có cột TÊN KH. Kiểm tra lại file .xlsx.');
+        if (!confirm(`Đọc được ${dem.dong} dòng, ${nhom.size} khách từ ${dem.tab.length} tab:\n${dem.tab.join(', ')}\n\nGửi lên cho CSKH?`)) return;
+        const ds = [...nhom.entries()];
+        let tong = 0, nhan = 0;
+        for (let i = 0; i < ds.length; i += 200) {
+          const lo = [];
+          for (const [kh, dongs] of ds.slice(i, i + 200)) {
+            dongs.sort((a, b) => (a.ngay || '') < (b.ngay || '') ? -1 : 1);
+            const cuoi = dongs.at(-1), ma = dongs.find(d => d.ma)?.ma || '', so = [...dongs].reverse().find(d => d.so)?.so || '';
+            const ten = [...dongs].reverse().find(d => d.ten)?.ten || '', ns = dongs.find(d => d.ns)?.ns || '';
+            const dvs = [...new Set(dongs.map(d => d.dv).filter(Boolean))].join(', ');
+            const bang = dongs.map(({ten: _t, ns: _n, ma: _m, so: _s, ...d}) => d);
+            const ngays = [...new Set(dongs.flatMap(d => [d.ngay, ...d.cs.map(c => c.ngay)]).filter(Boolean))];
+            lo.push({ma, an: ma ? null : await C.bamK(K.raw, 'khach', kh), ngay: ngays, cskh: [...dongs].reverse().find(d => d.cskh)?.cskh || '',
+              env_k: await maHoaK({ma_kh: ma, truong: [['Họ tên', ten], ['Năm sinh', ns], ['Dịch vụ', dvs]], bang}),
+              sdt_goi: pg && so ? await C.niemPhong({sdt: so}, pg) : null, bi_danh: so ? [await C.bamK(K.raw, 'sdt', so)] : []});
+          }
+          const r = await api('POST', '/api/bg-ql/cs-bang', {ds: lo}); tong += r.n; nhan += r.nhan;
+          baoBang.textContent = `Đang gửi... ${tong}/${ds.length}`;
+        }
+        oBang.value = '';
+        baoBang.textContent = `Đã nạp ${tong} khách (${dem.dong} dòng). Tự giao cho CSKH phụ trách: ${nhan} khách.`;
+        alert(baoBang.textContent);
+      })) : null;
+    if (theBang) api('GET', '/api/bg-ql/cs-bang').then(r => { baoBang.textContent = r.n ? `Đã có ${r.n} khách từ bảng cũ.` : 'Chưa nạp lần nào.'; }).catch(() => {});
+    if (theCu) api('GET', '/api/bg-ql/cs-cu').then(r => { daDongBo.textContent = r.n ? `Đã có ${r.n} khách cũ, lần cuối ${new Date(r.luc).toLocaleString('vi-VN')}.` : 'Chưa đồng bộ lần nào.'; }).catch(() => {});
+    noi.replaceChildren(theKhoa, theTg, theLink, theGoi, theCu, theBang, dl.khoa && K ? theHoan : null, dl.khoa && K ? theChoThu : null, dl.khoa && K ? theDs : null, theKy, theMau);
   };
   await tai();
   return noi;

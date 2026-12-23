@@ -1,5 +1,6 @@
 // Form điều dưỡng qua link: upsale dịch vụ (tính vào doanh thu tele), bán sản phẩm (trừ kho ngay, doanh thu riêng), tái khám (ảnh)
 // Nội dung, tên khách, số tiền mã hoá trên máy như form bàn giao; máy chủ chỉ biết mã vật tư + số lượng để trừ kho.
+import {khoiKy, theBoSung, nutHoanThien} from './bg-ky.js';
 export async function moDd(c) {
   const {$, h, api, C, pub, dl, giaiK, maHoaK, oTruong, giaTri, lay, soTien, vnd, ketQuaDv, trangThaiThu, tepThanhSrc, gioVN, ngayDep, ngayNgan, khongDau, veTruong, ddTom} = c;
   const MUC = {upsale: 'Bán dịch vụ', san_pham: 'Bán sản phẩm', tai_kham: 'Tái khám', ...(dl.cong ? {cong: 'Phiếu công mổ / dịch vụ'} : {})};
@@ -13,11 +14,12 @@ export async function moDd(c) {
   const oMa = h('input', {type: 'text', placeholder: 'vd KH46057 hoặc CTV12345', autocapitalize: 'characters'});
   const bao = h('div', {}), vungKh = h('div', {}), vungDs = h('div', {}), vungCho = h('div', {});
   let cha = null;
+  const kyX = {h, dl, C, pub, tepThanhSrc, api, giaiK, gioVN}, ky = khoiKy(kyX);
   const daQuaLt = x => x.buoc === 'le_tan' || x.lt || x.dv;
 
   // ---- khách đã chọn: hiện toàn bộ tele, lễ tân, tư vấn, điều dưỡng trước đó ----
   const chonKhach = x => {
-    cha = x;
+    cha = x; ky.danhDau(x?.ky || []);
     if (!x) { vungKh.replaceChildren(); oMa.value = ''; oMa.disabled = false; return; }
     oMa.value = x.nd?.ma_kh || ''; oMa.disabled = !!x.nd?.ma_kh;
     // điều dưỡng thấy toàn bộ phần tư vấn bàn giao trừ các ô tiền; không thấy SĐT
@@ -28,6 +30,7 @@ export async function moDd(c) {
       [[x.dv, 'Tư vấn vòng 1'], [x.dv2, 'Upsale vòng 2']].map(([d, t]) => d?.nd ? h('div', {class: 'bg-v1'}, h('b', {text: `${t} · ${d.nguoi} · ${gioVN(d.luc)}`}),
         veTruong((d.nd.truong || []).filter(([n]) => !laTienO(n)))) : null),
       (x.dd || []).filter(d => d.muc === 'upsale').map(d => dvDong('Điều dưỡng bán dịch vụ', d)),
+      x.id ? nutHoanThien(kyX, x, () => oTen.value.trim(), () => veDs()) : null,
       h('button', {type: 'button', class: 'btn phu', text: 'Bỏ chọn', onclick: () => { chonKhach(null); veDs(); }})));
   };
   const nutTim = h('button', {type: 'button', class: 'btn phu', text: 'Tìm', onclick: async () => {
@@ -35,7 +38,7 @@ export async function moDd(c) {
     try {
       const r = await api('POST', '/tim', {ma: oMa.value});
       if (!r.thay) { const m = chuanMa(oMa.value); chonKhach(null); oMa.value = m; return bao.replaceChildren(h('div', {class: 'm', text: 'Không thấy khách mã này trong 6 tháng gần nhất. Vẫn gửi được (khách cũ trước khi dùng app).'})); }
-      const x = {id: r.id, buoc: r.buoc, nguoi: r.nguoi, luc: r.luc, ngay: r.ngay, nd: await giaiK(r.env_k), lt: r.lt, dv: r.dv, dv2: r.dv2, dd: r.dd || []};
+      const x = {id: r.id, buoc: r.buoc, nguoi: r.nguoi, luc: r.luc, ngay: r.ngay, nd: await giaiK(r.env_k), lt: r.lt, dv: r.dv, dv2: r.dv2, dd: r.dd || [], ky: r.ky || [], ht: r.ht || null};
       for (const d of [x.lt, x.dv, x.dv2, ...x.dd]) if (d) d.nd = await giaiK(d.env_k);
       if (!x.nd) x.nd = {ma_kh: chuanMa(oMa.value), truong: []};
       chonKhach(x); veDs();
@@ -58,7 +61,7 @@ export async function moDd(c) {
           h('span', {text: lay(x.nd, 'ho ten', 'ten khach') || '-'}), h('span', {text: lay(x.dv?.nd, 'dich vu chot') || lay(x.nd, 'dich vu') || '-'}), h('span', {text: x.lt ? gioVN(x.lt.luc) : gioVN(x.luc)})),
         (x.dd || []).map(d => h('div', {class: 'bg-kq', text: ddNgan(d)}))))
         : h('p', {class: 'm', text: 'Chưa có khách nào qua lễ tân hôm nay.'}),
-      (dl.dd_rieng || []).length ? [h('h2', {text: 'Đã gửi cho khách ngoài danh sách'}), dl.dd_rieng.map(d => h('div', {class: 'bg-kq', text: `${d.nd?.ma_kh || '?'} · ${ddNgan(d)}`}))] : null));
+      (dl.dd_rieng || []).length ? [h('h2', {text: 'Đã gửi cho khách ngoài danh sách'}), dl.dd_rieng.map(d => h('div', {class: 'bg-kq'}, h('div', {text: `${d.nd?.ma_kh || '?'} · ${ddNgan(d)}`}), d.id && (dl.phieu_ky || []).length ? nutHoanThien(kyX, d, () => oTen.value.trim()) : null))] : null));
   };
 
   // ---- chọn việc ----
@@ -218,11 +221,12 @@ export async function moDd(c) {
       const r = await api('POST', '', {nguoi, ma_kh: ma, cha_id: cha ? cha.id : null, muc: m, tk_loai: m === 'tai_kham' ? tichTk.filter(x => x.c.checked).map(x => x.t) : [], sp: sp.map(x => ({vt_id: x.vt_id, sl: x.sl})), co_tien: coTien, con_no: coNo, hen_thu: henThu, bill,
         dv_k: await maHoaK(m === 'san_pham' ? {san_pham: sp.map(x => `${x.ten} x${x.sl}`).join(', ')} : m === 'upsale' ? {dich_vu: lay(nd, 'dich vu ban', 'dich vu')} : {dich_vu: (lay(nd, 'dich vu') || '')}),
         env: await C.niemPhong(nd, pub), env_k: await maHoaK({...nd, tep: tep.length}), tep});
+      let loiKy = ''; if (ky.co()) try { await ky.gui(cha ? cha.id : r.id, ma, nguoi); loiKy = ' Đã gửi ảnh phiếu khách ký.'; } catch (e) { loiKy = ' Ảnh phiếu khách ký CHƯA gửi được (' + e.message + '), chụp lại ở mục Phiếu khách ký cần bổ sung.'; }
       const coBill = bill.length > 0, moi = {id: r.id, nguoi, luc: Date.now(), muc: m, nd, thu_sau: coTien ? 1 : 0, con_no: coNo ? 1 : 0, hen_thu: henThu, co_bill: coBill ? 1 : 0, ...(coTien && coBill && !coNo ? {da_thu_luc: Date.now(), da_thu_nguoi: nguoi} : {})};
       if (coTien && (!coBill || coNo)) (dl.cho_thu ||= []).push({...moi, ngay: dl.ngay});
       if (cha && dl.tele.includes(cha)) (cha.dd ||= []).push(moi); else (dl.dd_rieng ||= []).push(moi);
       chonKhach(null); datLai(); veDs(); veCho();
-      bao.replaceChildren(h('div', {class: 'xong', text: `Đã gửi ${MUC[m].toLowerCase()} ${ma} lúc ${gioVN(Date.now())}.${m === 'san_pham' ? ' Kho đã trừ số lượng.' : ''}${coTien && coNo ? ' Khách CÒN NỢ: thu nốt thì bấm Xác nhận đã thu ở mục Chờ thu.' : coTien && !coBill ? ' Chưa có bill nên CHƯA tính là đã thu.' : ''}`}));
+      bao.replaceChildren(h('div', {class: 'xong', text: `Đã gửi ${MUC[m].toLowerCase()} ${ma} lúc ${gioVN(Date.now())}.${m === 'san_pham' ? ' Kho đã trừ số lượng.' : ''}${coTien && coNo ? ' Khách CÒN NỢ: thu nốt thì bấm Xác nhận đã thu ở mục Chờ thu.' : coTien && !coBill ? ' Chưa có bill nên CHƯA tính là đã thu.' : ''}${loiKy}`}));
     } catch (e) { bao.replaceChildren(h('div', {class: 'loi', text: e.message})); }
     finally { nut.disabled = false; nut.textContent = 'Gửi'; }
   };
@@ -239,9 +243,10 @@ export async function moDd(c) {
     try {
       localStorage.setItem('bg_ten', nguoi);
       const r = await api('POST', '/cong', {nguoi, ma_kh: ma, dich_vu: oDvLam.value.trim(), ngay: dl.ngay, gio_vao: oVao.value, gio_ra: oRa.value, cong: ds.filter(x => x.vai && x.nguoi), dong, ghi_chu: giaTri(oGhiChu) || ''});
+      let loiKy = ''; if (ky.co()) { if (!cha) loiKy = ' Ảnh phiếu khách ký chưa gửi: chọn khách trong danh sách hoặc bấm Tìm mã rồi gửi lại ảnh.'; else try { await ky.gui(cha.id, ma, nguoi); loiKy = ' Đã gửi ảnh phiếu khách ký.'; } catch (e) { loiKy = ' Ảnh phiếu khách ký CHƯA gửi được (' + e.message + ').'; } }
       oDvLam.value = ''; oVao.value = ''; oRa.value = ''; for (const el of hangCong.children) el.querySelector('select').value = ''; for (const d of dongVt) d.sl.value = ''; oGhiChu.el.value = '';
       chonKhach(null); veDs();
-      bao.replaceChildren(h('div', {class: 'xong', text: `Đã gửi phiếu công ${r.so} cho ${ma}: ${ds.filter(x => x.vai && x.nguoi).length} người làm, ${r.mon} món vật tư.${r.cho_duyet ? ' Đang chờ trưởng bộ phận duyệt.' : ''}`}));
+      bao.replaceChildren(h('div', {class: 'xong', text: `Đã gửi phiếu công ${r.so} cho ${ma}: ${ds.filter(x => x.vai && x.nguoi).length} người làm, ${r.mon} món vật tư.${r.cho_duyet ? ' Đang chờ trưởng bộ phận duyệt.' : ''}${loiKy}`}));
     } catch (e) { bao.replaceChildren(h('div', {class: 'loi', text: e.message})); }
     finally { nut.disabled = false; nut.textContent = 'Gửi'; }
   };
@@ -280,7 +285,7 @@ export async function moDd(c) {
         h('button', {type: 'button', class: 'btn phu', text: 'Xác nhận đã thu', onclick: e => { e.target.hidden = true; v.replaceChildren(formDaThu(x)); }}), v); })) : '');
   };
 
-  $.replaceChildren(
+  $.replaceChildren(...[
     h('div', {class: 'the dau'}, h('h1', {text: 'Điều dưỡng'}), h('p', {class: 'm', text: `${dl.ten} · ngày làm việc ${ngayDep(dl.ngay)}`})),
     vungDs,
     h('div', {class: 'the'},
@@ -289,8 +294,8 @@ export async function moDd(c) {
       h('label', {class: 'o'}, 'Mã khách hàng', h('span', {class: 'bat', text: ' *'})), h('div', {class: 'hai'}, h('div', {}, oMa), nutTim),
       h('label', {class: 'o'}, 'Việc làm cho khách'), oMuc,
       oDv.khoi, khoiSp, khoiTk, khoiCong, khoiTien, oGhiChu.khoi,
-      khoiTep,
+      khoiTep, ky.el,
       bao, nut),
-    vungCho);
+    vungCho, await theBoSung(kyX, () => oTen.value.trim())].filter(x => x != null && x !== false));
   apMuc(); veDs(); veCho();
 }

@@ -1,4 +1,11 @@
 // Phiếu đề xuất xuất kho qua link (không cần đăng nhập). Chỉ gửi phiếu, không xem được tồn kho hay phiếu khác.
+// append/replaceChildren gốc biến null thành chữ "null": lọc bỏ giá trị rỗng
+for (const fn of ['append', 'prepend', 'replaceChildren']) {
+  const goc = Element.prototype[fn];
+  if (goc.__loc) continue;
+  const moi = function (...kids) { return goc.apply(this, kids.flat(Infinity).filter(k => k != null && k !== false)); };
+  moi.__loc = true; Element.prototype[fn] = moi;
+}
 const $ = document.getElementById('pk');
 const token = location.pathname.split('/').pop();
 const h = (tag, props, ...kids) => {
@@ -112,10 +119,10 @@ async function mo() {
     h('label', {class: 'o', text: 'Mã khách hàng'}), oMa, h('label', {class: 'o', text: 'Ghi chú'}), oGhi);
   const vungDaGui = h('div', {}); vePhieuDaGui(vungDaGui);
   chung = vungChung; tieuDe = h('h1', {text: dl.mau.length === 1 && dl.mau[0].kieu === 'cong_dv' ? 'Phiếu công dịch vụ' : 'Phiếu đề xuất xuất kho'});
-  $.replaceChildren(
+  $.replaceChildren(...[
     h('div', {class: 'the dau'}, tieuDe, h('p', {class: 'm', text: dl.ten}), h('p', {class: 'm'}, h('span', {class: 'bat', text: '*'}), ' Bắt buộc')),
     vungDaGui, vungChung,
-    vungMau, vungMon, vungThem, bao, h('div', {}, gui));
+    vungMau, vungMon, vungThem, bao, h('div', {}, gui)].filter(x => x != null && x !== false));
   veMon();
 }
 

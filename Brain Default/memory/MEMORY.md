@@ -378,3 +378,7 @@
 - [Ba bác sĩ được thêm vào danh sách nhân sự](facts/ba-bac-si-them-vao-danh-sach-nhan-su.md) - BS Toàn, Bác sĩ Văn A, Bác sĩ Văn B đã được chuyển từ danh mục vật tư sang danh sách nhân sự, nhóm Bác sĩ
 - [Sao lưu VPS và brain](facts/sao-luu-vps-va-brain.md) - GitHub 6 tiếng cho phần chữ; Hostinger sao lưu hằng ngày máy Javis (mua 23/12); máy hồ sơ tự sao lưu đêm, Drive chưa kết nối (23/12)
 - [Tiền bàn giao dịch vụ về kế toán](facts/thu-no-ban-giao-ve-ke-toan.md) - tổng bill, đã thu, nợ, bill ở form bàn giao sau này tổng hợp sang kế toán; chưa bill = chưa thu
+- [App hồ sơ khách byetri.vn: ba lớp bảo vệ dữ liệu CSKH](facts/app-ho-so-khach-cskh-byetri-vn-bao-ve.md) - Hai tài khoản CSKH (phuonganhcskh, trangcskh) đã tạo; CSKH không thấy SĐT, chặn chép, chỉ mở 1 khách mỗi lần
+- [Nạp 632 khách cũ từ 2 Google Sheet (2025, 2026) vào app](facts/nap-632-khach-cu-sheet-vao-app.md) - Tải .xlsx rồi nạp; app lấy mã/tên/ngày/dịch vụ, không lấy tiền/SĐT/ghi chú; CSKH thấy khách giao cho mình
+- [Phiếu khách ký (hồ sơ bắt buộc): quy trình soát tự động](facts/phieu-khach-ky-ho-so-bat-buoc.md) - Điều dưỡng bấm Hoàn thiện; app kiểm phiếu bắt buộc; nếu thiếu không đóng được; bot báo vào nhóm lễ tân
+- [Mục tiêu app: nhân sự không biết lưu ở đâu, nhưng có thông báo qua bot Telegram](facts/muc-tieu-app-toi-uu-bi-mat-co-so-va-thong-bao.md) - Tối ưu: 5 bộ phận chạy link riêng + bot Telegram, nhân viên không biết máy chủ/database

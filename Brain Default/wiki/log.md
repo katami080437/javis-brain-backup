@@ -251,3 +251,13 @@ Nhật ký thời gian (append-only). Mỗi entry: `## [YYYY-MM-DD] loại | ti�
 
 Đã tạo:
 - [[Bot báo từ chối: gửi Telegram + lý do]]
+
+## [2026-12-23] ingest | tự học từ chat
+
+Đã tạo:
+- [[Quy trình bảo vệ dữ liệu nhạy cảm trong app CSKH]]
+
+## [2026-12-23] ingest | tự học từ chat
+
+Đã tạo:
+- [[Quy trình đóng hồ sơ khách với soát phiếu bắt buộc tự động]]

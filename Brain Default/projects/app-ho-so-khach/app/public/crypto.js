@@ -66,3 +66,10 @@ export async function niemPhongKhoaBiMat(priv, pubs) {
 export async function moKhoaBiMatDaNiemPhong(env, ten, priv) {
   return nhapBiMat((await moNiemPhong(env, ten, priv)).jwk);
 }
+
+// Băm SĐT bằng khoá link K (chuỗi base64url): máy chủ chỉ thấy bản băm, không dò ngược được số nếu không có K
+export const chuanSo = s => { let d = String(s || '').replace(/\D/g, ''); if (d.startsWith('84') && d.length >= 11) d = '0' + d.slice(2); if (d.length === 9) d = '0' + d; return d.length >= 10 && d.length <= 11 ? d : ''; };
+export async function bamK(kraw, loai, v) {
+  const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(kraw + '|' + loai + '|' + v)));
+  return [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+}

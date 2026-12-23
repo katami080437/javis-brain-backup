@@ -73,3 +73,5 @@ Khi job phát hiện clip cần sửa (tô đỏ dòng)
 
 1. Nhân viên mở **link phiếu** (không cần app), điền
 - [[Bot báo từ chối: gửi Telegram + lý do]] - Khi phiếu bị từ chối, bot có thể gửi tin vào nhóm Telegram: số phiếu, mã KH, ngư
+- [[Quy trình bảo vệ dữ liệu nhạy cảm trong app CSKH]] - Ba lớp bảo vệ: (1) **Nút Gọi/Zalo không hiện số** - nhân viên bấm nút để gọi/Zal
+- [[Quy trình đóng hồ sơ khách với soát phiếu bắt buộc tự động]] - Hồ sơ khách được đóng qua chuỗi: (1) lễ tân/tư vấn/điều dưỡng chụp ảnh phiếu khá
