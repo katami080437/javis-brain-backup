@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 170
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "hieu-ve-co-the",
+        "viem-nhiem-phu-khoa",
+        "kinh-nguyet-noi-tiet",
+        "ve-sinh-cham-soc",
+        "mang-thai-sau-sinh",
+        "tre-hoa-vung-kin"
+      ]
+    },
+    "pubDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tags": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sources": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "title",
+          "url"
+        ]
+      }
+    },
+    "expertQuote": {
+      "type": "string"
+    },
+    "cover": {
+      "type": "string"
+    },
+    "summary": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "featured": {
+      "default": false,
+      "type": "boolean"
+    },
+    "reviewedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reviewer": {
+      "default": "hue",
+      "type": "string",
+      "enum": [
+        "hue",
+        "van",
+        "hang",
+        "ngoc",
+        "vananh"
+      ]
+    },
+    "draft": {
+      "default": false,
+      "type": "boolean"
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "description",
+    "category",
+    "pubDate",
+    "sources"
+  ]
+}

@@ -1,0 +1,16 @@
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{font:15px/1.5 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:16px;color:#111;background:#fff}
+h1{font-size:20px;margin:8px 0}
+.m{color:#666}
+.bao{background:#fff4e5;border-radius:8px;padding:8px 10px;font-size:13px;color:#7a4b00;margin:8px 0 16px}
+section{border-left:3px solid #999;padding:6px 12px;margin:14px 0;position:relative}
+section span{color:#666}
+.nd{white-space:pre-wrap}
+canvas{max-width:100%;height:auto;display:block;margin:8px 0;border-radius:6px}
+video{max-width:100%;display:block;margin:8px 0}
+audio{width:100%;margin:8px 0}
+.ft{color:#888;font-size:12px;border-top:1px solid #ddd;margin-top:24px;padding-top:8px}
+.dau-chim{position:fixed;inset:-50%;pointer-events:none;z-index:50;transform:rotate(-24deg);display:flex;flex-wrap:wrap;align-content:flex-start;gap:70px 90px;opacity:.11;font:600 15px system-ui,sans-serif;color:#000;overflow:hidden}
+.loi{background:#fde8e8;color:#8a1c1c;border-radius:8px;padding:14px;margin-top:40px}
+.an{filter:blur(18px)}
+@media print{body *{display:none!important}body::after{content:"Tài liệu chỉ xem, không được in.";display:block!important}}

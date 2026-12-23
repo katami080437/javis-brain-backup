@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f0ebf8;color:#202124}
+main{max-width:680px;margin:0 auto;padding:12px 12px 40px}
+.the{background:#fff;border-radius:10px;padding:18px 20px;margin:12px 0;border:1px solid #dadce0}
+.dau{border-top:10px solid #673ab7}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:17px;margin:0 0 10px}
+.m{color:#5f6368;font-size:14px}
+.bat{color:#d93025}
+label.o{display:block;margin:10px 0 4px;font-weight:600}
+input[type=text],input[type=search],input[inputmode],textarea,select{width:100%;font:inherit;padding:10px;border:1px solid #c6c6c6;border-radius:6px;background:#fff}
+textarea{min-height:70px}
+.mon{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee}
+.mon .ten{flex:1}
+.mon input[inputmode]{width:90px;text-align:right}
+.mon input[type=checkbox]{width:22px;height:22px}
+.btn{font:inherit;font-weight:600;background:#673ab7;color:#fff;border:0;border-radius:6px;padding:12px 22px;cursor:pointer}
+.btn:disabled{opacity:.6}
+.btn.phu{background:#fff;color:#673ab7;border:1px solid #673ab7;padding:8px 14px}
+.loi{background:#fde8e8;color:#8a1c1c;border-radius:8px;padding:12px;margin:10px 0}
+.xong{background:#e6f4ea;color:#137333;border-radius:8px;padding:14px;margin:10px 0}
+.so{font-size:22px;font-weight:700}
+.cuon{max-height:320px;overflow:auto;border:1px solid #eee;border-radius:6px;padding:0 8px;margin-top:8px}
+.chon{display:flex;gap:8px;flex-wrap:wrap}
+.chon button{font:inherit;padding:8px 12px;border-radius:18px;border:1px solid #673ab7;background:#fff;color:#673ab7;cursor:pointer}
+.chon button.on{background:#673ab7;color:#fff}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "question": {
+      "type": "string"
+    },
+    "asker": {
+      "default": "Bạn đọc",
+      "type": "string"
+    },
+    "pubDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "age": {
+      "type": "number"
+    },
+    "city": {
+      "default": "",
+      "type": "string"
+    },
+    "topic": {
+      "default": "",
+      "type": "string"
+    },
+    "answeredBy": {
+      "default": "Ban chuyên môn ByeTrĩ",
+      "type": "string"
+    },
+    "draft": {
+      "default": false,
+      "type": "boolean"
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "question",
+    "pubDate"
+  ]
+}

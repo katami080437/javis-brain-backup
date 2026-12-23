@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "job": "reminder:r_ba2cc56076",
+ "task_sha": "e8a119873cff4ed3f3f599e6",
+ "mode": "suggest",
+ "skeleton": "[{\"args\": {\"range\": \"DS_tele!A1:H30\", \"spreadsheetId\": \"1rMJzvbXJKS4t8L5Wwahn8Uc7Jt68KCMksprvJexlNRU\"}, \"tool\": \"google-workspace-official__sheets_get_values\"}]",
+ "slots": [],
+ "days": [
+  "2026-12-15"
+ ],
+ "observations": 1,
+ "replays": 0,
+ "fails": 0,
+ "recorded_at": 1797296739,
+ "note": "Read calls Javis repeats for this recurring job before the model starts. Delete this file to forget it."
+}

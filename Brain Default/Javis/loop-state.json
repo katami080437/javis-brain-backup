@@ -1,0 +1,27 @@
+{
+  "clone-page-thai-thanh-thuy-dang-3-tieng-lan": {
+    "last_run": 1797071095.496744,
+    "last_summary": "Lượt này **không đăng bài nào**: cả 99/99 bài đã đăng xong từ 25/11.\n\nTrong `bao-cao/clone-page/state.json`, `next_n` vẫn là 100, còn `queue.json` chỉ có 99 bài. Bài cuối là bài số 99, album 5 ảnh, đã lên page 405776069292039. Lượt này chỉ đọc hai file đó, không sửa file nào và không làm gì trên Facebook.\n\nTính cả lượt này, loop đã chạy 184 lần liền mà không có bài để đăng. Có hai cách xử lý:\n\n- **Tắt loop:** vào trang Tasks, tắt \"Clone page Thái Thanh Thủy - đăng 3 tiếng/lần\".\n- **Đăng tiếp:** nhắn Javis để quét bài mới trên page nguồn 302962092907942 rồi nối thêm vào hàng đợi.",
+    "last_status": "✓ Đạt: Đã đọc lại các file và mọi thứ khớp: state.json có next_n=100, ghi chú kết thúc bằng 'HET HANG DOI', bài n=99 là album 5 ảnh đăng lên page 405776069292039 ngày 25/11. queue.json có đúng 99 bài, nguồn là page 302962092907942. Lượt này không sửa file nào và không đăng gì. Con số 184 lượt chạy không có bài thì không kiểm chứng được từ các file này, nhưng không ảnh hưởng đến kết quả.",
+    "runs_today": 12,
+    "day": "2026-12-12",
+    "fail_streak": 0
+  },
+  "clone-tri-1-tri-2-sang-tri-3": {
+    "auto_paused_reason": "",
+    "fail_streak": 0,
+    "last_run": 1797324501.8675075,
+    "last_summary": "Lượt này đã đăng 5 bài: TRĨ 2 nhận 2 bài, TRĨ 3 nhận 3 bài. Tất cả đều đăng thật lên hai page đích.\n\n**TRĨ 2** (Bác sĩ Toàn - Chuyên khoa Trĩ Bệnh viện Đại Nam, run 0, nên 2 bài)\n- Video nguồn `..._122137867353088670` (n=1): video_id `29559029257087952`. Nút \"Gửi tin nhắn\" đã gắn (post `1363645636830786_122129589081506051`).\n- Ảnh nguồn `..._122138197809088670` (n=1): post `1363645636830786_122129589165506051`.\n- Còn lại: 70 video, 12 bài ảnh. run là 1, nên lượt sau đăng 3 bài.\n\n**TRĨ 3** (Chuyên Khoa Trĩ - Bệnh Viện Đại Nam, run 61, nên 3 bài)\n- Video nguồn `..._122147839995088670` (n=106): video_id `1646358790568261`. Nút \"Gửi tin nhắn\" đã gắn (post `101371959006548_1103422752756216`).\n- Album 4 ảnh nguồn `..._122147920785088670` (n=46): post `101371959006548_1103423086089516`. Ảnh không có nút, đúng quy định.\n- Video nguồn `..._122147945841088670` (n=107): video_id `1201532375866887`. **Nút chưa xác nhận.** Công cụ trả ok nhưng Facebook báo video còn xử lý. Cần thử gắn lại sau vài p",
+    "last_status": "✓ Đạt: Đã đối chiếu với file và Facebook: state khớp (TRĨ 2 run 1, 2 mục; TRĨ 3 run 62, 155 mục), queue khớp (71 video + 13 ảnh; 113 video + 51 ảnh, còn 6 video và 5 ảnh không nằm trong da_dang), 5 bài có thật trên đúng hai page với đúng ID và nội dung nguồn, không còn ký hiệu **. Chưa kiểm chứng được nút 'Gửi tin nhắn' và ghi chú 'đợt bổ sung 12/12' (queue không có ghi chú này), báo cáo đã nêu nút là chưa xác nhận.",
+    "runs_today": 1,
+    "day": "2026-12-15"
+  },
+  "clone-co-be-page-goc-lech-ngay": {
+    "last_run": 1797073584.1456628,
+    "last_summary": "Vòng 58 không đăng gì, vì chưa có việc nào đến hạn (bây giờ là 18:05).\n\n- **Bài mới:** page gốc không có bài nguồn mới. Reel 16:34 đã vào hàng đợi từ vòng trước, và lần đọc này nó đã có chữ. Tôi điền tiêu đề \"TÂN TRANG CÔ BÉ CÓ ĐAU NHƯ LỜI ĐỒN?…\" vào hàng đợi, nên bước chống trùng theo tiêu đề dùng được. Bài này đến hạn từ 09:00 ngày 13/12.\n- **Chờ 3 tiếng:** các việc đã tới giờ hẹn nhưng phải chờ đến 18:10 vì 3 page này vừa đăng lúc 15:10.\n  - **Tiểu Eva và Phụ nữ hiện đại:** bài \"THAY ĐỔI CẢM GIÁC SAU SINH…\".\n  - **Phụ nữ và tiểu Eva:** bài \"THAY ĐỔI CẢM GIÁC SAU SINH…\" và bài \"THU HẸP CÓ PHẢI LÀ CAN THIỆP TẦNG SINH MÔN?\".\n  - **Tân Trang Tiểu Eva Toàn Diện:** bài \"ĐAU SAU THU HẸP CÔ BÉ…\".\n- **Còn lại:** các việc khác đến hạn từ 09:00 ngày 13/12 trở đi. Vòng sau (tầm 19:05) sẽ xử lý các việc chờ ở trên, tối đa 3 bài.\n\nTôi chỉ sửa `bao-cao/clone-co-be/state.json`: tiêu đề của reel và `run` = 58.",
+    "last_status": "✓ Đạt: state.json hợp lệ, run=58 và tiêu đề reel đã điền đúng. Giờ UTC 09:34 khớp 16:34 ICT. Ba page đăng lúc 15:10 trong lan_dang_cuoi nên phải chờ đến 18:10, và các việc còn nợ khớp da_dang. Bài \"THAY ĐỔI CẢM GIÁC SAU SINH…\" chưa đăng cho Tiểu Eva và Phụ nữ hiện đại; bài \"THU HẸP CÓ PHẢI…\" chưa đăng cho Phụ nữ và tiểu Eva; bài \"ĐAU SAU THU HẸP…\" chưa đăng cho Tân Trang. Một lỗi nhỏ trong phần tóm tắt: báo cáo liệt kê \"THAY ĐỔI…\" cho Phụ nữ và tiểu Eva là còn chờ, nhưng da_dang cho thấy bài đó đã đăng (1180257861361879). Lỗi này chỉ nằm trong lời tóm tắt, không nằm trong state, và không gây hại. Tôi không có công cụ để kiểm tra diff, nên chưa xác nhận được vòng này chỉ sửa đúng file state.json.",
+    "runs_today": 18,
+    "day": "2026-12-12",
+    "fail_streak": 0
+  }
+}

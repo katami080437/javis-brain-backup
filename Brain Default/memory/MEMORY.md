@@ -1,6 +1,373 @@
 # Bộ nhớ Javis - Index
+- [Link bảng duyệt bài Trĩ + TiểuEva (ghim)](facts/link-bang-duyet-bai-web.md) - Trĩ 1VKxjEOa..., TiểuEva 19oD8u8K...
 
 > Chỉ mục bộ nhớ dài hạn của Javis. Mỗi dòng = 1 ký ức, trỏ tới file trong `facts/`.
 > Nội dung file này được nạp vào đầu mỗi câu hỏi để Javis nhớ ngữ cảnh.
 
-_(Chưa có ký ức nào. Javis sẽ học dần sau mỗi hội thoại.)_
+- [Meta Ads: nhiều BM, chọn kết nối bằng token via](facts/meta-ads-nhieu-bm-dung-token-via.md) - User quản lý nhiều BM Meta, muốn đấu báo cáo Ads vào Javis bằng token của via cầm tài nguyên thay vì System User
+- [Javis chạy trên VPS, user dùng cả app Mac và web](facts/javis-chay-vps-dung-app-mac.md) - Javis của user chạy trên VPS; gửi ảnh qua app Mac rất chậm còn bản web thì nhanh
+- [User làm marketing cho Bệnh viện Đại Nam](facts/doanh-nghiep-benh-vien-dai-nam.md) - Doanh nghiệp của user là Tổ hợp Y tế Bệnh viện Đại Nam; user lo quảng cáo Meta
+- [Pancake POS: 2 cửa hàng, giá trị đơn ghi ở phí vận chuyển](facts/pancake-pos-cua-hang-va-gia-tri-don.md) - Map Fanpage với shop POS, đơn có ad_id, doanh thu = shipping_fee, tính theo ngày tạo đơn
+- [7 Fanpage đã nối Pancake hội thoại, tỷ lệ có ad_id khác nhau](facts/7-fanpage-pancake-hoi-thoai.md) - 7 Fanpage của 2 nhóm đã nối Pancake hội thoại; Trang Tiểu Eva và Phụ nữ hiện đại có tỷ lệ ad_id thấp nhất
+- [Đơn dịch vụ thu tiền muộn, giá bill không cố định](facts/don-dich-vu-thu-tien-muon.md) - Tiền về rất lâu sau khi xin được SĐT nên doanh thu gắn theo ngày tạo đơn
+- [Đọc số Meta Ads đúng cách](facts/doc-meta-ads-dung-cach.md) - Spend lấy từ insights, không dùng amount_spent; lọc ACTIVE bằng filtering; ngân sách = adset có spend hôm nay
+- [Không nhân post/ad bị từ chối](facts/khong-nhan-post-bi-tu-choi.md) - FB đang bão: cấm nhân, cấm tăng ngân sách ad ID hoặc post ID từng bị từ chối
+- [Quét VPCS theo post ID](facts/quet-vpcs-theo-post-id.md) - Kéo mọi ad cùng post ID ở mọi TK, đọc issues_info; WITH_ISSUES mã 2490468 cũng là bị từ chối
+- [Lệnh ads phải đủ page, TK, ID, link và ghi rõ cấp tắt hoặc chỉnh](facts/lenh-ads-day-du-camp-hay-ads.md) - Tắt hoặc bật ghi rõ ADS, ADSET hay CAMP; BM Nam 2 và Page 5 không còn là test
+- [Mục tiêu chi ngày và KPI giá inbox](facts/muc-tieu-chi-ngay-ads.md) - Mục tiêu chi ngày Trĩ 15-20tr, Cô bé 35-40tr, KPI giá inbox 300k
+- [Tăng ngân sách phải check lịch sử](facts/tang-ngan-sach-check-lich-su.md) - Cách lần đổi trước >=72h, tối đa +20%, tối đa 2 lệnh tăng/TK/ngày
+- [Hệ thống Checking Ads Telesale (Sheets kế toán)](facts/he-thong-checking-ads-telesale.md) - ID file, quy tắc, công thức ở bao-cao/checking-ads-telesale/ban-giao.md
+- [Bảng media chuyển từ Lark sang Google Sheets](facts/bang-media-chuyen-google-sheets.md) - Gắn mã media vào tên ad, Javis điền giá mess và WIN/FAIL theo mã
+- [Chạy bài có sẵn trên page, không chạy dark post](facts/chay-post-co-san-tren-page-khong-dark-post.md) - Chủ chỉ bốc bài đã đăng trên page đi chạy ads, không tải file lên camp
+- [Chủ không muốn tự điền chỉ số media](facts/khong-dien-tay-chi-so-media.md) - Chỉ muốn bốc media chạy và nhận chỉ số về bảng, không điền tay
+- [Các định dạng video của Tân trang tiểu Eva](facts/dinh-dang-video-tan-trang-tieu-eva.md) - Chủ chốt danh sách định dạng video: tư vấn, độc thoại, feedback, tái khám, TVC, ads
+- [Ekip sản xuất video của team media](facts/ekip-san-xuat-video-media.md) - Vai trò trong ekip: biên tập, thiết kế, quay, dựng, hậu kỳ, đạo diễn; không có diễn viên bác sĩ
+- [Đếm khách đến: bỏ cọc online chưa đến, mỗi khách một lần](facts/dem-khach-den-bo-coc-onl-moi-khach-mot-lan.md) - Tỉ lệ chuyển đổi team Dung dịch vụ Cô bé chỉ đếm khách đã đến thật, mỗi khách một lần trong tháng
+- [Bill cọc không cộng vào doanh số](facts/bo-coc-khoi-doanh-so.md) - Bill cọc vẫn điền vào bảng để ghi nhận nhưng không cộng vào doanh số team Dung và các file cá nhân
+- [Page 5 ra SĐT rẻ hơn page 3 trong 05 đến 12/11](facts/page-5-ra-sdt-re-hon-page-3-tuan-05-12-11.md) - Giá SĐT page 5 1,40tr so với page 3 2,08tr, mẫu nhỏ nên còn cần xác minh
+- [Bảng lịch khách đến: một bảng dài theo tháng, tô màu kết quả](facts/bang-lich-khach-den-mot-bang-thang-mau-sac.md) - Anh muốn bảng lịch gọn: bỏ ô chọn ngày, một bảng dài cả tháng, dòng màu phân cách ngày, khách chốt xanh lá, khách fail đỏ nhạt
+- [Cột tiền xe trừ vào dịch vụ: mới theo dõi, chưa trừ doanh số](facts/tien-xe-tru-vao-dich-vu-theo-doi-chua-tru-doanh-so.md) - Cột L tiền xe trừ vào DV ở tab Tiền xe Dung, Thơm và Tien_xe kế toán; hiện chỉ theo dõi, chưa trừ doanh số tele
+- [Tài khoản Kiều Oanh đổi tên thành Hoài Nam, 3050 đã bị khoá](facts/tai-khoan-hoai-nam-doi-ten-tu-kieu-oanh.md) - Kiều Oanh3050, 3051, 3052 nay là Hoài Nam 01, 02, 03; Hoài Nam 03 là tài khoản thuê
+- [ID các page Thái Thanh Thủy đang chạy ads](facts/page-thai-thanh-thuy-id.md) - Page 3 và page 4 đều tên Thái Thanh Thủy nhưng là hai page khác nhau
+- [Chuyển đổi tháng chỉ tính SĐT nhận trong tháng](facts/chuyen-doi-chi-tinh-sdt-trong-thang.md) - Tỉ lệ chuyển đổi tháng phải tách SĐT tháng này khỏi SĐT tháng trước, không gộp
+- [Cột Ngày ra số trong bảng team là ngày nhận SĐT](facts/cot-ngay-ra-so-la-ngay-nhan-sdt.md) - Dùng cột A Ngày ra số để tách SĐT theo tháng, không cần thêm cột mới
+- [Bài chưa chạy lần nào là chạy test, không gọi là nhân](facts/bai-chua-chay-la-chay-test-khong-phai-nhan.md) - Bài mới chưa có ad nào chỉ được gọi là chạy test; chỉ đề xuất nhân khi bài đã ra SĐT POS thật
+- [Ra số là đơn POS có tiền thật, không tính đơn 0 đồng](facts/ra-so-la-don-pos-co-tien-that.md) - Khi chủ hỏi bài nào ra số hay ra tiền, chỉ đếm đơn POS có ad_id và có tiền thật
+- [Ưu tiên SĐT hơn tin nhắn khi xếp ad](facts/uu-tien-so-sdt-hon-tin-nhan.md) - Khi xếp ad để bật lại hoặc nhân, chủ xếp theo ai ra SĐT trước, tin nhắn chỉ tham khảo
+- [Theo dõi VPCS trên Sheet media kèm lý do](facts/theo-doi-vpcs-tren-sheet-media.md) - Chủ muốn tab VPCS liệt kê ad bị Meta chặn kèm lý do, để biết bài nào không nên nhân
+- [Clip vừa lên ads phải có trạng thái ngay trên bảng](facts/clip-moi-len-ads-can-trang-thai-ngay.md) - Chủ kỳ vọng clip vừa chạy hiện trạng thái trên bảng media, không chờ có chi tiêu
+- [Kế toán nhập doanh thu kỳ vọng hiện ngược về bảng team](facts/ke-toan-nhap-doanh-thu-ky-vong-hien-nguoc-bang-team.md) - Chủ kỳ vọng doanh thu kế toán nhập ở bảng kế toán phải hiện ngược về bảng team
+- [KPI tỉ lệ chuyển đổi Trĩ và Cô bé](facts/kpi-ti-le-chuyen-doi-tri-co-be.md) - Mục tiêu tỉ lệ khách đến trên SĐT nhận: Trĩ 17%, Cô bé 18% (cần xác minh file KPI)
+- [Chỉ gọi post là bị cấm khi Meta có bằng chứng](facts/post-cam-chi-tin-issues-info.md) - Không lấy nhãn bị cấm từ ghi chú cũ; phải kiểm issues_info hoặc ad_review_feedback trên Meta
+- [Tele Nguyễn Thị Nguyệt chạy Cô bé, team Dung](facts/tele-nguyen-thi-nguyet-co-be.md) - Nguyệt là tele mới team Dung chạy Cô bé, KPI mục tiêu 250 triệu
+- [Bảng media chỉ chạy một lần lúc 7:00 sáng](facts/bang-media-chi-chay-7h-sang.md) - Job bảng media bỏ lượt 20:00, chỉ còn 7:00 mỗi ngày
+- [Báo cáo Meta Ads định kỳ đã tắt, chạy tay khi cần](facts/bao-cao-ads-dinh-ky-da-tat.md) - Hai báo cáo 7:55 và 14:55 đã huỷ, chủ nhắn thì Javis chạy tay
+- [Plugin media chỉ đọc tài khoản còn sống và đang có bài chạy](facts/meta-media-chi-doc-tai-khoan-dang-chay.md) - Không quét cả 23 tài khoản mỗi lần, chỉ đọc tài khoản đang hoạt động có bài chạy
+- [CTC001 là mã media bị Meta chặn VPCS](facts/ctc001-ma-vpcs.md) - Mã CTC001 bị Meta đánh vi phạm chính sách, không được nhân
+- [Tele Hoàng Thị Nga (Trĩ, Team Thơm)](facts/tele-hoang-thi-nga-tri.md) - KPI 150 triệu, thêm vào hệ thống 18/11/2026
+- [Quyết định xoá bài cũ và đăng lại trên page 405776069292039](facts/quyet-dinh-clone-page-405776069292039.md) - Chủ muốn xoá toàn bộ bài cũ của page 405776069292039, đăng lại mỗi 3 tiếng, viết lại nhẹ phần chữ
+- [Page Tiểu Eva và Phụ nữ hiện đại đang bị chặn chạy quảng cáo](facts/page-tieu-eva-phu-nu-hien-dai-bi-chan-quang-cao.md) - Page 319401211267105 (23.736 người theo dõi) bị chặn chạy quảng cáo, Facebook không nêu lý do
+- [Clone đăng từ bài cũ đến bài mới](facts/thu-tu-clone-cu-den-moi.md) - Chủ muốn đăng theo thứ tự cũ đến mới, không đưa bài mới nhất lên đầu page
+- [Javis tự tải media rồi tự đăng lại](facts/tu-tai-va-dang-lai-media.md) - Chủ muốn Javis tự tải ảnh, video từ page nguồn rồi tự đăng lại, không tải tay
+- [Duyệt từng lần trước khi đăng thật](facts/duyet-tung-lan-truoc-khi-dang-that.md) - Mỗi lần đăng thật lên Facebook phải có chủ đồng ý cho đúng bài đó
+- [Quyền đọc media page đã dùng được](facts/quyen-doc-media-page-da-dung-duoc.md) - pages_read_engagement đã Standard access, plugin đã tải được video page nguồn
+- [Nguồn và đích của clone Thái Thanh Thủy](facts/nguon-clone-thai-thanh-thuy.md) - Page nguồn 302962092907942, đích thử đăng 1272039409324506; cần xác minh đích của vòng lặp
+- [App JAVIS REAL đã chuyển sang Chính thức (18/11/2026)](facts/app-facebook-javis-real-chinh-thuc.md) - Facebook xác nhận app JAVIS REAL chuyển chế độ Chính thức ngày 18/11/2026, thay cho trạng thái Phát triển cũ
+- [Vòng clone: mỗi bài nguồn chỉ đăng lên một page, hai page luân phiên](facts/clone-moi-bai-dang-mot-page-khong-trung.md) - Chủ yêu cầu hai page nhận hai bài khác nhau, không đăng trùng; một con trỏ chung next_n chia luân phiên
+- [Đã xoá 2 bài chữ thử trên page 1272039409324506, giữ reel thử](facts/xoa-bai-chu-thu-giu-reel-page-2.md) - Chủ yêu cầu dọn bài chữ thử trên page 1272039409324506; reel 17:04 vẫn được giữ
+- [Bài clone số 1 trên page 405776069292039 đã bị chủ xoá tay](facts/bai-clone-so-1-da-xoa-tay.md) - Bài số 1 đã xoá, vòng clone không đăng lại bài này
+- [Chủ muốn Javis quyết và làm luôn, không treo lệnh ở trạng thái chờ](facts/uu-tien-quyet-dinh-thay-vi-cho-cho.md) - Lệnh đủ dữ liệu thì làm ngay; chỉ hỏi lại khi thiếu dữ liệu
+- [Chủ gọi 'page 2' là profile id 61565092063789, Javis chưa thấy page này](facts/page-2-profile-61565092063789-can-xac-minh.md) - Page 61565092063789 chưa nằm trong 9 page kết nối; chưa rõ có phải page 1272039409324506
+- [Video clone đăng lên page 405776069292039 đã hiện cho chủ](facts/video-clone-hien-tren-page-405776069292039.md) - Ảnh chủ gửi cho thấy video đăng qua app hiện công khai trên page 405776069292039
+- [Hoài Nam 03 và 04 bị khoá ngày 18/11/2026](facts/hoai-nam-03-04-bi-khoa-18-11.md) - Hai tài khoản DISABLED vì ADS_INTEGRITY_POLICY; Hoài Nam 04 không còn chạy được
+- [Chỉ nhân clip WIN theo cột Kết quả của bảng media](facts/chon-clip-nhan-theo-cot-ket-qua-win.md) - Khi chọn clip để nhân, lấy cột Kết quả = WIN, không lấy đơn Meta 1 ngày
+- [Chủ chọn ABO, mỗi ad một adset, không CBO](facts/abo-mot-ad-mot-adset-khong-cbo.md) - Khi nhân bài win Page 5, chủ muốn ABO mỗi ad một adset, không dùng CBO
+- [Mục tiêu scale một ad win lên 10 đến 20 triệu mỗi ngày](facts/muc-tieu-scale-bai-win-10-20tr.md) - Chủ muốn một ad win Page 5 chi 10 đến 20 triệu mỗi ngày (mục tiêu)
+- [Test ngân sách lớn: trưa hôm sau cắt ad chưa ra kết quả](facts/test-ngan-sach-lon-cat-truoc-trua.md) - Chủ yêu cầu trưa hôm sau tắt ad đã tiêu từ 1tr mà chưa ra kết quả khi test ngân sách lớn
+- [Mục tiêu cô bé 55tr/ngày (chưa rõ có gồm trĩ)](facts/muc-tieu-co-be-55tr-ngay.md) - Chủ muốn ngân sách cô bé lên 55tr/ngày; chưa xác nhận 55tr có gồm trĩ hay không
+- [Cập nhật bảng media theo post ID](facts/cap-nhat-bang-media-theo-post-id.md) - Chủ muốn ghép và cập nhật bảng media theo post ID của ad, không theo tên
+- [Chủ muốn test thêm TikTok Ads cho dịch vụ y tế](facts/chu-muon-test-tiktok-ads.md) - Chủ đang cân nhắc chạy thử TikTok Ads, chưa có tài khoản hay số liệu TikTok nào
+- [Web Thái Thanh Thủy chạy Node.js, quản lý bằng CMS riêng](facts/web-thai-thanh-thuy-cms-node.md) - Web code bằng Node.js, nội dung quản lý qua cms.thaithanhthuy.vn; Javis có tài khoản nhân viên
+- [Chủ xưng 't' và gọi Javis là 'm'](facts/xung-ho-user-goi-javis-m.md) - Chủ xưng t, gọi Javis là m trong chat; Javis đang gọi chủ là sếp
+- [Post 302962092907942_122261525858330922 bị từ chối ở Via, không nhân](facts/bai-cad026-bi-tu-choi-via-21-11.md) - Post này bị DISAPPROVED ở Via 2025 2 lúc 00:25 ngày 21/11, nhóm sức khoẻ thể chất và tinh thần
+- [Khi chủ hỏi 'check kỹ chưa', quét rộng hơn 3 ngày](facts/check-ky-quet-rong-hon.md) - Lần đầu chỉ quét 3 ngày nên bỏ sót bài; chủ hỏi lại thì phải quét rộng hơn
+- [Hoài Nam 08 bị vô hiệu hoá (22/11/2026)](facts/hoai-nam-08-bi-vo-hieu-hoa-22-11.md) - Hoài Nam 08 có account_status = 2, ad vẫn ACTIVE nhưng chi 0; không gắn thêm ngân sách
+- [Hai post Page 4 bị từ chối nhưng còn ad ACTIVE (21/11/2026)](facts/post-page-4-bi-tu-choi-con-ad-chay-21-11.md) - Post 122250680936330922 bị DISAPPROVED 15:05 ngày 21/11, còn 7 ad ACTIVE
+- [Chi phí QC trong bảng tổng nhân 1,25 so với Meta thực](facts/chi-phi-qc-bang-tong-nhan-1-25.md) - Cột chi phí QC = chi phí Meta thực x 1,25, theo công thức sẵn của sheet
+- [Hai file chi phí ads: CHI PHÍ ADS THỰC TẾ và TỔNG](facts/file-chi-phi-ads-thuc-te-va-tong.md) - Chi phí Meta thực nhập ở file CHI PHÍ ADS THỰC TẾ (tab Co_be, Tri); file TỔNG có tab Chi_phi và Tong_hop
+- [Chi phí ads không phải bảng media](facts/chi-phi-ads-khong-phai-bang-media.md) - Chủ nói 'chi phí quảng cáo' là cập nhật file chi phí, không ghi vào bảng media
+- [Luôn lấy trạng thái bài từ bảng media mới nhất, không dùng ghi chú cũ](facts/lay-so-bang-media-moi-nhat.md) - Khi chủ hỏi về một bài (WIN/FAIL, nên nhân hay không), đọc bảng media bản cập nhật mới nhất trước khi trả lời
+- [CP QC / doanh thu tính trên tiền ads đã chạy](facts/cp-qc-doanh-thu-theo-tien-ads-da-chay.md) - Tỉ lệ CP QC trên doanh thu dùng chi phí Meta thực, không dùng chi phí phân bổ theo SĐT
+- [Tra số mặc định 3 ngày gần nhất, không chỉ hôm nay](facts/tra-so-mac-dinh-3-ngay.md) - Khi chủ bảo tra số mà không nói khoảng thời gian, lấy 3 ngày gần nhất
+- [SĐT và số tổng lấy từ page CRM, không từ tele tự điền](facts/sdt-va-so-tong-lay-tu-page-crm.md) - Mọi số SĐT nhận và tỉ lệ toàn phòng tính theo tổng SĐT page từ CRM, không cộng bảng tele tự điền
+- [Doanh thu toàn phòng gồm cả chéo/lạnh và khoản chưa gán](facts/doanh-thu-tong-gom-ca-cheo-lanh.md) - Doanh thu toàn phòng là tổng mọi doanh thu phát sinh trong tháng, không chỉ doanh số KPI
+- [Tên tele lấy từ cột TELE trong bảng khách của team, không do kế toán nhập](facts/ten-tele-lay-tu-cot-tele-bang-khach.md) - Kế toán chỉ nhập tiền theo mã KH; tên tele nằm ở cột TELE của file bảng khách Team Dung và Team Thơm
+- [Danh sách tele (dropdown cột TELE) đã bị sửa tự ý, chưa chốt quyền sửa](facts/danh-sach-tele-cot-tele-bi-sua-tu-y.md) - Chủ cho rằng danh sách tele ở file team đã bị người khác sửa không báo lại; quyền sửa danh sách chưa được quyết
+- [Dịch vụ ghi 'Tân Trang+Trĩ' được tính là Tân trang](facts/dich-vu-tan-trang-tri-la-tan-trang.md) - Bill ghi 'Tân Trang+Trĩ' trong file team Dung là dịch vụ Tân trang, phải ghi đúng 'Tân trang' để kế toán tính doanh số KPI
+- [Bảng nhân sự telesale và đồng bộ quyền](facts/bang-nhan-su-telesale.md) - ID bảng, Apps Script mời/gỡ quyền bảng team
+- [Trưởng phòng nhân sự chỉ được điền dữ liệu, không sửa cấu trúc bảng](facts/truong-phong-chi-duoc-dien-du-lieu.md) - Trưởng phòng (tài khoản nguyenthilananh011102) chỉ điền ô dữ liệu từ dòng 2 đến 300, trừ cột I; không sửa tiêu đề, không sửa cột Kết quả đồng bộ, không thêm hay xoá cột/dòng, không chia sẻ bảng.
+- [Nhân sự mới được tự tạo bảng riêng và mời vào; nghỉ thì gỡ khỏi bảng riêng](facts/nhan-su-moi-tu-dong-tao-bang-rieng.md) - Chủ muốn nhân sự mới được máy tạo bảng riêng và mời vào luôn; khi nghỉ thì gỡ khỏi bảng riêng.
+- [Team Nhung, leader Lê Hồng Nhung](facts/team-moi-leader-le-hong-nhung.md) - Team telesale thứ ba tạo 26/11/2026; còn chờ dán lại script, dịch vụ và danh sách tele
+- [Đỗ Khánh Linh có quyền sửa bảng team Dung từ 26/11/2026](facts/do-khanh-linh-co-quyen-bang-dung.md) - Đỗ Khánh Linh được đồng bộ quyền mời vào bảng team Dung ngày 26/11/2026; chưa có quyền bảng Thơm vì chủ không tick.
+- [Leader chỉ xem số của team mình](facts/leader-chi-xem-so-team-minh.md) - Lọc theo team ngay ở bước nhập dữ liệu cho mọi file leader vào được
+- [Xoá hẳn chữ môi bé, môi lớn, làm hồng trên mọi bài](facts/doi-chu-quang-cao-truoc-khi-clone-dang.md) 
+- [Reel sửa caption qua API đã được](facts/reel-khong-sua-caption-qua-api.md) 
+- [Hai tài khoản ads mới: Via 2026 1 và NHA](facts/tai-khoan-ads-via-2026-1-va-nha.md) - Via 2026 1 tạo 25/11/2026, NHA bắt đầu chạy sáng 28/11/2026; cả hai tiêu chậm
+- [CSKH xem tiền và SĐT khách phải xin duyệt, hiện 30 phút](facts/cskh-xem-tien-qua-duyet-30-phut.md) - chỉ kế toán phamthuy8893 duyệt, chọn ở tab CHỜ DUYỆT (file NHẬT KÝ); hiện 30 phút rồi tự xoá hoặc che
+- [Chủ muốn hướng dẫn ngắn, ít bước](facts/huong-dan-ngan-gon-tung-buoc.md) - Khi hướng dẫn thao tác, chủ chê nhiều bước khó và muốn cách dễ hiểu, gọn
+- [Hồ sơ CSKH 2025 chứa dữ liệu khách nhạy cảm](facts/ho-so-cskh-2025-du-lieu-nhay-cam.md) - File HỒ SƠ CSKH 2025 (tab T7 đến T12) có tên, SĐT, năm sinh, dịch vụ phụ khoa và tiền bill của khách
+- [Bài không sửa được thì tự ẩn, không gom danh sách chờ duyệt](facts/bai-khong-sua-duoc-tu-dong-an.md) - Chủ chọn để lịch tự ẩn mọi bài Facebook không sửa được, không gom danh sách chờ duyệt
+- [Chủ muốn sửa caption tốc độ cao, không chấp nhận lịch 3 bài mỗi 2 tiếng](facts/sua-caption-toc-do-cao-khong-2-tieng.md) - Chủ yêu cầu sửa caption nhanh hơn, lịch chạy 15 phút một lượt thay vì 2 tiếng
+- [Sửa caption chạy dưới ngưỡng Facebook, không để bị chặn](facts/sua-caption-chay-duoi-nguong-facebook.md) - Chủ yêu cầu lịch sửa caption dừng trước ngưỡng Facebook chặn, tối đa 10 bài mỗi giờ cho cả tài khoản
+- [Chủ tạm tắt ads Cô bé để bật lại sau](facts/co-be-tam-tat-de-bat-lai-sau.md) - Chủ chuẩn bị tắt ads Cô bé và muốn lưu danh sách ads để bật lại sau (29/11/2026)
+- [7 page Cô bé đã huỷ đăng, loop đăng bài vẫn chạy](facts/co-be-7-page-da-huy-dang-29-11.md) - Chủ tự huỷ đăng 7 page Cô bé ngày 29/11/2026 để người ngoài không thấy; không dừng loop clone, loop vẫn sửa và xoá bài
+- [Không nhân bài sang Via 2025 2 và Hoài Nam 09](facts/khong-nhan-sang-via-2025-2-va-hoai-nam-09.md) - Chủ dặn bỏ hai tài khoản này khỏi danh sách nhân bài, nhân sang tài khoản khác
+- [Nhân bài scale Trĩ: chọn Via 2026 1, Phil cổ 12, Phil cổ 17](facts/tk-dich-nhan-bai-scale-tri-thang-12.md) - Chủ chọn ba tài khoản này làm đích nhân bài scale Trĩ tháng 12
+- [Chốt tháng 11, chuyển các bảng sang tháng 12 từ 01/12/2026](facts/chot-thang-11-mo-bang-thang-12.md) - Chủ yêu cầu từ 01/12/2026 chuyển các bảng sang tháng 12 sau khi chốt đủ tháng 11
+- [Bảng kế toán dò tên tele theo cả hai cách ghi (Thanh/Thị Nga)](facts/ten-tele-khop-ca-hai-cach-ghi-ke-toan.md) - Tên tele trong bill và bảng team có thể ghi khác nhau; bảng kế toán phải dò cả hai cách ghi, nếu không doanh số rơi về 0
+- [Cột Dịch vụ của bảng nhân sự không dùng để tính KPI](facts/bang-nhan-su-cot-dich-vu-va-kpi.md) - Cột Dịch vụ ghi sai và bảng nhân sự chưa có cột KPI; dịch vụ thật lấy theo tên bảng riêng của tele
+- [Thưởng bill tính theo tổng bill cộng dồn của từng mã khách trong tháng](facts/thuong-bill-cong-don-theo-ma-khach.md) - Chủ chốt cách tính thưởng theo tổng bill cộng dồn theo mã khách, thay cách chấm theo từng lần đến
+- [Muốn một nút chuyển tháng, bấm một lần chuyển toàn bộ dữ liệu](facts/nut-chuyen-thang-mot-lan-bam.md) - Chủ muốn một nút bấm một lần chuyển cả bảng sang tháng đã chọn, không sửa ô hay công thức bằng tay
+- [Email chính của chủ là katami080437](facts/email-chinh-katami080437.md) - Mọi file, Apps Script, mail duyệt dùng tài khoản katami080437, không dùng benhviendainam
+- [Duyệt CSKH: chủ và kế toán mỗi người tick cột riêng trong tab CHỜ DUYỆT](facts/cskh-cot-duyet-rieng-tung-nguoi.md) - Tab CHỜ DUYỆT có cột tick riêng cho chủ và kế toán để biết ai đã duyệt
+- [CSKH tra mã dịch vụ bằng cách dán cả chuỗi vào một ô](facts/tra-ma-dich-vu-bang-o-dan-chung.md) - Tab TRA CỨU: CSKH dán chuỗi mã vào ô B1, mỗi mã ra một dòng kèm nghĩa
+- [BẢNG MÃ DỊCH VỤ: tab mã chỉ chủ sửa, CSKH chỉ tra cứu](facts/bang-ma-dich-vu-quyen-va-khoa.md) - File BẢNG MÃ DỊCH VỤ: tab BẢNG MÃ khoá với CSKH, tab TRA CỨU chỉ cho dán vào ô B1
+- [benhviendainam là tài khoản test CSKH, phải gỡ quyền trước khi giao thật](facts/tai-khoan-benhviendainam-la-test-cskh.md) - Trước khi giao Phương Anh dùng thật, gỡ benhviendainam khỏi file NHẬT KÝ, bảng CSKH và bảng mã
+- [Ba tele mới team Dung đã vào báo cáo tổng](facts/ba-tele-moi-team-dung-02-12-2026.md) - Thuý Hương, Thu Huyền, Thương thuộc team Dung; SĐT chưa lên vì chủ chưa cấp quyền ô B483/B513/B543
+- [Mọi báo cáo có ô chọn tháng riêng, không chạy theo tháng kế toán](facts/bao-cao-chon-thang-rieng-khong-theo-ke-toan.md) - Chủ muốn mỗi báo cáo tự chọn tháng, không lệ thuộc ô tháng của bảng kế toán
+- [Nga chỉ nhập số ở file 'TELE - Hoàng Thị Nga', file 'Thanh Nga' là bản trùng](facts/tele-nga-chi-nhap-o-file-hoang-thi-nga.md) - File đúng của Hoàng Thị Nga là 'TELE - Hoàng Thị Nga'; file 'Hoàng Thanh Nga (Trĩ)' là bản trùng đã bỏ
+- [Trần CP QC trên doanh thu là 35%, vượt thì ghi 'Vượt ngưỡng cắt'](facts/tran-cp-qc-doanh-thu-35-phan-tram.md) - KPI cho phép chi phí quảng cáo tối đa 35% doanh thu; bảng cá nhân ghi 'Vượt ngưỡng cắt' khi vượt
+- [Bài P2-A bị Meta từ chối ở Đại nam 1 ngày 2/12](facts/bai-p2-a-bi-tu-choi-dai-nam-1-02-12.md) - Post 1363645636830786_122094765135506051 bị từ chối ở TK Đại nam 1, không nhân và không tăng ngân sách nhóm nào đang chạy bài này
+- [P2-B là video Bác sĩ Toàn trên page 2](facts/bai-p2-b-video-bac-si-toan.md) - Nhãn P2-B trong bảng lệnh là video post 1363645636830786_122118369333506051, cùng page với P2-A
+- [Via 2026 1 bị Meta vô hiệu hoá (03/12/2026)](facts/via-2026-1-bi-vo-hieu-hoa-03-12.md) - Via 2026 1 bị Meta vô hiệu hoá chiều 3/12 vì vi phạm chính sách, không nhân vào TK này nữa
+- [Tài khoản đang bị cảnh báo không nhận lệnh nhân](facts/tk-canh-bao-khong-nhan-lenh-nhan.md) - Phil cổ 12 và Đại nam 1 đang bị cảnh báo, chỉ Sell Việt 1 không bị, nên lệnh nhân chuyển sang Sell Việt 1
+- [Chi phí ads trong bảng TỔNG phải cập nhật đều mỗi ngày](facts/chi-phi-ads-tong-cap-nhat-deu-moi-ngay.md) - Chủ hỏi vì sao chi phí ads chưa vào bảng, muốn cập nhật đều, không để trễ cả tháng
+- [TRĨ 3 = Chuyên khoa Trĩ - Bệnh viện Đại Nam](facts/page-tri-3-chuyen-khoa-tri-dai-nam.md) - Page Trĩ thứ 3, ID 101371959006548, đã nối 04/12/2026
+- [Ngọc Anh và Vân Anh: dịch vụ chính từ tháng 12 là Trĩ](facts/ngoc-anh-van-anh-dich-vu-chinh-thang-12.md) - Từ tháng 12/2026 hai tele tính dịch vụ chính Trĩ, Cô bé là chéo/lạnh; tháng 11 vẫn Cô bé
+- [Loop clone sang TRĨ 3 chỉ lấy nguồn TRĨ 1](facts/clone-tri-1-nguon-duy-nhat-tri-3.md) - Bỏ TRĨ 2 làm nguồn vì 77/104 bài trùng nội dung; hàng đợi đăng từ cũ đến mới
+- [Video clone lên TRĨ 3 gắn nút Gửi tin nhắn, bài ảnh thì không](facts/nut-gui-tin-nhan-video-clone-tri-3.md) - Chủ chọn làm luôn; video gắn nút qua công cụ mới chờ chủ bật, bài ảnh bị Facebook từ chối nút
+- [Chủ bỏ dòng tham khảo tổng KPI cá nhân khỏi tab KPI_thang](facts/dong-tham-khao-kpi-ca-nhan-da-xoa.md) - Dòng tham khảo cộng KPI cá nhân các tele đã bị xoá khỏi KPI_thang theo yêu cầu chủ
+- [Báo cáo tổng có chỉ số đầu bill trung bình](facts/bao-cao-tong-co-dau-bill-trung-binh.md) - Đầu bill trung bình = doanh thu / lượt khách đến, đặt dưới dòng CP QC trong báo cáo tổng
+- [Xoá toàn bộ bài cũ trên page Trẻ Hoá Tiểu Eva](facts/xoa-toan-bo-bai-page-tre-hoa-tieu-eva.md) - Chủ muốn xoá hết bài cũ trên page Dr Thái Thanh Thuỷ - Trẻ Hoá Tiểu Eva (ID 246470845223995), có lưu bản sao nội dung trước khi xoá
+- [Kết quả đợt 2 xoá nội dung page Trẻ Hoá Tiểu Eva (04/12/2026)](facts/ket-qua-xoa-dot-2-page-tre-hoa-tieu-eva.md) - Đợt 2 đã xoá 28 video và reel. Còn 3 mục trên dòng thời gian và 6 ảnh phải xoá tay.
+- [Mục tiêu đầu bill 21 triệu và khách đến 238 tháng 12](facts/muc-tieu-dau-bill-21tr-khach-238-thang-12.md) - Đầu bill trung bình tháng 12 đặt 21tr/khách; mục tiêu khách đến hạ từ 255 xuống 238
+- [File team Dung ghi KPI 5,13 tỉ, TỔNG vẫn tính team Cô bé là 0](facts/kpi-file-team-dung-5-13-ty-tach-tong-cong-ty.md) - Hai chỗ hiện hai con số KPI khác nhau theo cách chủ đã chọn, không phải lỗi
+- [Cột SĐT Zalo và Tên Zalo nằm ở bảng DANH SÁCH NHÂN SỰ TELESALE](facts/cot-zalo-bang-nhan-su-telesale.md) - Hai cột Zalo đặt ở cột M và N của file DANH SÁCH NHÂN SỰ, không phải tab DS_tele của TỔNG
+- [Bài TCA009 (TRĨ 1) bị Meta từ chối ở Via 2025 2, không nhân](facts/bai-tca009-bi-tu-choi-via-2025-2-05-12.md) - Ad TCA009 bị DISAPPROVED ở Via 2025 2, lý do sức khoẻ thể chất và tinh thần; không nhân
+- [Hai bài Page 4 bị từ chối (06/12/2026), không bật lại, không nhân](facts/post-page-4-bi-tu-choi-06-12.md) - Post 122257831550330922 và 122232095906330922 đang bị Meta từ chối, cấm bật lại, nhân hay tăng ngân sách
+- [Bài page 3 273889455817153_122196323876359821 bị từ chối 06/12/2026](facts/bai-page-3-273889455817153-bi-tu-choi-06-12.md) - Bài bị Meta từ chối lúc 07:06 ngày 06/12, không bật lại và không nhân
+- [Bài page 5 1383930441467016_122122456875498302 bị từ chối 06/12/2026](facts/bai-page-5-1383930441467016-bi-tu-choi-06-12.md) - Bài page 5 bị Meta từ chối lúc 09:34 ngày 06/12, đang còn quảng cáo bật trên Sell Việt 1 và BM Nam 2
+- [Tự ghi chi phí ads Meta lúc 7h sáng mỗi ngày](facts/tu-ghi-chi-phi-ads-7h-sang.md) - Chủ yêu cầu 7h sáng Javis tự ghi chi phí Meta của hôm qua vào TỔNG và CHI PHÍ T12
+- [Bài CFB018 Page 3 bị Meta từ chối 06/12/2026](facts/bai-cfb018-page-3-bi-tu-choi-06-12.md) - Post 273889455817153_122225119970359821 (CFB018) bị từ chối 19:12 ngày 06/12, lý do sức khoẻ thể chất và tinh thần
+- [Bảng lịch khách đến đọc tab theo tên tháng, sang tháng 1/2027 phải sửa](facts/lich-khach-den-doc-tab-theo-ten-thang.md) - Lịch khách đến lấy tab 'Tháng X' của 3 bảng team; sang 2027 cần tab mới và sửa cột T gắn cứng năm 2026
+- [Khoá phải chặn sửa thật, không chỉ cảnh báo](facts/khoa-that-khong-chi-canh-bao.md) - Ô ngoài phận sự tele phải bị khoá thật; khoá chỉ cảnh báo thì chưa đạt
+- [Tài khoản Via 2026 3 mới tạo, dùng để lên mồi bài Trĩ](facts/tai-khoan-ads-via-2026-3-moi.md) - Via 2026 3 (act_1663879691884665) là TK mới chủ vừa tạo ngày 8/12/2026, dùng để lên mồi post Trĩ sạch.
+- [Clone page gốc Cô bé sang 6 page, lệch ngày](facts/clone-co-be-page-goc-lech-ngay.md) - Page gốc 61559927669515 = 302962092907942 (chủ xác nhận), loop đã bật; mỗi page nhận mỗi bài 1 lần, lệch 1-3 ngày
+- [Tele được thêm và sửa phần của mình trong bảng team, không được xoá dòng](facts/tele-them-sua-khong-xoa-dong-team.md) - Chủ cho tele thêm và sửa trong phạm vi tele ở 3 bảng team, không cho xoá; việc chèn dòng chưa quyết
+- [Bảng team tháng 12: tele chèn dòng được, không gõ vào cột công thức](facts/tele-chen-dong-khoa-cot-cong-thuc-thang-12.md) - Tele chèn dòng thoải mái; các cột Cọc đến Tổng và Ngày, Giờ chuẩn là công thức, không gõ tay
+- [Via 2026 7 bị vô hiệu hoá (10/12/2026), Via 2026 3 và 6 cùng thẻ VISA *5260](facts/via-2026-7-bi-vo-hieu-hoa-va-chung-the-via-2026-3-6.md) - Via 2026 7 bị Meta vô hiệu hoá ngay sau khi tạo; Via 2026 3 và 6 cùng hiện thẻ VISA đuôi 5260
+- [Hai ad Phil17 trên post Page 4 đã kháng thành công (10/12/2026)](facts/hai-ad-phil17-khang-thanh-cong-post-page-4.md) - Hai ad Phil17 trên post Page 4 đang ACTIVE sau khi kháng, ba ad còn lại vẫn bị từ chối
+- [KPI gốc toàn phòng tháng 11 là 6,171 tỉ](facts/kpi-thang-11-toan-phong-6-171-ty.md) - Chủ xác nhận KPI gốc tháng 11/2026 là 6,171 tỉ, không phải 6,571 tỉ của bảng TỔNG
+- [Mỗi thứ Tư có 5 bài media mới để test cho Trĩ và Cô bé](facts/moi-thu-tu-5-bai-media-test-tri-co-be.md) - Mỗi thứ Tư team có 5 bài media mới cho mỗi dịch vụ Trĩ và Cô bé để test
+- [Chủ lo dồn nhiều bài test vào một tài khoản](facts/chu-lo-test-nhieu-bai-tren-mot-tk.md) - Không dồn cả loạt bài test vào một TK, vì bị từ chối cả loạt thì TK dễ bị khoá
+- [Via 2025 2 đã bay màu (vô hiệu hoá)](facts/via-2025-2-bi-vo-hieu-hoa.md) - Chủ báo Via 2025 2 đã bị vô hiệu hoá ngày 10/12/2026, không nên dùng để nhân hay test
+- [Chỉ Đại Nam 1 và NHA còn test được (10/12/2026)](facts/chi-tk-dai-nam-1-va-nha-test-duoc.md) - Chủ nói các tài khoản khác đang full cảnh báo, chỉ Đại Nam 1 và NHA còn chọn để test
+- [Thẻ thanh toán gắn TK ads theo Meta (thực tế tính đến 10/12/2026)](facts/the-thanh-toan-tk-ads-thuc-te-10-12.md) - BM Nam 2 và Phil cổ 14 đều được Meta báo gắn VISA *9604, nhưng Phil cổ 14 có lúc là *3582 (cần xác minh)
+- [Hai bài Cô bé bị Meta từ chối tối 10/12/2026](facts/bai-cfb032-cdt038-bi-tu-choi-10-12.md) - CFB032 ở Sell Việt 1 và CDT038 ở Phil cổ 14 bị từ chối, không nhân, không bật lại
+- [Chủ tự lên test Cô bé ở Hoài Nam 09 và Phil cổ 14 ngày 10/12](facts/chu-tu-lap-test-hoai-nam-09-va-phil-co-14.md) - Chủ tự tạo 4 adset test (CKT044, CDT041, CDT038, CDT039), mỗi adset 700.000đ
+- [Bài CKT017 bị từ chối 3 bản trên Phil cổ 14](facts/ckt017-bi-tu-choi-phil-co-14.md) - 3 quảng cáo CKT017 ở Phil cổ 14 bị Meta từ chối tối 10/12, nên không nhân bài này
+- [Page 405776069292039 (Thái Thanh Thủy, page 6) đang ở trạng thái chưa đăng](facts/page-405776069292039-chua-dang.md) - Mọi ad dùng bài của page 405776069292039 báo 'Trang chưa được đăng', nên chưa bật được
+- [Hai bài Diamond VIP CTC031 và CAD030 bị từ chối](facts/ctc031-cad030-bi-tu-choi-diamond-vip.md) - CTC031 và CAD030 bị từ chối ở BM Nam 2, CTC031 cũng ở Via 2026 1; nội dung nói quyền lợi bảo hành thẻ Diamond VIP
+- [Chủ có thể nhờ điền bảng media ngay trong ngày, ngoài lượt 7h sáng](facts/chu-yeu-cau-dien-bang-media-ngoai-luot-7h.md) - Chủ nhờ điền bảng media giữa buổi sáng và Javis điền lại ngay được
+- [Ý tưởng web kiến thức trĩ miễn phí, cài bác sĩ để chuyển đổi](facts/web-kien-thuc-tri-cai-bac-si.md) - Chủ đang cân nhắc web y khoa về bệnh trĩ, muốn Javis tự đăng bài hằng ngày; mới là ý tưởng, chưa quyết
+- [Web cẩm nang bệnh trĩ, bác sĩ Toàn đứng tên](facts/web-cam-nang-benh-tri-bac-si-toan.md) - web kiến thức trĩ tự đăng bài, gắn TS.BS.CK1 Đỗ Trọng Toàn (bacsitoan.com.vn) để chuyển đổi
+- [Chủ có gói ChatGPT Pro, không muốn mua API](facts/chu-co-chatgpt-pro-khong-mua-api.md) - Chủ đã có gói ChatGPT Pro và muốn dùng gói này để làm ảnh, không mua API riêng
+- [Web cẩm nang: ảnh người Việt, font gọn, tương phản rõ](facts/web-cam-nang-anh-viet-font-tuong-phan.md) - Chủ muốn web cẩm nang có ảnh người Việt, chữ dễ đọc, tương phản rõ, không dàn trải
+- [Kênh YouTube đã nối, video đăng qua Javis bị khoá riêng tư](facts/youtube-kenh-noi-khoa-rieng-tu.md) - Video đăng qua API chưa qua kiểm duyệt không bấm công khai được, kể cả trong Studio
+- [Chủ muốn nhận link video để duyệt, không tự mò Studio](facts/youtube-gui-link-de-chu-duyet.md) - Đăng xong gửi link luôn, đừng bảo chủ vào Studio bấm Công khai
+- [Đã soạn đơn kiểm duyệt YouTube API, chưa rõ đã nộp](facts/youtube-don-kiem-duyet-da-soan.md) - Chủ đồng ý soạn đơn ngay, không đợi tên miền
+- [Video YouTube của chủ đã có thumbnail thiết kế sẵn](facts/youtube-thumbnail-san-co.md) - Không cần làm thumbnail mới cho video đăng qua Javis
+- [KPI tháng 12/2026 theo bảng chủ gửi: 6,81 tỉ toàn phòng](facts/kpi-thang-12-2026-theo-bang-chu-6-81-ty.md) - CŨ, đã thay bằng bản 23/12 chỉ Trĩ
+- [KPI T12 mới 23/12: chỉ Trĩ, phòng 5,0008 tỉ](facts/kpi-thang-12-2026-chi-tri-5-0008-ty.md) - Cô bé là data chéo, tất cả tạm team Thơm, cá nhân cộng 4,77 tỉ
+- [Nguyễn Thuý Hương và Phạm Thị Thương tính Trĩ từ tháng 12](facts/tele-huong-thuong-tri-tu-thang-12.md) - Tháng 11 vẫn là Cô bé, tháng 12 chuyển sang Trĩ
+- [Thuỳ Dung và Bùi Hải: gộp Trĩ và Cô bé vào 1 file mỗi người](facts/dung-hai-gop-1-file-tri-co-be.md) - Chủ chọn gộp 1 file cho mỗi người chạy cả hai dịch vụ, không tách file theo dịch vụ
+- [Nguyễn Duy Long đã vào TỔNG, có file tele riêng](facts/nguyen-duy-long-da-vao-tong-12-12.md) - Long (team Thơm) có file tele riêng và đã vào TỔNG từ 12/12/2026, nhưng TỔNG chưa đọc được file này.
+- [Khanh và Chi đã có file tele riêng](facts/khanh-va-chi-tele-moi-co-file-rieng.md) - Khanh và Chi đã có file tele riêng và đã vào bảng kế toán, TỔNG, file team Dung; không cần tạo file mới.
+- [KPI phòng khác tổng KPI cá nhân](facts/kpi-phong-khac-kpi-ca-nhan.md) - T12 phòng nay 5.000.800.000 (23/12); cộng cá nhân 4,77 tỉ
+- [Khách đến ở KPI toàn công ty lấy số tele nhập](facts/khach-den-kpi-toan-cong-ty-lay-so-tele-nhap.md) - Dòng Khách đến mục KPI toàn công ty lấy số tele nhập (88), không lấy số kế toán (83)
+- [Tài khoản mkt.benhviendainam có nhiều nhân viên dùng chung](facts/tai-khoan-mkt-dung-chung-nhieu-nhan-vien.md) - Nhiều nhân viên cùng dùng tài khoản mkt.benhviendainam, nên đồng bộ Drive có rủi ro lộ thông tin
+- [Chủ chọn giảm token việc nền: script Cô bé và giờ im lặng 23h-6h](facts/giam-token-viec-nen-gio-im-lang.md) - Clone Cô bé chạy bằng script, các loop có giờ im lặng 23h-6h; loop đã hết hàng thì tắt
+- [Chủ muốn dashboard Javis mang logo thương hiệu riêng](facts/chu-muon-logo-thuong-hieu-rieng.md) - Chủ muốn thay logo Javis bằng logo doanh nghiệp, bản cài hiện chưa có mục đổi logo
+- [Web bệnh trĩ cần nhiều hình minh hoạ](facts/web-tri-can-nhieu-hinh-minh-hoa.md) - Chủ muốn mỗi bài trĩ có nhiều hình minh hoạ (vẽ hoặc ảnh thật), không chỉ chữ
+- [Khách web cẩm nang chủ yếu tìm trên điện thoại](facts/khach-web-cam-nang-tim-tren-dien-thoai.md) - Nút tự kiểm tra trĩ phải nổi bật trên điện thoại vì khách search bằng điện thoại
+- [Bố cục web cẩm nang: bản lai kiểu tinhte, giữ phễu hỏi chuyên gia](facts/bo-cuc-web-cam-nang-lai-tinhte.md) - Chủ chọn học đầu trang và trang đọc bài của tinhte.vn nhưng giữ các khối dẫn tới hỏi chuyên gia
+- [Designer vẽ hình theo mã ô đặt hàng, không tự chọn chỗ đặt](facts/designer-ve-hinh-theo-ma-o-dat-hang.md) - Chủ chọn để Javis lập danh sách đặt hàng hình, mỗi ô một mã, designer đặt tên file theo mã
+- [Kết nối Google OAuth riêng chưa thay được kết nối claude.ai cho job nền](facts/ket-noi-google-rieng-van-duyet-tung-lan.md) - Kết nối Google riêng vẫn hỏi duyệt từng lần ghi, nên 4 job Google vẫn chạy qua claude.ai đã gia hạn
+- [Chủ muốn dùng Javis trên iPad hoặc điện thoại, chưa chọn phương án](facts/dung-javis-tren-ipad-hoac-dien-thoai.md) - Chủ muốn truy cập Javis ngoài laptop; các phương án (máy ảo, Remote Desktop, VPS Windows) còn đang chờ chủ chọn
+- [Đơn nhãn hiệu BS. Thái Thanh Thủy đang chờ xét](facts/don-nhan-hieu-bs-thai-thanh-thuy.md) - Đơn VN-4-2025-45235 nộp 08/09/2025, chủ đơn là Công ty Bệnh viện Đại Nam, chưa cấp bằng
+- [Chủ muốn tự sửa được web cẩm nang, không nhờ Javis mỗi lần](facts/chu-muon-tu-sua-web-cam-nang.md) - Chủ thấy bị động khi phải nhờ Javis sửa web; chưa chọn cách làm
+- [Chủ đang cân nhắc tên thương hiệu web trĩ thay cho camnangbenhtri](facts/ten-thuong-hieu-web-tri-dang-can-nhac.md) - byetri.vn và chaotri.vn đang xem, chưa chốt, chưa mua
+- [Chủ muốn tên thương hiệu kiểu tên miền cho dịch vụ Cô bé](facts/ten-thuong-hieu-dich-vu-co-be.md) - Dịch vụ Cô bé (phụ khoa) cần tên dễ nhớ, chưa chọn
+- [Web hicobe.vn chăm sóc phụ khoa](facts/web-hicobe-phu-khoa.md) - dựng 13/12 ở web/hicobe, xem thử /s/hicobe/, còn thiếu tên miền, Zalo, bác sĩ phụ khoa
+- [Lịch viết 2 bài web cẩm nang mỗi ngày, chạy trước khi có tên miền](facts/lich-viet-bai-web-2-bai-ngay.md) - 9h và 15h hằng ngày, bài chỉ lên bản xem thử, chờ tên miền mới mở Google
+- [Hệ thống bảng telesale hiện tại: 20+ file, phải bấm cho phép từng cái](facts/app-telesale-current-pain-points.md) - Vấn đề: 20+ file tele riêng, nhất thiết thêm người phải nới công thức ở nhiều bảng.
+- [Dữ liệu ảnh vùng kín là nhạy cảm (Nghị định 13/2023), không nên để trên Sheets](facts/app-telesale-dữ-liệu-nhạy-cảm-và-luật-13-2023.md) - Ảnh phòng khám (Trĩ/Cô bé) là dữ liệu vùng kín; luật yêu cầu bảo vệ dữ liệu sức khoẻ; Sheets chia sẻ lung tung không an toàn.
+- [Ba hướng làm app: web Google (0 tiền), AppSheet (tính phí), app riêng (máy chủ)](facts/so-sánh-3-hướng-làm-app-telesale.md) - Web Google (~0 tiền, chậm), AppSheet (ra app nhanh, tính phí), app riêng (nhanh, cần 650k-1,2tr/tháng).
+- [Chi phí máy chủ app 40 tài khoản: 200-650k/tháng (VPS tự dựng vs Supabase)](facts/cost-máy-chủ-app-telesale-40-tài-khoản.md) - 40 người với 6GB ảnh/tháng: VPS 200-300k (tự dựng) hoặc Supabase 650k (nền tảng lo sẵn).
+- [User sợ backend tự code lỗi; có ChatGPT Pro, không muốn mua API riêng](facts/user-sợ-backend-lỗi-không-mua-api.md) - Lo lỗi backend, không muốn chi API ChatGPT/Anthropic; dùng ChatGPT Pro sẵn có.
+- [Thông báo: app web (browser) kém, app cài từ Store tốt hơn](facts/app-notification-web-kém-app-cài-tốt.md) - Web (browser): iPhone thông báo hay mất; app cài (App Store): ổn định như Zalo; bù: web+Zalo không chi phí.
+- [Dự kiến: 4-6 tuần code + 1 tháng test song parallel = 2-3 tháng tổng cộng](facts/timeline-dev-app-telesale-4-6-tuần-code-2-3-tháng-tổng.md) - Thiết kế 2-3 ngày, code 4-6 tuần, test 1 team 1 tháng, tổng 2-3 tháng tới chuyển cả phòng.
+- [User chưa trả lời 3 câu: CRM nào, ai xem ảnh, ai chụp ảnh](facts/app-telesale-chưa-chốt-3-câu-hỏi-cơ-bản.md) - Javis đặt 3 câu để thiết kế app, user chưa trả lời; toàn bộ qui trình thiết kế bị treo.
+- [Bài tân trang TiểuEva chỉ dùng sơ đồ](facts/bai-hicobe-khong-anh-that-vung-kin.md) - bài trẻ hoá không ảnh thật vùng kín; bài bệnh xem quy tắc an toàn 15/12
+- [Lịch viết bài tự gắn ảnh bìa riêng cho web Hi Cô Bé](facts/lich-viet-bai-tao-anh-bia-rieng.md) - Mỗi bài mới có ảnh bìa khác nhau, tự gắn qua lịch 9h và 15h
+- [Web Hi Cô Bé dùng 26 ảnh từ Wikimedia Commons](facts/26-anh-web-hicobe-wikimedia-commons.md) - Hình vẽ và ảnh lâm sàng có giấy phép tự do, ghi nguồn dưới mỗi ảnh
+- [URL web Hi Cô Bé staging sau thay ảnh](facts/web-hicobe-url-staging.md) - Bản xem thử toàn web sau cập nhật
+- [Web Hi Cô Bé vẫn còn ảnh AI (thực tế tính đến 13/12/2026)](facts/web-hicobe-anh-ai-con-lai-thuc-te.md) - Ban chuyên môn, bài khí hư/vệ sinh chưa thay
+- [Web hicobe: ảnh phải người châu Á, 2 cách lấy (mua stock hoặc bệnh viện)](facts/web-hicobe-anh-chau-a-va-cach-lay.md) - User chốt ảnh web phải người châu Á thực tế; ảnh miễn phí ít nên mua stock (~300-700k/tháng) hoặc xin bệnh viện
+- [Web hicobe: bớt kêu gọi chat, tránh lộ liễu](facts/web-hicobe-tru-ke-goi-chat-lo-liezu.md) - User lo web lộ liễu kêu gọi chat quá to, Javis đã sửa thành tránh lộ
+- [Web Hi! Cô Bé dẫn khách sang chat kín](facts/web-co-be-dan-chat-kin.md) - Web cô bé khác web vệ tinh phụ khoa thông thường ở chỗ dùng chat kín, không hỏi đáp công khai
+- [Web Hi! Cô Bé dùng Freepik API để tự tải ảnh chụp thật người Việt/châu Á](facts/web-co-be-freepik-api-anh-thuc.md) - Chiến lược tải ảnh: lọc loại bỏ AI, chỉ ảnh chụp thật, qua API tự động cho lịch 9h-15h
+- [Ban chuyên môn web TiểuEva: 5 bác sĩ](facts/web-co-be-can-ten-bac-si-phu-khoa.md) - Huệ (chính), Văn, Hằng, Ngọc, Vân Anh; ảnh AI từ chứng chỉ; chỉ ghi tham vấn khi duyệt thật
+- [Drive katami080437 còn trống 13GB, chưa cần mua gói 30GB](facts/drive-katami-con-13gb.md) - Hiện còn dư ~6GB sau chi phí video Trĩ hằng ngày
+- [Web hicobe: từ đơn sắc hồng sang xanh dương làm chính](facts/web-hicobe-tong-mau-xanh-duong-co-hem.md) - Chủ muốn web hicobe bớt hồng đơn sắc, thêm xanh dương/màu trung tính để trông chuyên nghiệp hơn; Javis đã áp dụng (13/12/2026)
+- [Web hicobe: menu 5 mục gọn hơn, Hỏi đáp vào Cộng đồng](facts/web-hicobe-menu-5-muc-gon.md) - Menu web hicobe từ 6 mục xuống 5 mục; Hỏi đáp có thể gộp vào Cộng đồng (cần chủ xác nhận)
+- [Template web cô bé là chuẩn cho các web dịch vụ y tế](facts/web-templates-chuuan-co-be.md) - Web hicobe (phụ khoa) và camnangbenhtri (trĩ) xác định dùng cùng template web cô bé
+- [Chat trên web y tế phải có bác sĩ thật để giữ lòng tin](facts/chat-health-web-needs-real-doctor.md) - Web hứa 'bác sĩ trả lời' thì phải có bác sĩ hoặc bác sĩ duyệt câu trả lời
+- [Chủ sẵn sàng chi tiền nhiều để kéo tệp](facts/chu-chi-tien-nhieu-de-keo-tep-14-12-2026.md) - Chủ muốn ưu tiên tệp dài hạn thay vì dồn tiền inbox một nơi
+- [Hoài Nam 09: đang chạy tốt Cô bé nhưng chủ muốn bỏ](facts/hoai-nam-09-co-chay-nhung-chi-muon-bo.md) - TK chạy bài bị từ chối nhưng vẫn tiêu xốc, chủ chọn không tiếp tục
+- [13/12/2026: ngày tốt nhất tuần, Trĩ 55 SĐT, Cô bé đạt mục tiêu](facts/so-lieu-ngay-13-12-toi-nhat-tuan.md) - Trĩ ra 55 SĐT (best day), Cô bé chi 16,96tr (mục tiêu 16,3tr/ngày)
+- [Web byetri.vn công khai trên Cloudflare Pages](facts/web-tri-byetri-vn-cong-khai-cloudflare.md) - Web cẩm nang bệnh trĩ, 35 bài, lịch 2 bài/ngày, logo khiên xanh dương, nền y tế
+- [API Token javis-byetri để quản lý byetri.vn](facts/token-cloudflare-javis-byetri.md) - Mã API Token riêng byetri.vn, hạn 14/12/2027, khoá theo IP VPS
+- [Nội dung byetri.vn cần bác sĩ duyệt trước công khai](facts/nhan-dung-cua-byetri-can-duyet-bac-si.md) - 35 bài đang có cần bác sĩ kiểm phần triệu chứng, điều trị, tư vấn
+- [Web byetri.vn chọn phương án A: xanh lá + cam nút](facts/web-byetri-vn-mau-xanh-la-cam.md) - Chủ chọn colorway xanh lá chủ đạo, cam chỉ cho nút bấm
+- [ID Zalo OA Bệnh Viện Đại Nam](facts/byetri-zalo-oa-id-dai-nam.md) - OA dùng để khách từ web byetri.vn chat hỏi bác sĩ
+- [Web byetri.vn bỏ form tên/số, dùng Zalo OA thay](facts/byetri-xoa-form-lay-sdt.md) - Khách bấm nút chat → Zalo OA, không còn form điền
+- [Web Cô Bé chạy trên Cloudflare Pages, bố cục giống web Trĩ](facts/web-co-be-cloudflare-pages-dev.md) - Web Cô Bé hiện chạy tại hicobe.pages.dev với tính năng giống web Trĩ
+- [Tên miền web Cô Bé là tieueva.vn](facts/domain-hicobe-vn-cua-co-be.md) - đổi từ hicobe.vn ngày 14/12, mua ở Mắt Bão, đã chạy trên Cloudflare; thương hiệu TiểuEva.vn
+- [Web Cô Bé hiện dùng OA Bệnh Viện Đại Nam, chờ OA riêng](facts/oa-zalo-co-be.md) - OA Zalo của web Cô Bé hiện gắn tạm OA Bệnh Viện Đại Nam, chủ có thể gửi OA riêng
+- [Bác sĩ Quách Kim Dũng cho web trĩ](facts/bac-si-quach-kim-dung-web-tri.md) - ThS.BSCKII, CCHN 040149/CCHN-BQP, nguyên BV 103; đã lên Ban chuyên môn, ảnh AI dựng từ mặt trên bằng
+- [Sửa bố cục thì áp cả web Trĩ và Cô bé](facts/sua-bo-cuc-ap-ca-web-tri-va-co-be.md) - byetri.vn và tieueva.vn chung khung, đổi bố cục là đổi cả hai
+- [Mô tả YouTube luôn gắn link byetri.vn](facts/youtube-mo-ta-gan-link-byetri.md) - Ưu tiên bài cùng chủ đề, không có thì trang chủ, từ 15/12/2026
+- [Video trên web trĩ xếp dọc kiểu reel cho điện thoại](facts/byetri-video-xep-doc-kieu-reel.md) - Trang Video và video trong bài trên byetri.vn xếp dọc như reel, dễ xem trên điện thoại
+- [Pexels chặn máy chủ Javis](facts/pexels-chok-may-chu-javis.md) - Kho ảnh Pexels không cho phép truy cập từ máy chủ Javis
+- [TiểuEva ảnh thật vùng kín: chỉ theo cách an toàn](facts/tieu-eva-khong-anh-vung-kin.md) - chỉ bài nhận biết bệnh, tối đa 2 ảnh, cờ --vung-kin (che hẳn, bấm mới tải), không làm bìa
+- [Job ByeTrĩ: 4-6 ảnh thật, 2-3 lâm sàng (mục tiêu 16/12)](facts/job-web-tri-so-anh-muc-tieu.md) - Mục tiêu ảnh web Trĩ từ ngày 16/12/2026
+- [Job TiểuEva: 4-5 ảnh thật, 2-3 lâm sàng (mục tiêu 16/12)](facts/job-web-tieu-eva-so-anh-muc-tieu.md) - Mục tiêu ảnh web TiểuEva từ ngày 16/12/2026
+- [Giao Javis quản lý Google Maps của viện](facts/google-maps-benhviendainam-giao-javis.md) - katami080437 đã là quản lý; chờ tạo dự án Cloud và xin quyền Business Profile API
+- [Tạm dừng ads Cô Bé từ 15/12/2026, chờ bật lại](facts/tam-dung-ads-co-be-tu-15-12-2026.md) - 7 page Cô Bé ở trạng thái chưa đăng, toàn bộ ad đứng, không có chi phí mới
+- [Test Trĩ và Cô Bé ở tài khoản mới thay Đại Nam 1](facts/test-tri-va-co-be-tk-moi-thang-12.md) - Bỏ Đại Nam 1 (gắn cờ lắm), test Trĩ ở Via 2026 6, Cô Bé ở NHA
+- [Trĩ tính đến 17/12 đã chi 744tr Meta, vượt kế hoạch, cần giảm tiếp từ 19/12](facts/tri-tien-chi-vuot-ngan-sach-sang-19-12-phai-giam-them.md) - Tiêu 45tr/ngày, nhưng ngân sách còn cho 30,4tr/ngày, vượt ~15tr/ngày. Đợt giảm 17/12 bớt ~2tr.
+- [Trĩ tháng 12: ngân sách tăng lên 1,4-1,5 tỉ tiền Meta](facts/tri-thang-12-ngan-sach-moi-1-4-1-5-ty.md) - Ngân sách tháng 12 từ 1,2 tỉ nâng lên 1,4-1,5 tỉ tiền Meta (17/12/2026)
+- [Web tieueva.vn được bật lại, vẫn chạy bình thường](facts/web-tieu-eva-vn-dang-chay-bat-lai-17-12.md) - 13:12 ngày 17/12/2026 bật lại, chạy 9h và 15h mỗi ngày
+- [Ba page Cô bé ở trạng thái 'chưa đăng', toàn bộ ad đứng](facts/ba-page-co-be-o-trang-thai-chua-dang-17-12.md) - Từ tối 15/12/2026, cả 3 page Cô bé báo lỗi 'Trang chưa được đăng'
+- [Hiện có 2 tài khoản test Trĩ, 1 tài khoản test Cô bé](facts/tai-khoan-test-chi-tri-2-co-be-1-ngay-17-12.md) - Via 2026 3/6 test Trĩ, NHA test Cô bé (khi 3 page hoạt động)
+- [Phạm Thị Thương tháng 12 chạm, chỉ đạt 17,6% KPI](facts/pham-thi-thuong-thang-12-cham-kpi-17-6.md) - Doanh thu 63,2tr/360tr KPI; khách đến 4/126 SĐT (8,2% vs 18% mục tiêu); CP QC vượt trần 107,8%
+- [Quyết định nhắm 10 tỉnh cho adset mới Trĩ tháng 12](facts/quyet-dinh-target-10-tinh-tri-thang-12.md) - Hà Nội, Bắc Ninh, Hải Dương, Hưng Yên, Nam Định, Bắc Giang, Hà Nam, Phú Thọ, Thái Bình, Ninh Bình
+- [Quyết định nhân mỗi tài khoản 1 bài khác thay vì dồn 1 bài trên 7 TK](facts/nhan-moi-tk-mot-bai-khac-giam-rui-ro.md) - Giảm rủi ro: bài bị từ chối = chỉ 1 TK ảnh hưởng, không phải toàn bộ
+- [NHA tài khoản (act_754676418612434) có thể nhân bài Trĩ được](facts/nha-nhan-duoc-bai-tri-18-12.md) - Tài khoản hoạt động bình thường, 3 adset đang chạy không bị từ chối
+- [Ngân sách Trĩ tháng 12 vẫn còn dư cho nhân 3 adset](facts/ngan-sach-tri-thang-12-con-du-nhan-them.md) - Đã chi ~791tr; còn 609-709tr cho 14 ngày = 43,5-50,6tr/ngày
+- [Phạm Thị Thương tháng 12 chốt yếu, dưới mục tiêu](facts/pham-thi-thuong-thang-12-chua-dat-kpi.md) - 49 số nhận, 4 khách đến (8,2%), 63,2tr doanh thu
+- [Ngọc Anh tháng 11 toàn chéo/lạnh, cần rà lại 74 số](facts/hoang-thi-ngoc-anh-thang-11-toan-cheo-lanh.md) - 435,45tr doanh thu từ 15 khách chéo/lạnh, 74 số Cô bé được chia không ra khách
+- [Ngọc Anh tháng 12 dưới mức, CP QC vượt trần](facts/hoang-thi-ngoc-anh-thang-12-duoi-muc-tieu.md) - 66 số, 7 khách, 134,55tr doanh thu, CP QC 68,2% vượt trần 35%
+- [Tâm (team Thơm) chốt tốt hơn Ngọc Anh tháng 12](facts/tam-team-thom-chot-tot-hon-ngoc-anh.md) - 59 số, 11 khách, 285tr doanh thu; tỉ lệ cao hơn Ngọc Anh
+- [Hoàng Thu Thương đã nghỉ việc](facts/hoang-thu-thuong-nghi-viec.md) - Chính là trưởng phòng Lan Anh (một người), gỡ khỏi mọi bảng; khác Phạm Thị Thương
+- [BM Nam 2: 1 campaign TRĩ, 1.3M/ngày, giá/SĐT tăng](facts/bm-nam-2-campaign-1-3m.md) - BM Nam 2 chạy 1 campaign, 1.3M/ngày, giá/SĐT đã tăng lên 1.67tr vào 15-18/12
+- [Via 2026 8 và 9: warming-up accounts, 220k/day](facts/via-2026-8-va-9-nong.md) - Hai tài khoản nuôi mỗi 220k/ngày, spend chậm, không nên thêm campaign ngay
+- [Email quản lý sheet dùng chung, ghi sai tên người](facts/email-trang-nhan-su-bi-nhap-lan.md) - Đã xác minh: Lan Anh và Hoàng Thu Thương là một người, đã nghỉ, gỡ khỏi mọi bảng
+- [Đào Thị Thơm thay vị trí trưởng phòng telesale](facts/dao-thi-thom-thay-vi-tri-truong-phong.md) - Từ 18/12/2026, vào mọi bảng của Thương; KPI cá nhân chưa đổi
+- [Telesale nghỉ hàng loạt 18/12/2026](facts/telesale-nghi-hang-loat-2026-12-18.md) - 8 người nghỉ, còn 10 người; file ngoài script phải gỡ tay
+- [Đào Thị Thơm làm trưởng phòng telesale thay Hoàng Thu Thương](facts/dao-thi-thom-truong-phong-telesale.md) - Thơm vào 10 bảng của Thương; 7 file còn chờ cấp quyền
+- [8 nhân sự vừa nghỉ (18/12/2026)](facts/nhan-su-nghi-18-12-2026.md) - 6 người đã gỡ sạch; Dung và Thu Thương vẫn có quyền
+- [Bảng BÀN GIAO - Danh sách link quản lý telesale](facts/bang-ban-giao-link-telesale.md) - 19 link, 12 file Thơm có quyền, 7 file chờ cấp
+- [3 người nghỉ từ trước vẫn còn quyền](facts/nhan-su-cu-con-quyen-cac-file.md) - Lê, Khánh Linh, Lê Hồng Nhung còn vào được Lễ tân
+- [Chủ muốn chống cháy ads từ quán cafe bằng iPad](facts/chu-chong-chay-ads-tren-ipad-cafe.md) - Chủ cần máy cầm tay để chống cháy ads khi ở ngoài, dùng Javis để lấy lệnh rồi thực hiện trên Ads Manager
+- [NHA đang test 2 mục tiêu Meta](facts/nha-test-hai-muc-tieu-mua-va-tiem-nang.md) - NHA test song song Lượt mua qua tin nhắn vs Khách hàng tiềm năng
+- [4 tài khoản Via 2026 được phép lên campaign tuỳ ý](facts/4-tk-via-2026-duoc-phep-nhay-cam-tuay-y.md) - Via 2026 3, 6, 8, 9 cắn tiền ổn định, lên bài được
+- [Không kháng ad bị từ chối ở Đại Nam 1 lúc này](facts/khong-khang-ad-bi-tu-choi-hien-tai.md) - Chờ tài khoản khác bị dính thêm mới tắt hàng loạt
+- [NHA giữ sạch, không nhân bài thêm trong giai đoạn test](facts/nha-cua-rieng-de-test-2-muc-tieu-sach.md) - NHA chỉ dùng để test, tránh nhiễu kết quả
+- [Chủ muốn test 5 video mới mỗi ngày](facts/chu-co-media-rat-nhieu-muon-test-5-clip-ngay.md) - Muốn test nhanh nhưng vẫn chính xác và bảo toàn tài khoản
+- [Video nguồn bảng media mất quyền xem (20/12/2026)](facts/video-nguon-bang-media-mat-quyen-20-12.md)
+- [Duyệt video trước khi chạy ads phải nghe lời thoại, không chỉ xem hình](facts/nghe-loi-thoai-khi-duyet-video-ads.md) - Chủ bắt bẻ khi Javis mới xem hình mà chưa nghe lời thoại của clip
+- [Chọn tỉnh chi ads theo bill thực tế, không theo giá tin nhắn](facts/phan-bo-ads-theo-tinh-dua-tren-bill.md) - Khi chọn tỉnh để dồn tiền ads, chủ muốn dựa trên bill thực tế.
+- [Chủ set 8 tỉnh cho 2 camp mới ở NHA (20/12)](facts/quyet-dinh-8-tinh-camp-nha-20-12.md) - Hai camp NHA cùng bài Trĩ 2, targeting 8 tỉnh, không có Hà Nội và Vĩnh Phúc.
+- [Nhiều khách có nhu cầu nhưng ít tiền, bài ads không nói về giá](facts/khach-it-tien-nhieu-nhu-cau-bai-ads-khong-noi-gia.md) - Chủ gặp khách ít tiền nhưng có nhu cầu, bài ads không đề cập tiền.
+- [Caption Trĩ 1 không ghi dòng Bệnh viện Đại Nam](facts/tri-1-caption-khong-ghi-dai-nam.md) - Chủ quyết 20/12/2026: caption đăng Trĩ 1 bỏ dòng Bệnh viện Đại Nam, Trĩ 2 và Trĩ 3 vẫn ghi
+- [Caption Trĩ bỏ câu cảm nhận và kết quả tùy từng người](facts/caption-tri-bo-cau-cam-nhan-ket-qua.md) - Chủ bảo bỏ câu 'cảm nhận và kết quả tùy từng người' khỏi caption Trĩ
+- [Câu cam kết và bảo hành trọn đời là key bán Trĩ](facts/bao-hanh-tron-doi-la-key-tri.md) - Chủ không bỏ câu cam kết, bảo hành trọn đời khỏi caption Trĩ
+- [Quy trình chọn clip từ bảng media, duyệt caption, đăng rồi ghi bảng kế hoạch](facts/quy-trinh-chon-clip-duyet-roi-dang.md) - Javis chọn clip và viết caption chờ duyệt, đăng sau khi chủ duyệt, chủ tự set camp
+- [Test bài mới Trĩ: 800.000 đồng mỗi bài mỗi ngày](facts/ngan-sach-test-bai-moi-800k-moi-bai.md) - Chủ đặt mức test bài mới Trĩ 800.000 đồng mỗi bài mỗi ngày
+- [Javis tự đăng clip Trĩ mới và ghi lịch test vào bảng media](facts/tu-dang-clip-tri-moi-va-ghi-lich-vao-bang-media.md) - Từ 20/12 chủ giao Javis tự đăng clip Trĩ mới để lên lệnh test, lịch ghi vào bảng media
+- [Caption Trĩ: viết dài, dùng khối RFA Ultra chung của chủ](facts/caption-tri-phai-dai-va-khoi-rfa-chung.md) - Chủ thấy caption Trĩ ngắn, muốn viết dài và đẩy mạnh RFA Ultra bằng một khối chung
+- [Làm mờ hình lâm sàng ở mức nhẹ, không mờ đậm](facts/lam-mo-clip-lam-sang-muc-nhe.md) - Chủ chốt bản mờ nhẹ cho TKT025, mờ đậm làm hỏng clip
+- [Dự toán phòng khám: vinyl chỉ ở sảnh và 2 phòng thủ thuật, cửa lùa tự động](facts/du-toan-phong-kham-vat-lieu-cua-lua-va-phong-thu-thuat.md) - Chủ chốt vinyl ở sảnh và 2 phòng thủ thuật, các phòng còn lại sơn bóng, 4 bộ cửa lùa
+- [Dự toán phòng khám: ăn ca 500k, bỏ kinh phí công đoàn, bảo hiểm mức tối thiểu](facts/du-toan-phong-kham-an-ca-cong-doan-bao-hiem.md) - Chủ chốt ăn ca 500k mỗi người mỗi tháng, bỏ cột công đoàn, bảo hiểm đóng ở mức tối thiểu
+- [Bảng dự toán: ghi đủ số tiền, không viết tắt, không biểu đồ](facts/bang-du-toan-ghi-du-so-tien-khong-bieu-do.md) - Chủ muốn tab Tổng hợp ghi đủ số tiền, bỏ biểu đồ, bố cục như tab Vốn đầu tư
+- [Bùi Thị Hải đứng thứ 2 Trĩ toàn phòng tháng 12](facts/bui-thi-hai-doanh-thu-tri-t12.md) - Bùi Thị Hải (team Dung) 326tr Trĩ, gần 2/3 doanh thu Trĩ team Dung
+- [Nhân sự vừa nghỉ 18/12 mất 202tr Trĩ](facts/nhan-su-nghi-18-12-mat-202tr-tri.md) - Long, Dung, Chi, Khanh nghỉ 18/12, mất 202tr Trĩ (~10% tổng)
+- [Kế toán ghi khách Hải, Thanh Hải, Nhung, Huyền vào team Thơm từ 19/12](facts/ke-toan-ghi-khach-vao-team-thom-19-12.md) - Kế toán ghi sai team từ 19/12, ghi khách của 4 tele vào team Thơm
+- [TKT027 ads: 15 khách vào inbox, chỉ 5 nhắn câu 2, không tự gõ](facts/tkt027-ads-15-khach-5-nhan-cau-2.md) - TKT027 ads 115 bấm link, 15 inbox, 5 nhắn câu 2 nhưng chỉ bấm nút
+- [6 khách TKT027 chỉ nhận tự động, chưa nhân viên nhắn tiếp](facts/6-khach-tkt027-chua-duoc-follow-up.md) - 6 khách rơi: Bà Ngoại, Trịnh Liên, Lại Hoà, Nguyễn Bà, Mai Bui, Gau Nana
+- [Máy chủ Javis 2 nhân, 8GB RAM](facts/may-chu-javis-cau-hinh-2-nhan-8gb-ram.md) - Hợp cắt ghép lần lượt từng clip, không hợp dựng hàng loạt cùng lúc.
+- [Công cụ video trên máy Javis: FFmpeg, Whisper, chưa có Remotion](facts/ffmpeg-whisper-remotion-cua-may-javis.md) - Cắt ghép, phụ đề Tiếng Việt được, chữ động cần cài thêm.
+- [Hình 2D mô phỏng của team media sẵn có](facts/hinh-2d-mo-phong-team-media-kha-dung.md) - Ưu tiên dùng hình team media làm minh hoạ trong video.
+- [Ad khách chat: 15 khách, 0 SĐT, nút quay quá dễ bấm](facts/ad-khach-chat-15-nguoi-0-sdt-nut-quay-de.md) - 15 nút bấm không ngang với 15 người tự gõ; 10/15 dừng ở lượt hỏi đầu.
+- [Ad Trĩ chuẩn dùng mẫu chào khác các page khác](facts/ads-tri-chuan-dung-mau-chao-khac.md) - So sánh ad Trĩ với nhau phải dùng mẫu chào giống nhau.
+- [KPI bài Trĩ chấm theo SĐT, không chấm theo mess](facts/kpi-bai-tri-chap-theo-sdt-khong-theo-mess.md) - Lượng mess không = khách tốt; chấm theo SĐT là chính.
+- [User muốn duyệt clip trước khi đăng trên Facebook](facts/user-muon-duyet-clip-truoc-khi-dang-tren-facebook.md) - Quy trình: gửi bảng cắt cho duyệt → dựng → gửi bản xem → duyệt lại → đăng.
+- [TFB030 là template màu và style cho video mới](facts/tfb030-template-color-styling.md) - Xây dựng lại clip nháp 3 để màu khớp với TFB030 (tường xanh, áo trắng, da sáng)
+- [Phụ đề dùng viết tắt (PT thay phẫu thuật) để tránh quét quảng cáo](facts/text-abbreviation-ad-avoidance.md) - Chữ 'cắt' hoặc 'phẫu thuật' có thể bị Meta flag; viết tắt PT thì an toàn hơn
+- [Logo ekip bác sĩ: Trĩ 1 mờ, page khác giữ nguyên](facts/logo-visibility-by-page.md) - Chủ chưa chốt quy tắc logo cho page kế tiếp; chạy Trĩ 1 thì mờ logo, page khác tạm để rõ
+- [Mờ mặt khách xuyên suốt clip, theo style TFB030](facts/face-blur-template-style.md) - Nháp 3 áp dụng mờ mặt giống TFB030; chưa xác nhận có bỏ mờ được không
+- [6 nhân viên: Cô bé → Trĩ từ tháng 12, giữ tháng 11](facts/6-tele-doi-service-tri-thang-12.md) - Nhung, Thanh Hải, Bùi Hải, Thu Huyền, Thuỳ Dung, Nguyệt được reclassify
+- [Job ghi SĐT CRM vào file tele mỗi sáng 7h](facts/job-sync-crm-sdt-tele-7h.md) - Tự động hằng ngày, không tele nào phải điền bảng SĐT nữa
+- [App hồ sơ khách: 5 form cho 5 vai, gửi xong là mất, mã hoá toàn bộ](facts/app-ho-so-khach-5-vai-tro.md) - Tele, lễ tân, bác sĩ, kế toán, chủ; dữ liệu chỉ chủ mở được
+- [VPS app hồ sơ khách: Hostinger riêng, KVM 2, Singapore/Malaysia](facts/vps-hostinger-rieng-app-khach.md) - Không chung máy Javis; mua gói KVM 2 (100GB) Ubuntu 24.04 trắng
+- [Tele không cần tài khoản trong app, xem tiền trên bảng team sheet](facts/app-tele-khong-can-tai-khoan.md) - Quyết định 2026-12-21: app hồ sơ chỉ cấp TK cho lễ tân/kế toán/bác sĩ, tele vẫn xem tiền trên bảng team
+- [App hồ sơ khách: lễ tân, kế toán, bác sĩ mỗi vai 1-mỗi người 1 TK](facts/app-ho-so-3-tai-khoan-chinh.md) - 3 vai chính trong app: lễ tân 1 TK chung/người, kế toán 1 TK, bác sĩ mỗi người 1 TK
+- [Lịch hẹn vẫn trên sheet, tele dùng CRM chỉ ghi note](facts/app-lich-hen-chinh-tren-sheet.md) - Quyết định: app không có form lịch hẹn, tele ghi note trên CRM chứ không lên lịch trong app
+- [Bác sĩ chụp và gửi ảnh hồ sơ điều trị trong app](facts/app-bac-si-chup-gui-anh.md) - Form bác sĩ có nút chụp ảnh; chỉ hồ sơ điều trị được gửi ảnh, vai khác bị chặn
+- [App cần mở thêm đường nhận thông tin khách từ sheet](facts/app-nhan-du-lieu-khach-tu-sheet.md) - App hiện nhận tiền, chưa nhận thông tin khách (mã KH, dịch vụ, bác sĩ)
+- [Sheet chỉ chứa tháng hiện tại; dữ liệu cũ chuyển sang app](facts/dac-on-sheet-chi-co-thang-hien-tai.md) - Chủ muốn ẩn dữ liệu cũ trên sheet, chỉ còn tháng hiện tại; app làm kho gốc
+- [App hồ sơ khách: máy chủ mới Pháp, hs.byetri.vn](facts/app-ho-so-khach-may-chu-moi-hs-byetri-vn.md) - Máy chủ app hồ sơ khách mới: srv2295464, IP 191.45.9.226, Ubuntu 24.04 LTS, HTTPS đầy đủ
+- [App đã nạp 158 lượt hẹn tháng 12 + 279 lượt tháng 11 từ sheet kế toán](facts/app-nap-du-lieu-sheet-tong-hop-thang-11-12.md) - Dữ liệu hẹn từ bảng Tong_hop file KẾ TOÁN: 158 T12 (1-22/12), 279 T11, không lỗi dòng
+- [App giao diện tra cứu mới (tra cứu khách, bỏ tab nhân sự)](facts/app-giao-dien-tra-cuu-moi-khong-co-nhan-su.md) - App cập nhật: gõ mã KH/SĐT/tên → thẻ khách + lịch sử 2 tháng + tin chờ ghép. Bỏ tab nhân sự.
+- [Tắt riêng tư bot Telegram để đọc tin nhóm](facts/tat-rieng-tu-bot-telegram.md) - Tắt chế độ riêng tư ở BotFather → bot đọc được mọi tin trong nhóm (nhưng không tin cũ)
+- [Bot Telegram phải xoá rồi thêm lại mỗi nhóm để áp dụng thay đổi](facts/bot-telegram-xoa-them-lai-nhom.md) - Telegram chỉ áp dụng thay đổi từ BotFather khi bot được xoá và thêm lại vào nhóm
+- [Xuất lịch sử Telegram từ Desktop sang JSON](facts/xuat-lich-su-telegram-desktop-json.md) - Telegram Desktop → Export chat history → Machine-readable JSON → result.json + thư mục photos
+- [Nạp dữ liệu Telegram vào app hồ sơ khách](facts/nap-du-lieu-telegram-hs-byetri.md) - https://hs.byetri.vn → tab Nạp dữ liệu → chọn thư mục ChatExport → app mã hoá trên máy rồi gửi lên
+- [Format xuất Telegram phải JSON, không phải HTML](facts/format-json-not-html-telegram.md) - Bắt buộc chọn 'Machine-readable JSON'. HTML → app không đọc được.
+- [App hồ sơ khách mã hoá dữ liệu trên máy người dùng](facts/app-hs-ma-hoa-tren-may-khach.md) - Mã hoá Telegram/ảnh trên máy khách rồi mới gửi lên máy chủ
+- [Tính năng 'Tạo link xem chỉ đọc' đã triển khai trên app hồ sơ](facts/app-ho-so-chuc-nang-link-chi-doc-da-triển-khai.md) - Xuất file hồ sơ → tạo link chỉ đọc (không copy, tải, in), có hạn thời gian
+- [App Telegram MacBook chỉ xuất HTML, không JSON](facts/app-telegram-macos-xuat-html-khong-json.md) - Xuất chat từ app mặc định MacBook không có tuỳ chọn JSON
+- [App hồ sơ khách vừa nạp 2.377 tin Telegram, 5.902 tin chờ ghép](facts/app-ho-so-khach-nap-telegram-vua-xong.md) - User nạp lịch sử Telegram vào app, 2.377 tin ghép thành công, 5.902 tin chờ vì thiếu bảng danh sách khách tháng cũ
+- [Telegram Desktop máy mới chặn xuất 24 giờ](facts/telegram-desktop-may-moi-chan-xuat-24h.md) - Máy vừa đăng nhập Telegram Desktop phải chờ 24h mới xuất được lịch sử nhóm
+- [Nhóm Telegram bị chặn xuất nếu bật Restrict saving content](facts/nhom-telegram-bi-chan-restrict-saving-content.md) - Một số nhóm bật Hạn chế lưu nội dung nên không xuất được lịch sử
+- [App hồ sơ khách ghép tin Telegram bằng khớp tên + mã KH + ngày](facts/app-ghep-tin-theo-ma-kh-va-ngay.md) - App tự động gán tin vào hồ sơ khách bằng cách khớp ba yếu tố: tên khách, mã KH, ngày
+- [Ảnh báo cáo KPI không được gắn vào hồ sơ khách](facts/anh-bao-cao-kpi-khong-gan-vao-ho-so-khach.md) - Chủ không muốn ảnh bảng báo cáo/KPI bị ghép vào hồ sơ khách trong app hồ sơ
+- [Lịch đẩy khách và tiền kế toán lên app hồ sơ: 12h và 21h mỗi ngày](facts/lich-day-khach-ke-toan-app-ho-so-12h-21h.md) - Từ 22/12/2026 Javis tự đẩy khách và tiền kế toán lên app hồ sơ lúc 12:00 và 21:00 hằng ngày
+- [App hồ sơ: danh sách xếp theo ngày khách đến](facts/app-ho-so-sap-xep-theo-ngay-khach-den.md) - Chủ muốn danh sách khách xếp theo ngày khách đến, gần nhất lên đầu, không theo giờ đẩy dữ liệu.
+- [Sheet kế toán chỉ cập nhật tiền vào app hồ sơ, không tạo danh sách khách](facts/app-ho-so-ke-toan-chi-cap-nhat-tien.md) - Chủ: bảng kế toán chỉ cập nhật doanh thu, không lấy danh sách hay tên khách từ đó.
+- [Chủ muốn doanh thu kế toán hiện ngay trong hồ sơ khách](facts/doanh-thu-ke-toan-trong-ho-so-khach.md) - Khung Doanh thu kế toán ở tab Tra cứu, để chủ check mà không phải mở bảng kế toán.
+- [FasterCRM qua connector không trả file ghi âm cuộc gọi](facts/crm-fastercrm-ghi-am-khong-tai-duoc-qua-ket-noi.md) - Connector CRM chỉ cho thông tin ghi âm (có hay không, thời lượng, bản chép lời); muốn lấy file phải xin API hoặc webhook từ FasterCRM.
+- [Gemini đã nối vào app hồ sơ bằng key riêng (22/12/2026)](facts/ghi-am-cham-loi-gemini-da-co-key.md) - Chủ đã tạo key Gemini trả phí riêng cho app, app chấm cả ghi âm tele lẫn tư vấn
+- [Chủ chọn bot Telegram riêng để nhận tệp ghi âm lớn hơn 20MB](facts/bot-telegram-rieng-tep-lon.md) - Bot tự host đã nhập api_id và api_hash trong Cài đặt app, chưa thử tệp thật trên 20MB
+- [Chủ nhập khoá và thông số bí mật vào Cài đặt app, không dán vào chat](facts/khong-dan-khoa-vao-chat.md) - api_id, api_hash và key Gemini chỉ nhập ở ô Cài đặt của app
+- [Phân tích cuộc gọi AI của FasterCRM chưa bật](facts/crm-phan-tich-cuoc-goi-ai-chua-bat.md) - CRM báo chưa bật, nên tele chưa có chép lời hay chấm tự động
+- [Tư vấn ghi buổi tư vấn bằng app ghi âm trên điện thoại](facts/tu-van-ghi-am-bang-app-dien-thoai.md) - Ghi âm tư vấn không đi qua tổng đài CRM nên không có sẵn trên CRM
+- [Ảnh không có mã KH chờ ghép tay, app không tự đoán khách](facts/anh-khong-ma-cho-ghep-tay.md) - Ảnh gửi không kèm mã KH nằm ở Chờ ghép tay; nhân viên sửa chú thích thêm mã thì app tự gắn.
+- [Bot nhắc thiếu mã KH: tag người gửi, không dùng #bo, không nhắc ảnh KPI](facts/bot-nhac-thieu-ma-tag-nguoi-gui.md) - Bot trả lời dưới ảnh thiếu mã và tag người gửi; ảnh KPI hoặc chụp màn hình trao đổi không được nhắc.
+- [Chủ muốn bot gom album ngắn, 1 phút không có ảnh mới thì đưa lên app](facts/album-gom-anh-1-phut.md) - Bot gom ảnh trong 1 phút rồi đưa lên app, thay vì chờ 5 đến 10 phút.
+- [Khách cộng tác viên dùng mã CTV + số, tách riêng mã KH](facts/ma-khach-cong-tac-vien-ctv.md) - Khách CTV có mã CTV + số (vd CTV0123), tách riêng khỏi mã KH; bot nhắc theo mã CTV ở các nhóm CTV.
+- [Bàn giao telesale sau 19h tính cho ngày hôm sau](facts/ban-giao-sau-19h-tinh-ngay-hom-sau.md) - Tin bàn giao ở 3 nhóm telesale gửi từ 19:00 trở đi xếp vào ngày hôm sau, áp dụng từ 22/12/2026
+- [Mục Hôm nay là khách có phát sinh trong ngày](facts/hom-nay-la-phat-sinh-trong-ngay.md) - Mục Hôm nay trong app hồ sơ khách chỉ gồm khách có phát sinh trong ngày, từ mọi nhóm
+- [Không để app tự tạo mã KH từ số đọc nhầm](facts/app-khong-tao-ma-kh-tu-so-doc-nham.md) - Chủ không muốn app tạo mã KH rác như KH0 hoặc KH00000 từ số tuổi, số tiền, số phút
+- [Khách CTV00000 · Chú Nghệ là khách thật](facts/khach-chu-nghe-ctv00000-la-khach-that.md) - Chú Nghệ mang mã CTV00000 trông như mã rác, nhưng chủ xác nhận là khách thật, không xoá
+- [Lịch test video Trĩ: 15 bài, 5 đợt, 23/12-01/01](facts/test-15-bai-video-5-dop-thang-12-2026.md) - User quyết định test 15 bài video Trĩ chia 5 đợt từ 23/12 đến 01/01, mỗi bài 800k/ngày
+- [Ghi âm không làm khách lên danh sách app hồ sơ theo ngày](facts/ghi-am-khong-dua-khach-len-danh-sach-theo-ngay.md) - Danh sách khách theo ngày chỉ dựa vào nhóm bàn giao, BCCK, kho ảnh, báo cáo DT; ghi âm chỉ nằm lịch sử
+- [App hồ sơ đẩy dữ liệu khách và tiền từ 12/12-22/12 thành công](facts/app-ho-so-sync-85-dong-12-12-den-22-12.md) - Đẩy 85 dòng khách mã + tiền kế toán, 1 mới, 7 sửa, 77 giữ nguyên
+- [Hôm 22/12 có 4 khách tái khám (đã có doanh thu, hôm nay lại có tin mới)](facts/4-khach-tai-kham-ngay-22-12-2026.md) - 4 khách tái khám = có doanh thu ngày trước, hôm 22/12 lại có tin ở nhóm bàn giao
+- [Test 15 bài ads Trĩ từ 23/12-28/12 trên 5 tài khoản](facts/test-15-bai-ads-tri-23-12-den-28-12.md) - Test theo 3 đợt: 8+6+1 bài, mỗi bài 1 adset ABO riêng 800k/ngày, tắt trưa hôm sau nếu chưa SĐT
+- [Giải thích số khách 22/12: 12 khách mới + 4 tái khám](facts/khach-moi-va-tai-kham-22-12.md) - Khách tái khám được phân loại riêng, không tính vào khách mới
+- [Sổ thu chi cổ đông: lưu lịch sử nhóm Telegram, chỉ chủ và quản lý xem](facts/so-thu-chi-cong-dong-app-ho-so-khach.md) - App hồ sơ khách thêm thẻ Thu chi để lưu lịch sử nhóm 'ĐN - Thu Chi Cổ Đông', bot lưu nguyên tin (chữ, ảnh, tệp)
+- [Giao diện thẻ Thu chi: xem theo ngày, bong bóp trắng, ảnh inline như Telegram](facts/so-thu-chi-giao-dien-theo-ngay-telegram-style.md) - Tab Thu chi hiển thị tin từng ngày, chọn bằng calendar, bong bóp giống Telegram, ảnh hình trong tin
+- [Nhóm Telegram 'Thu - Chi CĐ' thay cho 'ĐN - Thu Chi Cổ Đông'](facts/nhom-thu-chi-tro-moi.md) - Nhóm thu chi cổ đông thay đổi sang tên mới từ 23/12/2026
+- [Ghi SĐT CRM vào 20 file tele hằng ngày lúc 7h sáng](facts/ghi-sdt-crm-vao-file-tele-hang-ngay.md) - Quy trình ghi số SĐT nhận từ CRM vào bảng tele hằng ngày
+- [Dòng Trịnh Thị Hoa bỏ qua khi tính tổng SĐT](facts/trinh-thi-hoa-bo-qua-tong-sdt.md) - Trịnh Thị Hoa được bỏ qua khỏi tổng SĐT hằng ngày
+- [Tài khoản Via 2026 8 bị Meta vô hiệu hóa (23/12/2026)](facts/via-2026-8-bi-vo-hieu-hoa-23-12.md) - Tài khoản ads khóa do vi phạm chính sách; bài test nào gây ra chưa rõ.
+- [Giá hiển thị 2 bài test Via 6 cao hôm 23/12](facts/gia-hien-thi-via-6-cao-23-12.md) - Hai bài TCA021, TKT034 trên Via 6 hiển thị khoảng 250k/1.000 view, gấp đôi bình thường.
+- [Chuyển lịch test TKT025, TCA020 sang Via 9](facts/chuyen-bai-test-tkt025-tca020-sang-via-9.md) - Hai bài từ lịch test Via 8 khóa cần chuyển để tiếp tục.
+- [Bot nhóm Tái Khám đã nối vào app (23/12)](facts/bot-nhom-tai-kham-noi-vao-app.md) - Nhóm Telegram Tái Khám được app đọc, gắn hồ sơ khách theo mã KH.
+- [Ba nhóm Xuất Kho, Nhập Kho 2026, Lê Tân ĐN chưa gắn vào app](facts/ba-nhom-xuat-kho-nhap-kho-le-tan-cho-chi-thi.md) - Ba nhóm mới thêm bot nhưng chờ chỉ thị từ chủ về cách xử lý.
+- [Tin cũ trước 11:10 nhóm Tái Khám không được app đọc](facts/tin-cu-truoc-11-10-nhom-tai-kham-khong-len-app.md) - Tin gửi trước khi bot nối không được đọc lại; cần chuyển tiếp.
+- [Tab Thu chi đã sửa lỗi tải chậm (23/12)](facts/tab-thu-chi-sua-loi-tai-cham-23-12.md) - Lỗi vẽ lại toàn bộ khung chat mỗi lần tải tin đã sửa.
+- [Tab Thu chi đổi tiêu đề thành 'Nhóm Thu Chi Cổ Đông'](facts/tieu-de-tab-thu-chi-nhom-thu-chi-co-dong.md) - Tiêu đề tab cập nhật để phản ánh nhóm Telegram mới.
+- [Via 2026 10 - New test account for Trĩ onboarding](facts/via-2026-10-new-account-test.md) - New ads account (act_2215672905694926) being tested for Trĩ with safe-post strategy
+- [Post 'Các phương pháp điều trị trĩ' performance metrics](facts/post-dieu-tri-tri-performance.md) - Top-ranked post choice for new account testing by lead quality
+- [Post 'Cắt trĩ viện công & tư' performance for new accounts](facts/post-cat-tri-performance.md) - Secondary-ranked post choice for new account testing
+- [Tiến độ Trĩ 23/12/2026: 2,217 tỉ (44,3% KPI tháng)](facts/kpi-tri-tien-do-23-12-2026.md) - Phòng đạt 2,217 tỉ nhưng lệch 33tr giữa TỔNG và kế toán; 4 tele mới (Nhung, Thanh Hải, Bùi Hải, Huyền) doanh số cũ chủ yếu Cô bé nên % KPI thấp
+- [Mẫu kế hoạch lên camp](facts/mau-ke-hoach-len-camp.md) - preference: kế hoạch ads phải đủ ngày, tên camp, nhóm, ads, target vị trí/tuổi, link media
+- [Giá SĐT và chi tiêu theo vùng (16-22/12/2026)](facts/gia-sdt-theo-vung-16-22-12-2026.md) - Meta tự phân tiền 7 ngày: Hà Nội 35%, tỉnh gần 7%, tỉnh xa 5%, miền núi <1%; giá 1000 view từ 39k (miền núi) đến 153k (tỉnh gần)
+- [Clip nguy cơ cho media sửa](facts/clip-nguy-co-media-sua.md) - decision: ghi chú từng giây, media tích ô cột Q thì job xem lại rồi đăng
+- [Ô tích 'Media đã sửa' ở cột Q](facts/o-tich-media-da-sua-cot-q.md) - Media tích cột Q khi sửa xong; job 8h/17h kiểm rồi đăng hoặc giữ lại
+- [Không tính lỗi về lời nói, chỉ lỗi hình](facts/khong-tinh-loi-trong-loi-noi.md) - Job và media chỉ chỉnh sửa hình ảnh, không bắt sửa câu nói hoặc phụ đề
+- [Phân tích 11 bài Trĩ bị từ chối: lỗi chủ yếu là tư thế khám (9/11)](facts/meta-phan-tich-11-bai-vpcs-tri.md) - Xem lại 11 video bị Meta từ chối: 9 bài vì tư thế khám, 3 bài vì bệnh phẩm

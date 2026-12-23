@@ -1,0 +1,174 @@
+{
+ "agent": {
+  "slug": "phan-tich-ads-meta"
+ },
+ "judge": {
+  "offsets": [
+   {
+    "context": "dm",
+    "offset": -0.1,
+    "updated_at": 1797310239.5429392
+   }
+  ]
+ },
+ "kind": "agent",
+ "lessons": [
+  {
+   "created_at": 1794418308.1599188,
+   "kind": "method",
+   "revoke_reason": "",
+   "revoked_at": null,
+   "revoked_by": "",
+   "scope": "dm",
+   "source": "self",
+   "status": "active",
+   "text": "Video đăng lên page (reel) mất tên file trên Meta, chỉ video tải thẳng vào thư viện tài khoản quảng cáo (act_x/advideos) mới giữ tên file làm title, nên ghép media với ad phải qua Post ID chứ không qua tên file."
+  },
+  {
+   "created_at": 1794418423.1748762,
+   "kind": "method",
+   "revoke_reason": "",
+   "revoked_at": null,
+   "revoked_by": "",
+   "scope": "dm",
+   "source": "self",
+   "status": "active",
+   "text": "Với dark post, tên file media nằm ở creative.object_story_spec.video_data.video_id (video trong thư viện tài khoản, title là tên file); còn creative.video_id trỏ bản copy có title là headline, không dùng để ghép được."
+  },
+  {
+   "created_at": 1794418644.3362463,
+   "kind": "method",
+   "revoke_reason": "",
+   "revoked_at": null,
+   "revoked_by": "",
+   "scope": "dm",
+   "source": "self",
+   "status": "active",
+   "text": "Bài page không còn tên file thì vẫn ghép được media bằng độ dài video (field length của Meta, chính xác tới phần nghìn giây) so với durationMillis của file gốc trên Drive, dùng thumbnail để phân biệt khi trùng độ dài."
+  },
+  {
+   "created_at": 1794418960.8346753,
+   "kind": "method",
+   "revoke_reason": "",
+   "revoked_at": null,
+   "revoked_by": "",
+   "scope": "dm",
+   "source": "self",
+   "status": "active",
+   "text": "Connector Google Drive hiện chỉ trả tên, dung lượng, ngày tạo, không có độ dài video, và đang nối nhầm tài khoản \"Tổng Kho điện máy PIXEL\" chứ không phải Drive media Đại Nam, nên ghép media phải dựa vào tên file trong dark post."
+  },
+  {
+   "created_at": 1794419061.5181231,
+   "kind": "method",
+   "revoke_reason": "",
+   "revoked_at": null,
+   "revoked_by": "",
+   "scope": "dm",
+   "source": "self",
+   "status": "active",
+   "text": "Chủ chỉ chạy post đăng page, không chạy dark post và không muốn điền gì, nên ghép media phải tự động bằng hình (endpoint video_id/thumbnails của Meta trả khoảng 20 khung 1080x1920, so với khung cắt bằng ffmpeg từ file Drive)."
+  },
+  {
+   "created_at": 1794419236.2857835,
+   "kind": "method",
+   "revoke_reason": "",
+   "revoked_at": null,
+   "revoked_by": "",
+   "scope": "dm",
+   "source": "self",
+   "status": "active",
+   "text": "Bài Cô bé mới (từ khoảng đầu 11/2026) có thumbnail thiết kế riêng và creative.thumbnail_url của Meta Ads trả đúng ảnh đó, còn video cũ chỉ có khung cắt từ video; ghép media ưu tiên so thumbnail thiết kế với ảnh trên Drive."
+  },
+  {
+   "created_at": 1794502350.1644948,
+   "kind": "method",
+   "revoke_reason": "",
+   "revoked_at": null,
+   "revoked_by": "",
+   "scope": "dm",
+   "source": "self",
+   "status": "active",
+   "text": "Ảnh xem trước của Drive (drive.google.com/thumbnail?id=<video>) là khung giữa do Drive tự chọn, không phải khung đầu; muốn khung đầu phải cắt bằng ffmpeg rồi lưu thành ảnh riêng."
+  },
+  {
+   "created_at": 1794502517.680202,
+   "kind": "method",
+   "revoke_reason": "",
+   "revoked_at": null,
+   "revoked_by": "",
+   "scope": "dm",
+   "source": "self",
+   "status": "active",
+   "text": "Google Sheets không cho bấm vào ô ảnh dùng công thức IMAGE() để phóng to; muốn xem ảnh lớn thì gắn HYPERLINK tới link Drive /file/d/<id>/view vào một ô chữ bên cạnh, rê chuột sẽ hiện ảnh xem trước."
+  },
+  {
+   "created_at": 1794502652.0880804,
+   "kind": "method",
+   "revoke_reason": "",
+   "revoked_at": null,
+   "revoked_by": "",
+   "scope": "dm",
+   "source": "self",
+   "status": "active",
+   "text": "Ô xem trước khi rê chuột vào link Drive trong Google Sheets có khung ngang và tự cắt ảnh dọc; muốn xem đủ ảnh thì link tới ảnh trực tiếp `lh3.googleusercontent.com/d/<id>=s1600`."
+  },
+  {
+   "created_at": 1794502937.0212975,
+   "kind": "method",
+   "revoke_reason": "",
+   "revoked_at": null,
+   "revoked_by": "",
+   "scope": "dm",
+   "source": "self",
+   "status": "active",
+   "text": "Ô text của lịch javis_schedule bị cắt ở 2000 ký tự, quy trình job dài phải ghi ra file .md rồi để lịch trỏ tới file."
+  },
+  {
+   "created_at": 1794502937.0259326,
+   "kind": "method",
+   "revoke_reason": "",
+   "revoked_at": null,
+   "revoked_by": "",
+   "scope": "dm",
+   "source": "self",
+   "status": "active",
+   "text": "Muốn rê chuột trong Google Sheets thấy đủ ảnh dọc thì tạo bản ảnh ngang 1920x1080 (ảnh dọc đặt giữa nền tối) và link ô tới drive /file/d/<id>/view, vì khung xem trước Drive cắt ảnh dọc."
+  },
+  {
+   "created_at": 1794503161.5745285,
+   "kind": "method",
+   "revoke_reason": "",
+   "revoked_at": null,
+   "revoked_by": "",
+   "scope": "dm",
+   "source": "self",
+   "status": "active",
+   "text": "Khung rê chuột của link Drive trong Google Sheets cao cố định khoảng 330px nên ảnh dọc không phóng to hơn được; muốn xem ảnh lớn mà bảng vẫn gọn thì dùng Apps Script mở khung nổi, hỏi dòng đang chọn mỗi 0,8 giây rồi hiện ảnh theo cột W."
+  },
+  {
+   "created_at": 1794503688.6785245,
+   "kind": "method",
+   "revoke_reason": "",
+   "revoked_at": null,
+   "revoked_by": "",
+   "scope": "dm",
+   "source": "self",
+   "status": "active",
+   "text": "Khi lấy thumbnail cho bảng media, phải kiểm cột G có trùng link giữa các dòng không, vì media có thể dán nhầm một link cho hai mã khác nhau."
+  },
+  {
+   "created_at": 1794503811.4974701,
+   "kind": "method",
+   "revoke_reason": "",
+   "revoked_at": null,
+   "revoked_by": "",
+   "scope": "dm",
+   "source": "self",
+   "status": "active",
+   "text": "Ghi ID ảnh vào cột W, X của bảng media thì phải tính số dòng theo vị trí thật (hàng 1 là tiêu đề) và đọc lại cột B, G ngay sau khi ghi để chắc ảnh nằm đúng dòng."
+  }
+ ],
+ "presentation": [],
+ "updated": "2026-12-15T05:00:34Z",
+ "version": 1
+}

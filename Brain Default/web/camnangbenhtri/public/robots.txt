@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://byetri.vn/sitemap-index.xml

@@ -1,0 +1,3 @@
+const sharp=require('sharp');const A='/brains/Brain Default/attachments/';const O='/brains/Brain Default/web/hicobe/public/images/';
+const j=[['javis-img-20261214-141902-39c92e','bs-nguyen-thi-hue',388],['javis-img-20261214-141945-303ae8','bs-pham-tran-van',472],['javis-img-20261214-142147-6c9c9f','bs-phan-thi-thanh-hang',286],['javis-img-20261214-142232-0cdf60','bs-dang-thi-hong-ngoc',268],['javis-img-20261214-142432-ad29e3','bs-dao-van-anh',382]];
+(async()=>{for(const [f,n,l] of j){await sharp(A+f+'.png').extract({left:l,top:0,width:1024,height:1024}).resize(480,480).webp({quality:82}).toFile(O+n+'.webp');}console.log('ok')})();

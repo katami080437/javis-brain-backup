@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "question": {
+      "type": "string"
+    },
+    "asker": {
+      "default": "Bạn đọc",
+      "type": "string"
+    },
+    "age": {
+      "type": "number"
+    },
+    "city": {
+      "default": "",
+      "type": "string"
+    },
+    "topic": {
+      "default": "",
+      "type": "string"
+    },
+    "pubDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "answeredBy": {
+      "default": "Ban chuyên môn TiểuEva.vn",
+      "type": "string"
+    },
+    "draft": {
+      "default": false,
+      "type": "boolean"
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "question",
+    "pubDate"
+  ]
+}

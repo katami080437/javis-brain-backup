@@ -1,0 +1,422 @@
+[2026-12-15 16:23] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1469230045414326, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng album 4 ảnh, id 1363645636830786_122129596221506051, đã viết lại
+- TRĨ 2: đăng video, id video:1650019922940002, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 68 video, 11 bài ảnh.
+- TRĨ 3: đăng video, id video:1183967050681223, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 3: đăng ảnh, id 101371959006548_1103460089419149, đã viết lại
+- TRĨ 3: còn 5 video, 4 bài ảnh.
+[2026-12-15 18:23] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:3425896150954055, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng album 3 ảnh, id 1363645636830786_122129620335506051, đã viết lại
+- TRĨ 2: còn 67 video, 10 bài ảnh.
+- TRĨ 3: đăng video, id video:1035521122949057, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 3: đăng album 4 ảnh, id 101371959006548_1103549312743560, đã viết lại
+- TRĨ 3: đăng video, id video:1345740764345581, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 3: còn 3 video, 3 bài ảnh.
+[2026-12-15 20:23] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1711165840722869, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng album 4 ảnh, id 1363645636830786_122129647929506051, đã viết lại
+- TRĨ 2: đăng video, id video:2794575810994770, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 65 video, 9 bài ảnh.
+- TRĨ 3: đăng video, id video:1430404405583201, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 3: đăng ảnh, id 101371959006548_1103728606058964, đã viết lại
+- TRĨ 3: còn 2 video, 2 bài ảnh.
+[2026-12-15 22:23] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1172281491942735, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng album 5 ảnh, id 1363645636830786_122129672937506051, đã viết lại
+- TRĨ 2: còn 64 video, 8 bài ảnh.
+- TRĨ 3: đăng video, id video:1212550284568860, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 3: đăng album 4 ảnh, id 101371959006548_1103956466036178, đã viết lại
+- TRĨ 3: đăng video, id video:1203175169341504, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 3: còn 0 video, 1 bài ảnh.
+[2026-12-16 06:22] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:989816780620838, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng album 4 ảnh, id 1363645636830786_122129754621506051, đã viết lại
+- TRĨ 2: đăng video, id video:1205229235405710, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 62 video, 7 bài ảnh.
+- TRĨ 3: đăng album 3 ảnh, id 101371959006548_1104337122664779, đã viết lại
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-16 08:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1509647704407180, đã gắn nút Gửi tin nhắn
+- TRĨ 2: đăng ảnh, id 1363645636830786_122129769057506051, đã viết lại
+- TRĨ 2: còn 61 video, 6 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-16 10:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1723926256119303, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng ảnh, id 1363645636830786_122129790723506051, đã viết lại
+- TRĨ 2: đăng video, id video:1866393151229025, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 59 video, 5 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-16 12:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1599079162144648, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng album 4 ảnh, id 1363645636830786_122129810091506051, đã viết lại
+- TRĨ 2: còn 58 video, 4 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-16 14:22] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1397736939639722, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng album 4 ảnh, id 1363645636830786_122129830125506051, đã viết lại
+- TRĨ 2: đăng video, id video:1683601889928296, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 56 video, 3 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-16 16:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1177664011293818, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng ảnh, id 1363645636830786_122129857857506051, đã viết lại
+- TRĨ 2: còn 55 video, 2 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-16 18:22] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1912674766271757, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng album 4 ảnh, id 1363645636830786_122129881113506051, đã viết lại
+- TRĨ 2: đăng video, id video:1469073588723960, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 53 video, 1 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-16 20:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1505170418424211, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng album 3 ảnh, id 1363645636830786_122129908227506051, đã viết lại
+- TRĨ 2: còn 52 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-16 22:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1463268165975226, đã gắn nút Gửi tin nhắn
+- TRĨ 2: đăng video, id video:1919680625703694, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1519011396808950, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 49 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-17 06:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1497027999240907, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1139055575795033, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 47 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-17 08:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1891585428930265, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:2380518256196533, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1172934652035792, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 44 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-17 10:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:2163451824274320, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1168871779083105, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 42 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-17 12:22] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1466514269885813, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:2449511988788984, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1497230351780308, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 39 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-17 14:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1867069404489971, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1059812233823395, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 37 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-17 16:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1429174219295741, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1172827875257695, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1668240051704530, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 34 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-17 18:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:2651749585269044, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:2592873781186956, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 32 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-17 20:22] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1473005475008782, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:2074254786462983, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1746990773656289, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 29 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-17 22:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1013132738314509, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:2656798538119869, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 27 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-18 06:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1543835055476138, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1056193390505889, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1905667600746007, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 24 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-18 08:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1907159766946601, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1203325322267311, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 22 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-18 10:22] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1485233122997635, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1132835943122512, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1121992467543800, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 19 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-18 12:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1395403279225414, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1175946434848954, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 17 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-18 14:22] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1954670705943853, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1852526749331124, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1169992389154331, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 14 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-18 16:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1008194858616270, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1199729212484687, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 12 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-18 18:22] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1213381094353976, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:2625076894641865, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1714559550305284, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 9 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-18 20:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:2295334771032048, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1849382719611282, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 7 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-18 22:22] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1945328743177803, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1485093647059493, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:1167095359410521, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 4 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-19 06:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1204616305352114, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:2622149994963653, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: còn 2 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-19 08:21] Clone Trĩ (script):
+- TRĨ 2: đăng video, id video:1743998447064418, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đăng video, id video:4786757754938778, đã gắn nút Gửi tin nhắn, đã viết lại
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-19 10:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-19 12:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-19 14:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-19 16:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-19 18:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-19 20:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-19 22:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-20 06:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-20 08:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-20 10:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-20 12:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-20 14:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-20 16:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-20 18:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-20 20:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-20 22:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-21 06:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-21 08:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-21 10:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-21 12:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-21 14:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-21 16:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-21 18:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-21 20:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-21 22:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-22 06:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-22 08:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-22 10:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-22 12:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-22 14:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-22 16:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-22 18:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-22 20:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-22 22:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-23 06:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-23 08:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-23 10:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-23 12:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-23 14:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-23 16:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.

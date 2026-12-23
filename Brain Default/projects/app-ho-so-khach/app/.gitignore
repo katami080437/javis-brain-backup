@@ -1,0 +1,9 @@
+data/
+backup/
+node_modules/
+*.bak-*
+*.db
+*.db-wal
+*.db-shm
+.env
+*.env

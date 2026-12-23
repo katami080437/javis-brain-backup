@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "job": "reminder:r_e3f9bcc581",
+ "task_sha": "54c8d24a3d94c83dad0c43dd",
+ "mode": "full",
+ "skeleton": "[{\"args\": {\"range\": \"'Duyệt bài'!A2:K80\", \"spreadsheetId\": \"19oD8u8K9yHvnPWC59CUbW8R7pU5NblOm6gABhpEnGnU\"}, \"tool\": \"google-workspace-official__sheets_get_values\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT * FROM records LIMIT 2\"}, \"tool\": \"javis_query\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT c1, replace(c3,'https://tieueva.vn/bai-viet/','') s, c8, c9, c10, c11 FROM records\"}, \"tool\": \"javis_query\"}]",
+ "slots": [],
+ "days": [
+  "2026-12-23"
+ ],
+ "observations": 1,
+ "replays": 0,
+ "fails": 0,
+ "recorded_at": 1798013630,
+ "note": "Read calls Javis repeats for this recurring job before the model starts. Delete this file to forget it."
+}

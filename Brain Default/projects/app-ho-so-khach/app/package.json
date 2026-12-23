@@ -1,0 +1,12 @@
+{
+  "name": "ho-so-khach",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "App hồ sơ khách: form gửi xong là mất, mã hoá đầu cuối, chỉ chủ đọc.",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.mjs",
+    "test": "node --disable-warning=ExperimentalWarning test/smoke.mjs"
+  }
+}
