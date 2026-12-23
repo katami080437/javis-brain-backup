@@ -226,3 +226,28 @@ Nhật ký thời gian (append-only). Mỗi entry: `## [YYYY-MM-DD] loại | ti�
 
 Đã tạo:
 - [[Checklist soát clip Trĩ chia 4 nhóm]]
+
+## [2026-12-23] ingest | tự học từ chat
+
+Đã tạo:
+- [[Phiếu công dịch vụ: ghi công người làm + vật tư + duyệt]]
+
+## [2026-12-23] ingest | tự học từ chat
+
+Đã tạo:
+- [[Link phiếu kho: điền không cần app]]
+
+## [2026-12-23] ingest | tự học từ chat
+
+Đã tạo:
+- [[Danh sách nhân sự: chọn tên thay gõ, chia nhóm]]
+
+## [2026-12-23] ingest | tự học từ chat
+
+Đã tạo:
+- [[Quy trình duyệt phiếu: gửi → trưởng → app tính]]
+
+## [2026-12-23] ingest | tự học từ chat
+
+Đã tạo:
+- [[Bot báo từ chối: gửi Telegram + lý do]]

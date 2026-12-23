@@ -66,3 +66,10 @@ _(Chưa có trang wiki nào. Thả source vào `sources/` rồi bảo Javis "ti�
 
 Khi job phát hiện clip cần sửa (tô đỏ dòng)
 - [[Checklist soát clip Trĩ chia 4 nhóm]] - **Job tự đăng (8h30, 17h30) chỉ soát HÌNH. Không bắt sửa lời nói hay phụ đề. [[c
+- [[Phiếu công dịch vụ: ghi công người làm + vật tư + duyệt]] - **Phiếu công dịch vụ** (hay phiếu CD) được điền sau khi ca phẫu thuật/dịch vụ ho
+- [[Link phiếu kho: điền không cần app]] - **Link phiếu** là một form giống Google Form để nhân viên gửi phiếu (công dịch v
+- [[Danh sách nhân sự: chọn tên thay gõ, chia nhóm]] - **Danh sách nhân sự** ở Kho > Danh mục (nằm đầu tab) liệt kê mọi nhân viên theo
+- [[Quy trình duyệt phiếu: gửi → trưởng → app tính]] - **Quy trình duyệt phiếu:**
+
+1. Nhân viên mở **link phiếu** (không cần app), điền
+- [[Bot báo từ chối: gửi Telegram + lý do]] - Khi phiếu bị từ chối, bot có thể gửi tin vào nhóm Telegram: số phiếu, mã KH, ngư

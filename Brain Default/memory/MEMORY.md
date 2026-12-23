@@ -371,3 +371,10 @@
 - [Ô tích 'Media đã sửa' ở cột Q](facts/o-tich-media-da-sua-cot-q.md) - Media tích cột Q khi sửa xong; job 8h/17h kiểm rồi đăng hoặc giữ lại
 - [Không tính lỗi về lời nói, chỉ lỗi hình](facts/khong-tinh-loi-trong-loi-noi.md) - Job và media chỉ chỉnh sửa hình ảnh, không bắt sửa câu nói hoặc phụ đề
 - [Phân tích 11 bài Trĩ bị từ chối: lỗi chủ yếu là tư thế khám (9/11)](facts/meta-phan-tich-11-bai-vpcs-tri.md) - Xem lại 11 video bị Meta từ chối: 9 bài vì tư thế khám, 3 bài vì bệnh phẩm
+- [Phiếu công dịch vụ: điền qua link, không vào app](facts/phieu-cong-dich-vu-dien-link.md) - User muốn phiếu công dịch vụ dạng link giống Google Form, nhân viên mở link điền rồi gửi vào app
+- [Phiếu phải được duyệt trước khi tính công](facts/phieu-phai-duyet-trc-tinh-cong.md) - Mọi phiếu gửi vào app phải trưởng bộ phận duyệt xong mới tính công và trừ kho
+- [Danh sách nhân sự: chọn tên thay gõ tay](facts/danh-sach-nhan-su-chon-ten.md) - App có danh sách nhân sự, phiếu công chỉ cho chọn tên trong danh sách, tránh gõ sai chính tả
+- [Quản lý có quyền truy cập Kho](facts/quan-ly-co-quyen-kho.md) - Tài khoản Quản lý được thêm tab Kho, dùng được mọi chức năng như chủ
+- [Ba bác sĩ được thêm vào danh sách nhân sự](facts/ba-bac-si-them-vao-danh-sach-nhan-su.md) - BS Toàn, Bác sĩ Văn A, Bác sĩ Văn B đã được chuyển từ danh mục vật tư sang danh sách nhân sự, nhóm Bác sĩ
+- [Sao lưu VPS và brain](facts/sao-luu-vps-va-brain.md) - GitHub 6 tiếng cho phần chữ; Hostinger sao lưu hằng ngày máy Javis (mua 23/12); máy hồ sơ tự sao lưu đêm, Drive chưa kết nối (23/12)
+- [Tiền bàn giao dịch vụ về kế toán](facts/thu-no-ban-giao-ve-ke-toan.md) - tổng bill, đã thu, nợ, bill ở form bàn giao sau này tổng hợp sang kế toán; chưa bill = chưa thu

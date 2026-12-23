@@ -24,3 +24,34 @@ textarea{min-height:70px}
 .chon{display:flex;gap:8px;flex-wrap:wrap}
 .chon button{font:inherit;padding:8px 12px;border-radius:18px;border:1px solid #673ab7;background:#fff;color:#673ab7;cursor:pointer}
 .chon button.on{background:#673ab7;color:#fff}
+.hai{display:flex;gap:10px}.hai>div{flex:1}
+input[type=date],input[type=time]{width:100%;font:inherit;padding:10px;border:1px solid #c6c6c6;border-radius:6px;background:#fff}
+.mon input[type=text]{flex:1.4}
+
+.bang-cong{width:100%;border-collapse:collapse;margin:6px 0 12px}
+.bang-cong th,.bang-cong td{border:1px solid #dadce0;padding:8px;text-align:left;vertical-align:middle}
+.bang-cong th{background:#f3eefc;font-size:14px}
+.bang-cong td:first-child{width:38%}
+.chon-ten{display:flex;flex-direction:column;gap:6px}
+.pg-dong{padding:8px 0;border-bottom:1px solid #eee}
+.pg-dong:last-of-type{border-bottom:0}
+.pg-tt{display:inline-block;font-size:13px;padding:2px 8px;border-radius:10px;font-weight:600}
+.pg-tt.cho{background:#fff4d6;color:#7a5600}.pg-tt.ok{background:#e3f6e8;color:#1d6b35}.pg-tt.tu-choi{background:#fde8e8;color:#8a1c1c}
+.co-tu-choi{border:2px solid #e57373}
+
+.bg-kh{padding:10px 0;border-bottom:1px solid #eee;cursor:pointer}
+.bg-kh:hover{background:#faf7ff}
+.bg-kh.chon-roi{background:#f3eefc}
+.bg-kh.bg-khoa{opacity:.55;cursor:not-allowed}
+.bg-tele{background:#f8f9fa;border-radius:8px;padding:10px 12px;margin:8px 0}
+.bg-tele div{padding:2px 0}
+.bg-tep{font-size:14px;margin-top:6px}
+
+.bg-hang{display:grid;grid-template-columns:auto 1fr 1.4fr 1fr .8fr;gap:8px;align-items:center}
+.bg-bang .bg-hang{font-size:12px;opacity:.7;padding:0 10px}
+.bg-hang input{width:18px;height:18px;margin:0;pointer-events:none}
+@media(max-width:560px){.bg-hang{grid-template-columns:auto 1fr 1fr;}.bg-hang>:nth-child(4),.bg-hang>:nth-child(5){grid-column:2/-1;font-size:13px}}
+.bg-v1{border-top:1px dashed #ccc;margin-top:6px;padding-top:6px}
+.tien-o{display:flex;align-items:center;gap:6px}.tien-o input{flex:1}
+[hidden]{display:none!important}
+.bg-kq{font-size:13px;color:#1a5c2e;background:#eef7f0;border-radius:6px;padding:4px 8px;margin-top:4px}

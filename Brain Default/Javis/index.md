@@ -5,7 +5,7 @@
 **Tổng quan:** 4 agents · 8 skills · 0 workflows (0 bật) · 3 loops (0 bật) · 38 plugins (35 chạy)
 
 ## Agents
-- **Javis Core** (`javis-core`) - Trợ lý hệ thống nhận báo cáo và hỗ trợ công việc trong brain này.
+- **Đại Nam** (`javis-core`) - Trợ lý hệ thống nhận báo cáo và hỗ trợ công việc trong brain này.
 - **Kế toán KPI và thưởng telesale** (`ke-toan-kpi-thuong-telesale`) - Đối chiếu doanh số, KPI và thưởng bill của từng tele, sửa đúng ô chủ nêu và báo rõ chỗ lệch. · model opus · tags: Kế toán
 - **Chuyên viên phân tích Ads Meta** (`phan-tich-ads-meta`) - Phân tích chi tiêu, inbox và ngân sách quảng cáo Meta theo dịch vụ, đưa lệnh tắt, giảm, tăng có page, tài khoản và ID cụ thể. · tags: Marketing
 - **Viết caption Facebook Trĩ** (`viet-caption-facebook-tri`) - Viết caption Facebook cho các page Trĩ, chờ chủ duyệt trước khi đăng. · model sonnet · tags: Marketing
