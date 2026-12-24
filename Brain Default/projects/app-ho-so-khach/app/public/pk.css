@@ -112,3 +112,8 @@ body::before{background:radial-gradient(60% 40% at 100% 30%,rgba(144,202,249,.25
   linear-gradient(180deg,#f1f7fe 0%,#e6f0fc 50%,#dae9fa 100%)}
 body::after{content:"";position:absolute;left:0;right:0;top:0;height:190px;z-index:-1;pointer-events:none;
   background:linear-gradient(150deg,#0b3a82 0%,#1565c0 55%,#1e88e5 100%);}
+.dv-chon{display:flex;flex-direction:column;gap:6px}
+.dv-nhom{border:1px solid #c9d8ec;border-radius:8px;background:#fff;padding:6px 10px}
+.dv-nhom summary{cursor:pointer;padding:4px 0}
+.dv-luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:4px 10px;padding:6px 0}
+.dv-mon{display:flex;align-items:center;gap:6px;font-weight:400;margin:0;padding:4px 0}

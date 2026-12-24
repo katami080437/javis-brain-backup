@@ -1016,5 +1016,27 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 613
+  },
+  "endometrioma-sieu-am-nang-lanh": {
+    "title": "File:Endometrioma.jpg",
+    "tac_gia": "Mikael Häggström",
+    "giay_phep": "CC0",
+    "link_giay_phep": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Endometrioma.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": true,
+    "rong": 645,
+    "cao": 524
+  },
+  "bia-dau-rat-khi-quan-he": {
+    "title": "Stethoscope Medical",
+    "tac_gia": "Negative Space",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/stethoscope-medical-RAW1RLRTM7",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 640
   }
 }

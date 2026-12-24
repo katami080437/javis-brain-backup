@@ -29,7 +29,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, CDC
 - [x] Viêm tuyến Bartholin, nang Bartholin -> viem-tuyen-bartholin-nang-bartholin
 - [x] Sùi mào gà, mụn rộp sinh dục: nhận biết sớm -> sui-mao-ga-mun-rop-sinh-duc-nhan-biet-som
 - [x] Chlamydia và lậu ở nữ: thường không có triệu chứng -> chlamydia-va-lau-o-nu-thuong-khong-co-trieu-chung
-- [ ] Đau rát khi quan hệ: nguyên nhân có thể
+- [x] Đau rát khi quan hệ: nguyên nhân có thể -> dau-rat-khi-quan-he-nguyen-nhan-co-the
 - [ ] Ra máu sau quan hệ: khi nào đáng lo
 
 ## Kinh nguyệt và nội tiết (kinh-nguyet-noi-tiet)

@@ -382,3 +382,10 @@
 - [Nạp 632 khách cũ từ 2 Google Sheet (2025, 2026) vào app](facts/nap-632-khach-cu-sheet-vao-app.md) - Tải .xlsx rồi nạp; app lấy mã/tên/ngày/dịch vụ, không lấy tiền/SĐT/ghi chú; CSKH thấy khách giao cho mình
 - [Phiếu khách ký (hồ sơ bắt buộc): quy trình soát tự động](facts/phieu-khach-ky-ho-so-bat-buoc.md) - Điều dưỡng bấm Hoàn thiện; app kiểm phiếu bắt buộc; nếu thiếu không đóng được; bot báo vào nhóm lễ tân
 - [Mục tiêu app: nhân sự không biết lưu ở đâu, nhưng có thông báo qua bot Telegram](facts/muc-tieu-app-toi-uu-bi-mat-co-so-va-thong-bao.md) - Tối ưu: 5 bộ phận chạy link riêng + bot Telegram, nhân viên không biết máy chủ/database
+- [Via 2026 6 và 9 bị Meta khóa (23/12/2026)](facts/via-2026-6-9-khoa-23-12.md) - Hai tài khoản bị khóa vì vi phạm chính sách toàn vẹn quảng cáo
+- [App hồ sơ khách (hs.byetri.vn) thiết kế mới xanh dương y khoa](facts/app-hs-byetri-vn-design-xanh-duong-y-khoa.md) - Thanh trên xanh đậm; dải dưới xanh nhạt; logo khiên 44px; ô điền viền rõ
+- [Bot 'Phiếu Công Việc' (phieucongviec_bot) đã bật trên Telegram](facts/bot-phieu-cong-viec-telegram-da-bat.md) - Bot tên trung tính; app tự tạo link nhân viên mới khi duyệt
+- [Quy trình bật thông báo web Javis trên iPhone](facts/proc-bat-web-notification-iphone.md) - Phải mở bằng app từ màn hình chính, không phải Safari
+- [Hiện hỗ trợ báo kết quả chat qua web, không qua Telegram](facts/chat-notification-web-only-not-telegram.md) - Báo đi push notification web; báo Telegram cần sửa mã Javis
+- [Công thức tính công điều dưỡng](facts/cong-thuc-tinh-cong-dieu-duong.md) - Mức theo nhóm dịch vụ, combo, ca H+, tiền khâu và dịch vụ ngoài
+- [Tài khoản kế toán đối chiếu](facts/tai-khoan-ke-toan-doi-chieu.md) - kế toán chỉ đối chiếu, thấy tên + mã KH, không SĐT; được xem ảnh bill

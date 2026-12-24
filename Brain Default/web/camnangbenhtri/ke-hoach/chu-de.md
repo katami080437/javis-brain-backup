@@ -44,7 +44,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, NID
 - [x] Phẫu thuật cắt trĩ: khi nào cần -> phau-thuat-cat-tri-khi-nao-can
 - [x] Phương pháp khâu treo trĩ (Longo) -> khau-treo-tri-longo
 - [x] Khâu triệt mạch trĩ có Doppler (THD) -> khau-triet-mach-tri-doppler-thd
-- [ ] Sau mổ trĩ bao lâu thì đi làm được
+- [x] Sau mổ trĩ bao lâu thì đi làm được -> sau-mo-tri-bao-lau-di-lam-duoc
 - [ ] Chăm sóc sau phẫu thuật trĩ tại nhà
 - [ ] Đi ngoài sau mổ trĩ: làm sao bớt đau
 - [ ] Trĩ có tái phát sau điều trị không

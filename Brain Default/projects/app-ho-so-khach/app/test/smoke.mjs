@@ -943,6 +943,13 @@ try {
       t('danh sách điều dưỡng thấy hồ sơ đã hoàn thiện', (await nv.get('/api/bg/' + lDd.token)).j.tele.find(x => x.id === chaDd.id)?.ht?.xong === 1);
       const mau = (await chu2.post('/api/bg-ql/mau', {tele: [{nhan: 'Họ tên', bat: 1}, {nhan: 'Kết quả', kieu: 'chon', ds: ['A', 'B']}], dv: [{nhan: 'Dịch vụ'}]})).j;
       t('chủ sửa mẫu, link thấy mẫu mới', mau.mau.tele.length === 2 && (await nv.get('/api/bg/' + lt2.token)).j.mau.length === 2);
+      const dm0 = (await nv.get('/api/bg/' + lt2.token)).j.dv_dm;
+      t('link có danh mục dịch vụ mặc định (Trong/Ngoài/Bệnh lý)', dm0?.some(g => g.nhom === 'Cô bé - Trong' && g.ds.includes('Siết cơ')) && dm0.some(g => g.nhom === 'Bệnh lý'));
+      await chu2.post('/api/bg-ql/mau', {tele: [{nhan: 'Họ tên', bat: 1}], dv: [{nhan: 'Dịch vụ chốt', bat: 1}, {nhan: 'Ghi chú tư vấn', kieu: 'dai'}]});
+      t('ô Dịch vụ chốt của tư vấn luôn là ô tích chọn', (await chu2.get('/api/bg-ql')).j.mau.dv.find(f => f.nhan === 'Dịch vụ chốt')?.kieu === 'dv_chon');
+      t('chủ sửa danh mục dịch vụ', (await chu2.post('/api/bg-ql/dv-dm', {ds: [{nhom: 'Trĩ', ds: ['Laser trĩ', 'Khâu treo']}, {nhom: 'Cô bé - Trong', ds: ['Thành âm đạo']}]})).j?.dv_dm?.length === 2 && (await nv.get('/api/bg/' + lt2.token)).j.dv_dm[0].ds.includes('Laser trĩ'));
+      t('dịch vụ trùng giữa 2 nhóm bị chặn', (await chu2.post('/api/bg-ql/dv-dm', {ds: [{nhom: 'A', ds: ['Mũ']}, {nhom: 'B', ds: ['mũ']}]})).code === 400);
+      t('nhân viên không sửa được danh mục', [401, 403].includes((await nv.post('/api/bg-ql/dv-dm', {ds: [{nhom: 'A', ds: ['x']}]})).code));
       t('ô chọn thiếu lựa chọn bị chặn', (await chu2.post('/api/bg-ql/mau', {tele: [{nhan: 'X', kieu: 'chon'}], dv: [{nhan: 'Y'}]})).code === 400);
       const lr = (await chu2.post('/api/bg-ql/link', {vai: 'tele', ds: ['Tele Một', 'Tele Hai', ' ', 'tele một']})).j;
       t('tạo link riêng hàng loạt, bỏ tên trùng', lr.tao === 2);
