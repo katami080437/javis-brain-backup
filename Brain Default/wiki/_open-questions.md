@@ -50,3 +50,9 @@ Câu hỏi wiki chưa trả lời đủ. Format mỗi dòng:
 - [ ] (2026-12-23) [[Hình hay bị Meta từ chối bài Trĩ]]: provenance=assistant (Javis tự nói, cần xác minh) - status: open
 
 - [ ] (2026-12-24) [[Quy trình đóng hồ sơ khách với soát phiếu bắt buộc tự động]]: mâu thuẫn với quan điểm mới - status: open
+
+- [ ] (2026-12-24) [[Quy trình duyệt phiếu: gửi → trưởng → app tính]]: mâu thuẫn với quan điểm mới - status: open
+
+- [ ] (2026-12-24) [[Quy trình thu công nợ trên app hồ sơ khách]]: provenance=assistant (Javis tự nói, cần xác minh) - status: open
+
+- [ ] (2026-12-24) [[Kho mini lễ tân: quản lý tồn kho riêng]]: provenance=assistant (Javis tự nói, cần xác minh) - status: open

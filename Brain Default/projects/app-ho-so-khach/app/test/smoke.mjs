@@ -900,7 +900,7 @@ try {
       t('điều dưỡng thiếu việc bị chặn', (await nv.post('/api/bg/' + lDd.token, {nguoi: 'ĐD Thu', ma_kh: 'KH77001', ...(await ndDd())})).code === 400);
       t('điều dưỡng upsale gửi được', (await guiDd('upsale', {co_tien: 1, con_no: 1, hen_thu: '2027-01-05'})).j?.ok);
       t('upsale còn nợ vào chờ thu của điều dưỡng', (await nv.get('/api/bg/' + lDd.token)).j.cho_thu.some(x => x.muc === 'upsale'));
-      const tonTruoc = (await chu2.get('/api/kho')).j.vt?.find(v => v.id === gelId)?.ton ?? 0;
+      const k0 = (await chu2.get('/api/kho')).j.vt?.find(v => v.id === gelId) || {}, tonTruoc = k0.ton_mini ?? 0, tongTruoc = k0.ton ?? 0;
       t('bán sản phẩm không có trong kho bị chặn', (await guiDd('san_pham', {sp: [{vt_id: 999999, sl: 1}]})).code === 400);
       t('bán sản phẩm gửi được', (await guiDd('san_pham', {sp: [{vt_id: gelId, sl: 2}], co_tien: 1, bill: [await C.niemPhong({src: 'b'}, {chu: pubs.chu})]})).j?.ok);
       { // lễ tân xuất sản phẩm theo món, thiếu hàng thì chờ giao bù
@@ -913,8 +913,16 @@ try {
         t('giao bù đủ ghi nhận', (await nv.post('/api/bg/' + llt.token + '/xuat-sp', {id: sp.id, nguoi: 'Hoa', thieu: false, xuat_k: xk, bao: {ma: 'KH77001', ten: 'A'}})).j?.thieu === 0);
         t('xuất đủ rồi không xuất lại', (await nv.post('/api/bg/' + llt.token + '/xuat-sp', {id: sp.id, nguoi: 'Hoa', thieu: false, xuat_k: xk})).code === 409);
       }
-      const tonSau = (await chu2.get('/api/kho')).j.vt?.find(v => v.id === gelId)?.ton ?? 0;
-      t('bán sản phẩm trừ kho ngay 2 tuýp', tonTruoc - tonSau === 2);
+      const k1 = (await chu2.get('/api/kho')).j.vt?.find(v => v.id === gelId) || {}, tonSau = k1.ton_mini ?? 0;
+      t('bán sản phẩm trừ kho mini 2 tuýp', tonTruoc - tonSau === 2);
+      t('bán sản phẩm không trừ kho tổng', (k1.ton ?? 0) === tongTruoc);
+      t('chuyển sang kho mini', (await chu2.post('/api/kho/chuyen-mini', {dong: [{vt_id: gelId, sl: 5}]})).j?.ok === true);
+      const k2 = (await chu2.get('/api/kho')).j.vt?.find(v => v.id === gelId) || {};
+      t('chuyển: kho tổng -5, kho mini +5', k2.ton === tongTruoc - 5 && k2.ton_mini === tonSau + 5 && k2.mini === 1);
+      t('kiểm kê kho mini chỉ chỉnh kho mini', (await chu2.post('/api/kho/kiem-ke', {kho: 'mini', dong: [{vt_id: gelId, thuc_te: 1}]})).j?.ds?.[0]?.thuc_te === 1);
+      const k3 = (await chu2.get('/api/kho')).j.vt?.find(v => v.id === gelId) || {};
+      t('sau kiểm kê mini: mini = 1, tổng giữ nguyên', k3.ton_mini === 1 && k3.ton === k2.ton);
+      t('lễ tân thấy kho mini', ((await nv.get('/api/bg/' + llt.token)).j.kho_mini || []).some(v => v.ton === 1));
       t('tái khám thiếu ảnh bị chặn', (await guiDd('tai_kham')).code === 400);
       t('tái khám thiếu loại bị chặn', (await guiDd('tai_kham', {tep: [await C.niemPhong({src: 'tk'}, {chu: pubs.chu})]})).code === 400);
       t('tái khám có ảnh gửi được', (await guiDd('tai_kham', {tk_loai: ['Tái khám cắt chỉ', 'Tái khám trĩ lần 1'], tep: [await C.niemPhong({src: 'tk'}, {chu: pubs.chu})]})).j?.ok);

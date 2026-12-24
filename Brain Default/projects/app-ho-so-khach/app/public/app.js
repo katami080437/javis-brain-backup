@@ -2122,12 +2122,12 @@ async function manBanGiao() {
   return noi;
 }
 // ---------- kho vật tư (chỉ chủ) ----------
-const TEN_LOAI_KHO = {nhap: 'Nhập', ban: 'Xuất bán', dung: 'Xuất dùng', dc: 'Điều chỉnh'};
+const TEN_LOAI_KHO = {nhap: 'Nhập', ban: 'Xuất bán', dung: 'Xuất dùng', dc: 'Điều chỉnh', chuyen: 'Chuyển đi', nhan: 'Nhận về'};
 const soKho = n => (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('vi-VN');
 function manKho() {
   const nav = h('div', {class: 'kho-nav'}), noi = h('div', {});
   let tab = 'ton', tom = null, dsVt = [];
-  const TABS = [['ton', 'Tồn kho'], ['de_xuat', 'Phiếu đề xuất'], ['xu_ly', 'Cần xử lý'], ['tin', 'Tin nhóm kho'], ['phieu', 'Nhập hàng / phiếu tay'], ['kiem_ke', 'Kiểm kê'], ['cong', 'Bảng công'], ['mau', 'Mẫu phiếu'], ['danh_muc', 'Danh mục']];
+  const TABS = [['ton', 'Tồn kho'], ['mini', 'Kho mini lễ tân'], ['de_xuat', 'Phiếu đề xuất'], ['xu_ly', 'Cần xử lý'], ['tin', 'Tin nhóm kho'], ['phieu', 'Nhập hàng / phiếu tay'], ['kiem_ke', 'Kiểm kê'], ['cong', 'Bảng công'], ['mau', 'Mẫu phiếu'], ['danh_muc', 'Danh mục']];
   const veNav = () => nav.replaceChildren(...TABS.map(([k, t]) => {
     const n = !tom ? 0 : k === 'xu_ly' ? tom.cho_ghep + tom.can_nhap : k === 'de_xuat' ? tom.cho_xuat + (tom.cho_duyet || 0) : 0;
     return h('button', {type: 'button', class: 'btn small ' + (k === tab ? '' : 'sec'), text: t + (n ? ` (${n})` : ''), onclick: () => { tab = k; mo(); }});
@@ -2135,7 +2135,7 @@ function manKho() {
   const taiTom = async (tu, den) => { tom = await api('GET', `/api/kho${tu ? `?tu=${tu}&den=${den}` : ''}`); dsVt = tom.vt; veNav(); return tom; };
   const mo = async () => {
     veNav(); noi.replaceChildren(h('p', {class: 'muted', text: 'Đang tải...'}));
-    try { noi.replaceChildren(...[await ({ton: veTon, xu_ly: veXuLy, tin: veTin, de_xuat: manPhieuKho, cong: veBangCong, mau: veMauPhieuKho, phieu: () => vePhieu(), kiem_ke: veKiemKe, danh_muc: veDanhMuc})[tab]()].flat()); }
+    try { noi.replaceChildren(...[await ({ton: veTon, mini: veMini, xu_ly: veXuLy, tin: veTin, de_xuat: manPhieuKho, cong: veBangCong, mau: veMauPhieuKho, phieu: () => vePhieu(), kiem_ke: veKiemKe, danh_muc: veDanhMuc})[tab]()].flat()); }
     catch (e) { noi.replaceChildren(loi(e.message)); }
   };
   const chonVt = (gt = '', chiHien = true) => h('select', {}, h('option', {value: '', text: '-- chọn vật tư --'}),
@@ -2153,15 +2153,15 @@ function manKho() {
         .map(([a, b]) => h('div', {}, h('span', {class: 'muted', text: a}), h('b', {text: String(b)}))));
       let nhom = null; const dong = [];
       for (const v of ds) {
-        if (v.nhom !== nhom) { nhom = v.nhom; dong.push(h('tr', {class: 'kho-nhom'}, h('td', {colspan: 6, text: nhom || 'Chưa xếp nhóm'}))); }
+        if (v.nhom !== nhom) { nhom = v.nhom; dong.push(h('tr', {class: 'kho-nhom'}, h('td', {colspan: 8, text: nhom || 'Chưa xếp nhóm'}))); }
         const canh = v.ton < 0 ? 'am' : v.toi_thieu > 0 && v.ton <= v.toi_thieu ? 'het' : '';
         dong.push(h('tr', {class: 'kho-dong ' + canh, onclick: () => veLichSu(v.id)},
           h('td', {}, h('b', {text: v.ten}), v.dvt ? h('span', {class: 'muted', text: ' ' + v.dvt}) : null),
           h('td', {class: 'n', text: v.nhap ? soKho(v.nhap) : ''}), h('td', {class: 'n', text: v.ban ? soKho(v.ban) : ''}), h('td', {class: 'n', text: v.dung ? soKho(v.dung) : ''}),
-          h('td', {class: 'n', text: v.dc ? (v.dc > 0 ? '+' : '') + soKho(v.dc) : ''}), h('td', {class: 'n ton', text: soKho(v.ton)})));
+          h('td', {class: 'n', text: v.dc ? (v.dc > 0 ? '+' : '') + soKho(v.dc) : ''}), h('td', {class: 'n', text: v.chuyen ? soKho(v.chuyen) : ''}), h('td', {class: 'n ton', text: soKho(v.ton)}), h('td', {class: 'n', text: v.mini || v.ton_mini ? soKho(v.ton_mini) : ''})));
       }
       bangNoi.replaceChildren(h('div', {class: 'tbl'}, h('table', {class: 'kho-bang'},
-        h('thead', {}, h('tr', {}, ['Vật tư', 'Nhập', 'Xuất bán', 'Xuất dùng', 'Điều chỉnh', 'Tồn hiện tại'].map(t => h('th', {text: t})))), h('tbody', {}, dong))));
+        h('thead', {}, h('tr', {}, ['Vật tư', 'Nhập', 'Xuất bán', 'Xuất dùng', 'Điều chỉnh', 'Chuyển kho mini', 'Tồn kho tổng', 'Kho mini lễ tân'].map(t => h('th', {text: t})))), h('tbody', {}, dong))));
     };
     f.append(nutGui('Xem', async () => { await taiTom(giaTri(f, 'tu'), giaTri(f, 'den')); ve(); }));
     oTim.addEventListener('input', ve);
@@ -2171,7 +2171,7 @@ function manKho() {
   async function veLichSu(id) {
     const r = await api('GET', '/api/kho/vt/' + id);
     const ds = r.dong.map(d => h('tr', {class: d.huy ? 'kho-huy' : ''},
-      h('td', {text: gio(d.luc)}), h('td', {text: TEN_LOAI_KHO[d.loai] || d.loai}), h('td', {class: 'n', text: (d.loai === 'nhap' || (d.loai === 'dc' && d.sl > 0) ? '+' : d.loai === 'dc' ? '' : '-') + soKho(d.sl)}),
+      h('td', {text: gio(d.luc)}), h('td', {text: (d.kho === 'mini' ? 'Kho mini: ' : '') + (TEN_LOAI_KHO[d.loai] || d.loai)}), h('td', {class: 'n', text: (d.loai === 'nhap' || d.loai === 'nhan' || (d.loai === 'dc' && d.sl > 0) ? '+' : d.loai === 'dc' ? '' : '-') + soKho(d.sl)}),
       h('td', {text: d.ma_kh || ''}), h('td', {text: d.nguoi || ''}),
       h('td', {text: [d.nguon === 'tg' ? 'Tin nhóm' : d.nguon === 'kiem_ke' ? 'Kiểm kê' : 'Phiếu tay', d.ghi_chu, d.huy ? 'ĐÃ HUỶ: ' + d.huy_ly_do : ''].filter(Boolean).join(' · ')}),
       h('td', {}, d.huy ? null : h('button', {type: 'button', class: 'btn sec small', text: 'Huỷ', onclick: async () => {
@@ -2262,6 +2262,39 @@ function manKho() {
   }
 
   // Kiểm kê
+  // Kho mini lễ tân: định mức, chuyển hàng từ kho tổng, kiểm kê riêng
+  async function veMini() {
+    await taiTom();
+    const ds = dsVt.filter(v => !v.an && v.mini), o = new Map(), than = h('tbody', {}), kq = h('div', {});
+    for (const v of ds) {
+      const can = v.dm_mini != null ? Math.max(0, v.dm_mini - v.ton_mini) : 0;
+      o.set(v.id, {dm: h('input', {inputmode: 'decimal', value: v.dm_mini ?? '', placeholder: 'chưa đặt'}), sl: h('input', {inputmode: 'decimal', value: can || '', placeholder: '0'}), kk: h('input', {inputmode: 'decimal', placeholder: 'đếm được'})});
+    }
+    than.replaceChildren(...ds.map(v => { const x = o.get(v.id); return h('tr', {class: v.ton_mini < 0 ? 'kho-dong am' : 'kho-dong'},
+      h('td', {}, h('b', {text: v.ten}), v.dvt ? h('span', {class: 'muted', text: ' ' + v.dvt}) : null), h('td', {class: 'n ton', text: soKho(v.ton_mini)}),
+      h('td', {class: 'kho-o'}, x.dm), h('td', {class: 'n', text: soKho(v.ton)}), h('td', {class: 'kho-o'}, x.sl), h('td', {class: 'kho-o'}, x.kk)); }));
+    const chon = chonVt(), oGhi = h('input', {placeholder: 'Ghi chú (không bắt buộc)'});
+    return [card(h('h2', {text: 'Kho mini lễ tân'}),
+      h('p', {class: 'sub', text: 'Hàng lễ tân cầm sẵn để giao nhanh cho khách. Điều dưỡng bán sản phẩm thì trừ kho mini. Kho tổng chỉ bị trừ khi chuyển hàng sang kho mini (phiếu chuyển, không tính là xuất bán). Ô "Chuyển thêm" điền sẵn số cần bù về định mức; ghi số âm nếu lễ tân trả hàng về kho tổng.'}),
+      h('div', {class: 'tbl'}, h('table', {class: 'kho-bang'}, h('thead', {}, h('tr', {}, ['Sản phẩm', 'Kho mini còn', 'Định mức', 'Kho tổng còn', 'Chuyển thêm', 'Kiểm kê (đếm thực tế)'].map(t => h('th', {text: t})))), than)),
+      !ds.length ? h('p', {class: 'muted', text: 'Chưa có sản phẩm nào ở kho mini.'}) : null, oGhi,
+      h('div', {class: 'row'},
+        nutGui('Lưu định mức', async () => { await api('POST', '/api/kho/mini', {ds: [...o].map(([id, x]) => ({vt_id: id, dm: x.dm.value.trim()}))}); kq.replaceChildren(h('div', {class: 'ok-box', text: 'Đã lưu định mức.'})); }, true),
+        nutGui('Chuyển hàng sang kho mini', async () => {
+          const dong = [...o].filter(([, x]) => x.sl.value.trim() && +x.sl.value.replace(',', '.')).map(([id, x]) => ({vt_id: id, sl: x.sl.value.trim()}));
+          if (!dong.length) throw new Error('Chưa điền số chuyển món nào');
+          if (!confirm(`Chuyển ${dong.length} món từ kho tổng sang kho mini?`)) return;
+          await api('POST', '/api/kho/chuyen-mini', {dong, ghi_chu: oGhi.value.trim()}); mo(); }),
+        nutGui('Lưu kiểm kê kho mini', async () => {
+          const dong = [...o].filter(([, x]) => x.kk.value.trim()).map(([id, x]) => ({vt_id: id, thuc_te: x.kk.value.trim()}));
+          if (!dong.length) throw new Error('Chưa điền số đếm món nào');
+          if (!confirm(`Ghi kiểm kê kho mini ${dong.length} món?`)) return;
+          const r = await api('POST', '/api/kho/kiem-ke', {dong, kho: 'mini'}); const lech = r.ds.filter(x => x.lech).length;
+          await taiTom(); noi.replaceChildren(...[await veMini()].flat()); alert(`Đã ghi ${r.ds.length} món, ${lech} món lệch.`); }, true)),
+      kq,
+      h('h3', {text: 'Thêm sản phẩm vào kho mini'}), h('div', {class: 'row'}, h('div', {}, chon), h('div', {}, nutGui('Thêm', async () => {
+        if (!chon.value) throw new Error('Chọn sản phẩm'); await api('POST', '/api/kho/mini', {ds: [{vt_id: +chon.value, dm: ''}]}); mo(); }, true))))];
+  }
   async function veKiemKe() {
     await taiTom();
     const oTim = h('input', {type: 'search', placeholder: 'Tìm vật tư...'}), o = new Map(), than = h('tbody', {});
@@ -2270,7 +2303,7 @@ function manKho() {
     const ve = () => { const q = khongDauVN(oTim.value.trim()); than.replaceChildren(...ds.filter(v => !q || khongDauVN(v.ten).includes(q)).map(v => h('tr', {}, h('td', {text: v.ten + (v.dvt ? ` (${v.dvt})` : '')}), h('td', {class: 'n', text: soKho(v.ton)}), h('td', {class: 'kho-o'}, o.get(v.id))))); };
     oTim.addEventListener('input', ve); ve();
     const kq = h('div', {});
-    return [card(h('h2', {text: 'Kiểm kê'}), h('p', {class: 'sub', text: 'Đếm hàng thực tế, điền vào ô. Chỉ món nào có điền mới được ghi. App ghi 1 dòng điều chỉnh bằng phần lệch, giữ lại trong lịch sử để biết lệch lúc nào, bao nhiêu.'}),
+    return [card(h('h2', {text: 'Kiểm kê kho tổng'}), h('p', {class: 'sub', text: 'Kho mini lễ tân kiểm kê ở tab Kho mini. Đếm hàng thực tế, điền vào ô. Chỉ món nào có điền mới được ghi. App ghi 1 dòng điều chỉnh bằng phần lệch, giữ lại trong lịch sử để biết lệch lúc nào, bao nhiêu.'}),
       oTim, h('div', {class: 'tbl'}, h('table', {}, h('thead', {}, h('tr', {}, ['Vật tư', 'Tồn trên sổ', 'Thực tế'].map(t => h('th', {text: t})))), than)),
       nutGui('Lưu kiểm kê', async () => {
         const dong = [...o].filter(([, i]) => i.value.trim()).map(([id, i]) => ({vt_id: id, thuc_te: i.value.trim()}));

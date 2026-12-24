@@ -18,7 +18,7 @@
   },
   "security-audit": {
    "learned": [],
-   "shown": 148,
+   "shown": 150,
    "used": 0
   },
   "query-wiki": {
@@ -28,7 +28,7 @@
   },
   "lint-wiki": {
    "learned": [],
-   "shown": 172,
+   "shown": 174,
    "used": 0
   },
   "ingest-source": {
@@ -38,7 +38,7 @@
   },
   "deploy-cloudflare": {
    "learned": [],
-   "shown": 42,
+   "shown": 43,
    "used": 0
   }
  }

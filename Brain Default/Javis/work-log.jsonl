@@ -1040,3 +1040,8 @@
 {"ts": 1798099690.6, "kind": "reminder", "ref": "r_1566710762", "title": "Viết 1 bài ByeTrĩ và đưa lên byetri.vn (9h, 15h)", "status": "ok", "seconds": 484.0, "mode": "task"}
 {"ts": 1798100007.4, "kind": "reminder", "ref": "r_e3f9bcc581", "title": "Viết 1 bài web Hi Cô Bé phụ khoa (9h và 15h, 2 bài/ngày)", "status": "ok", "seconds": 800.9, "mode": "task"}
 {"ts": 1798104013.0, "kind": "reminder", "ref": "r_9512709a58", "title": "Clone TRĨ 1 sang TRĨ 2 và TRĨ 3 (script, 2 tiếng/lượt)", "status": "ok", "seconds": 1.5, "mode": "script"}
+{"ts": 1798108485.8, "kind": "reminder", "ref": "r_6f6a9d50e9", "title": "Tự đăng clip Trĩ mới + ghi lịch test vào bảng media", "status": "ok", "seconds": 264.0, "mode": "task"}
+{"ts": 1798111226.5, "kind": "reminder", "ref": "r_9512709a58", "title": "Clone TRĨ 1 sang TRĨ 2 và TRĨ 3 (script, 2 tiếng/lượt)", "status": "ok", "seconds": 1.5, "mode": "script"}
+{"ts": 1798118405.1, "kind": "reminder", "ref": "r_9512709a58", "title": "Clone TRĨ 1 sang TRĨ 2 và TRĨ 3 (script, 2 tiếng/lượt)", "status": "ok", "seconds": 3.8, "mode": "script"}
+{"ts": 1798120881.6, "kind": "reminder", "ref": "r_db87c26fad", "title": "Đẩy khách + tiền kế toán lên app hồ sơ (12h, 21h)", "status": "ok", "seconds": 77.4, "mode": "task"}
+{"ts": 1798125609.9, "kind": "reminder", "ref": "r_9512709a58", "title": "Clone TRĨ 1 sang TRĨ 2 và TRĨ 3 (script, 2 tiếng/lượt)", "status": "ok", "seconds": 1.4, "mode": "script"}

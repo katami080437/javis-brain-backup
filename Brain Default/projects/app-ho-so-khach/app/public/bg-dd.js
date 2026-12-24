@@ -78,7 +78,7 @@ export async function moDd(c) {
   const oTich = h('input', {type: 'checkbox', id: 'dd_tich'}), oBill = h('input', {type: 'file', multiple: true, accept: 'image/*'});
   const khoiTich = h('div', {class: 'bg-tele'}, h('label', {class: 'o', for: 'dd_tich'}, oTich, ' Đã thu tiền (tích khi đã cầm tiền, phải gửi bill)'),
     h('label', {class: 'o'}, 'Ảnh bill thu tiền', h('span', {class: 'bat', text: ' * (bắt buộc khi đã tích)'})), oBill,
-    h('p', {class: 'm', text: 'Không tích = CHƯA tính là đã thu: khách vào mục Chờ thu, thu được thì bấm Xác nhận đã thu và gửi bill.'}));
+    h('p', {class: 'm', text: 'Không tích = CHƯA tính là đã thu: khách vào mục Thu công nợ, thu được thì bấm Thu công nợ và gửi bill.'}));
   let noTay = false;
   const so = o => soTien(o.el.value);
   const apNo = () => {
@@ -289,7 +289,7 @@ export async function moDd(c) {
       if (coTien && (!coBill || coNo)) (dl.cho_thu ||= []).push({...moi, ngay: dl.ngay});
       if (cha && dl.tele.includes(cha)) (cha.dd ||= []).push(moi); else (dl.dd_rieng ||= []).push(moi);
       chonKhach(null); datLai(); veDs(); veCho();
-      bao.replaceChildren(h('div', {class: 'xong', text: `Đã gửi ${MUC[m].toLowerCase()} ${ma} lúc ${gioVN(Date.now())}.${m === 'san_pham' ? ' Kho đã trừ số lượng.' : ''}${coTien && coNo ? ' Khách CÒN NỢ: thu nốt thì bấm Xác nhận đã thu ở mục Chờ thu.' : coTien && !coBill ? ' Chưa có bill nên CHƯA tính là đã thu.' : ''}${loiKy}`}));
+      bao.replaceChildren(h('div', {class: 'xong', text: `Đã gửi ${MUC[m].toLowerCase()} ${ma} lúc ${gioVN(Date.now())}.${m === 'san_pham' ? ' Kho mini lễ tân đã trừ số lượng.' : ''}${coTien && coNo ? ' Khách CÒN NỢ: thu nốt thì bấm Xác nhận đã thu ở mục Thu công nợ.' : coTien && !coBill ? ' Chưa có bill nên CHƯA tính là đã thu.' : ''}${loiKy}`}));
     } catch (e) { bao.replaceChildren(h('div', {class: 'loi', text: e.message})); }
     finally { nut.disabled = false; nut.textContent = suaX ? 'Gửi bản sửa' : 'Gửi'; }
   };
@@ -333,7 +333,7 @@ export async function moDd(c) {
         const hetNo = !oHet || giaTri(oHet) !== 'Vẫn còn nợ', noTruoc = soTien(x.thu && lay(x.thu, 'con no') || lay(x.nd, 'con no'));
         const nd = {ma_kh: x.nd?.ma_kh || '', nguoi_gui: nguoi, buoc: 'da_thu', link: dl.ten, truong: [['Xác nhận đã thu', `${MUC[x.muc] || 'điều dưỡng'} ${ngayDep(x.ngay)} của ${x.nguoi}`], ['Số tiền', giaTri(oTien)], ['Hình thức', giaTri(oH)], ...(x.con_no ? [['Còn nợ', vnd(hetNo ? 0 : Math.max(0, noTruoc - soTien(giaTri(oTien))))]] : [])]};
         const tep = [], billKt = []; for (const f of oB.files) { const o = {src: await tepThanhSrc(f), ten: f.name}; tep.push(await C.niemPhong(o, pub)); const k = await niemKt(o); if (k) billKt.push(k); }
-        await api('POST', '/da-thu', {id: x.id, nguoi, het_no: hetNo, env: await C.niemPhong(nd, pub), env_k: await maHoaK(nd), tep, bill_kt: billKt});
+        await api('POST', '/da-thu', {id: x.id, nguoi, bao: {ma: x.nd?.ma_kh || '', ten: tenKh(x) || lay(x.cha, 'ho ten', 'ten khach')}, het_no: hetNo, env: await C.niemPhong(nd, pub), env_k: await maHoaK(nd), tep, bill_kt: billKt});
         if (hetNo) dl.cho_thu = dl.cho_thu.filter(y => y !== x); else Object.assign(x, {thu: nd, co_bill: 1});
         veCho(); bao.replaceChildren(h('div', {class: 'xong', text: `Đã xác nhận thu ${giaTri(oTien)} của ${nd.ma_kh}.`}));
       } catch (e) { tb.replaceChildren(h('div', {class: 'loi', text: e.message})); n.disabled = false; n.textContent = 'Gửi xác nhận'; }
@@ -342,10 +342,10 @@ export async function moDd(c) {
   };
   const veCho = () => {
     const ds = dl.cho_thu || [];
-    vungCho.replaceChildren(ds.length ? h('div', {class: 'the'}, h('h2', {text: `Chờ thu: chưa có bill hoặc còn nợ (${ds.length})`}),
+    vungCho.replaceChildren(ds.length ? h('div', {class: 'the'}, h('h2', {text: `Thu công nợ: khách chưa có bill hoặc còn nợ (${ds.length})`}),
       ds.map(x => { const v = h('div', {}); return h('div', {class: 'bg-kh'}, h('b', {text: `${x.nd?.ma_kh || '?'} · ${MUC[x.muc] || ''} · ${x.nguoi} · ${ngayDep(x.ngay)}`}),
         h('div', {class: 'bg-kq', text: [ketQuaDv({nd: x.nd}), trangThaiThu(x)].filter(Boolean).join(' · ')}),
-        h('button', {type: 'button', class: 'btn phu', text: 'Xác nhận đã thu', onclick: e => { e.target.hidden = true; v.replaceChildren(formDaThu(x)); }}), v); })) : '');
+        h('button', {type: 'button', class: 'btn phu', text: 'Thu công nợ', onclick: e => { e.target.hidden = true; v.replaceChildren(formDaThu(x)); }}), v); })) : '');
   };
 
   $.replaceChildren(...[

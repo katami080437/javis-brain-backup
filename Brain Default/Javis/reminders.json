@@ -397,7 +397,7 @@
       "id": "r_9512709a58",
       "text": "chạy script fb_clone_tri.py",
       "mode": "script",
-      "due_at": 1798111200.0,
+      "due_at": 1798154400.0,
       "chat_id": "web:61e4be667ed14f3bad67ab7dfc277bba",
       "repeat_min": 0,
       "cron": "20 6-22/2 * * *",
@@ -410,10 +410,10 @@
       "call": false,
       "created_by": "javis_schedule",
       "created_at": 1797324981.2889917,
-      "fired_at": 1798104013.0459082,
+      "fired_at": 1798125609.8909757,
       "result": "Clone Trĩ (script):\n- TRĨ 2: đã đăng xong toàn bộ hàng đợi.\n- TRĨ 2: còn 0 video, 0 bài ảnh.\n- TRĨ 3: đã đăng xong toàn bộ hàng đợi.\n- TRĨ 3: còn 0 video, 0 bài ảnh.\n",
       "error": "",
-      "last_slot": 1798104000.0
+      "last_slot": 1798125600.0
     },
     {
       "id": "r_e3f9bcc581",
@@ -441,7 +441,7 @@
       "id": "r_6f6a9d50e9",
       "text": "Đọc file /brains/Brain Default/bao-cao/media-sheet/QUY-TRINH-DANG-CLIP-TRI.md rồi làm ĐÚNG đủ 3 bước trong đó: (1) đọc ads trên Meta và ghi lịch test vào cột P, trạng thái cột B của tab TRĨ; (2) tự đăng clip Trĩ mới trong bảng media lên page, không cần chủ duyệt caption, trừ clip có hình lâm sàng thật hoặc cần cắt thì KHÔNG đăng mà báo chủ; (3) xếp lịch test cho clip vừa đăng và gửi lệnh. Meta Ads chỉ đọc, không bật, tắt, sửa. Lỗi nào báo rõ là lỗi, không đoán số, không bịa post ID. Báo cáo theo mục Báo cáo trong file.",
       "mode": "task",
-      "due_at": 1798108200.0,
+      "due_at": 1798162200.0,
       "chat_id": "web:1751b5ec4d7b4403aa0efb268a661e8e",
       "repeat_min": 0,
       "cron": "30 8,17 * * *",
@@ -454,11 +454,11 @@
       "call": false,
       "created_by": "javis_schedule",
       "created_at": 1797762719.6157303,
-      "fired_at": 1798076167.5488477,
-      "result": "Anh ơi, hôm nay em không đăng được clip nào. Cả 3 clip mới (TTK040, TCA041, TKT042) đều dễ VPCS nên em giao media sửa. Em chưa xếp lệnh test nào mới vì không có bài nào vừa đăng.\n\n### Bước 2: 3 clip giao media sửa\nEm đã ghi chi tiết lỗi vào cột P, tô đỏ dòng và thêm ô tích cột Q cho cả 3 dòng. Chỉ sửa hình, lời nói giữ nguyên.\n- **TTK040** (1:28): cả clip là cảnh bác sĩ đang khám. Mép phải khung là bệnh nhân nằm tư thế khám (đã mờ nhưng vẫn nhận ra) và màn hình nội soi. Cách sửa: crop sang trái chỉ giữ bác sĩ, thay các đoạn đang khám bằng hình 2D hoặc cảnh bác sĩ nói.\n- **TCA041** (1:53): cảnh nội soi và thăm khám ở 0:00-0:07, 0:14 và 0:54-1:53, mép phải vẫn có da bệnh nhân mờ. Ngoài ra 0:42-0:44 và 0:48-0:50 là cảnh bác sĩ mổ vùng hậu môn. Hình sơ đồ giải phẫu xám 2D thì giữ.\n- **TKT042** (1:47): có icon giọt máu trong phụ đề ở khoảng 14 chỗ, từ 0:10 đến 1:42. Cảnh khám có bệnh nhân mờ ở khoảng 0:46 và 1:26-1:30.\n\nHai clip TCA043 và TKT044 chưa xem vì mỗi lượt tối đa 3 clip, em để lượt sau. Cả 3 clip đã xem đều không trùng file với clip nào trong thư mục.\n\nEm chưa nghe lại được audio. Công cụ nhận dạng giọng nói trên máy lỗi thư viện (`faster_whisper` báo `av ... metadata_errors`). Vì chỉ soát hình nên không ảnh hưởng kết quả. Cái này cần sửa trước khi có clip sạch cần viết caption.\n\n### Bước 1: lịch test\n- **Tài khoản bị vô hiệu hoá:** Meta xác nhận Via 2026 6, 8 và 9 đều ở trạng thái vô hiệu hoá. Script vẫn báo ad ACTIVE trên các tài khoản này nên số liệu đó không đáng tin.\n  - Dòng ghi \"Đang test\" nhưng thực chất không chạy được: TFB001, TTK018, TCA021, TTK024, TKT027, TKT034 (Via 6), TFB017, TCA028 (Via 9) và TKT026 (Via 8).\n  - Bốn dòng kế hoạch đang xếp vào Via 8 và Via 9 cần xếp lại sang tài khoản khác: TCA011 (Via 9, 25-26/12), TCA020 (Via 8, 27-28/12), TKT025 (Via 8, 25-26/12) và TFB031 (Via 8, 28-29/12).\n  - Em chưa sửa cột P của các dòng này, anh quyết cách xếp lại.\n- **Không có bài bị từ chối** và không có mã lỗi lạ. Các dòng còn lại khớp với Meta.\n- **Hoài Nam 09:** chưa có camp test nào. TKT004 và TKT035 (kế hoạch 24-25/12) đang chờ anh set.\n- **Việc cần làm:** TKT031 và TKT032 vẫn là cùng một file, TKT032 đang chờ anh duyệt. Dòng TFB031 còn ghi chú \"cần kiểm\" vì link bài hiện là video của TKT031.\n\nViệc cần anh làm: nhờ media sửa 3 clip trên, và quyết xếp lại 4 kế hoạch đang nằm trên Via 8 và 9.",
+      "fired_at": 1798108485.7598882,
+      "result": "**Hôm nay em chưa đăng clip nào.** Lượt này em kiểm 3 clip media đã sửa (TKT037, TCA039, TTK040). Cả 3 vẫn còn lỗi hình nên em trả lại cho media sửa tiếp.\n\n**Clip media tích \"đã sửa\" nhưng chưa sạch (em đã bỏ tích cột Q, ghi lại lỗi còn sót vào cột P):**\n- **TKT037:** file mới khác file cũ về md5 nhưng hình gần như y bản cũ. Nửa dưới khung vẫn thấy khăn vàng và chân gác cao, rõ ở 0:30-0:55, 1:05-1:15 và 1:20-1:46.\n- **TCA039:** icon đã bỏ hết. Nhưng tay bác sĩ vẫn cầm vật mờ màu hồng suốt clip. Đoạn 0:44-0:48 giờ là màn đen, chỉ còn logo, không đăng quảng cáo được.\n- **TTK040:** đã crop sang trái. Nhưng mép phải vẫn còn mảng mờ của vùng khám và tay bác sĩ thao tác, màn nội soi mới chỉ làm mờ. Hai đoạn đang thăm khám (~0:20-0:34 và ~0:46-1:28) vẫn còn.\n\n**Chưa kiểm vì tối đa 3 clip một lượt, để lượt sau:**\n- Hai clip đã sửa: TCA041 và TKT042. File mới khác file cũ về md5.\n- Ba clip mới: TCA043, TKT044, TFB045 (dòng TFB045 ghi \"Chờ cắt khung đầu\"). Chưa có post nào trong map-video-ad.json.\n\n**Bước 1, lịch test:** `lich_test_tri.py` chạy được. Mọi ad đã khớp cột P, không có bài bị từ chối, nên em không sửa dòng nào. Có 3 điểm anh cần xem:\n- **Via 2026 6 và Via 2026 9:** theo file quy trình, hai tài khoản này bị Meta vô hiệu hoá 24/12. Script vẫn trả ad ACTIVE (TKT034, TCA021, TKT027, TTK024, TFB001, TTK018 ở Via 6; TCA028, TFB017 ở Via 9). Em chưa đổi gì, chỉ báo để anh biết.\n- **Kế hoạch trỏ vào tài khoản đã chết:** các dòng này đang ghi kế hoạch test trên Via 8 hoặc Via 9, em chưa đổi. Dòng TCA011 ghi Via 9, các dòng TCA020, TKT025, TFB031 ghi Via 8.\n- **Hoài Nam 09:** kế hoạch test 24-25/12 của TKT004 và TKT035 đã tới ngày. Script không quét tài khoản này nên em không có số liệu ad của nó.\n\n**Bước 3, lệnh test:** chưa gửi vì không có clip nào đăng. Chỗ trống test cũng đang hẹp. Via 2026 3 và NHA đã đủ 2 bài, Hoài Nam 09 còn khoảng 1 chỗ.\n\n**Việc cần anh làm:** báo media sửa tiếp TKT037, TCA039, TTK040 theo ghi chú cột P. Quyết định xem kế hoạch test đang nằm trên Via 8 và Via 9 sẽ chuyển sang tài khoản nào.",
       "error": "",
       "origin_chat": "web:1751b5ec4d7b4403aa0efb268a661e8e",
-      "last_slot": 1798075800.0
+      "last_slot": 1798108200.0
     },
     {
       "id": "r_e261191ae0",
@@ -509,7 +509,7 @@
       "id": "r_db87c26fad",
       "text": "Đẩy danh sách khách (mã KH + tên) và tiền kế toán lên app hồ sơ https://hs.byetri.vn để app tự ghép tin/ảnh nhóm Telegram vào đúng khách. BẢO MẬT: tuyệt đối không in, không ghi ra báo cáo tên khách, SĐT hay nội dung dòng nào; chỉ báo SỐ ĐẾM.\n\nBước 1. Đọc bằng Google Sheets connector (mcp__claude_ai_Google_Sheets__get_values). Chỉ lấy dòng có ngày trong 10 ngày gần nhất tính tới hôm nay (giờ Việt Nam), năm theo tháng của tab:\n- 3 bảng team, tab tháng hiện tại (tên tab dạng 'Tháng 12'; nếu hôm nay là ngày 1-10 thì đọc thêm tab tháng trước), range 'Tháng N'!B2:F2500. Cột B = ngày (d/m), D = mã KH, F = tên khách. Spreadsheet: 14lA5Xj7OOLlQ1SuZrYtbJb_EqWu_wYPz0G3-EYubvcc, 1fTAp5995SrJLHLSw3MMXH7UJCj50H2dFx2cBXb41yYg, 1IAKgQ3HcEM3zjam2RQTfm76sVlxzL58eflbDVEZ7Eag. Bỏ dòng thiếu mã hoặc tên. Mỗi dòng -> {\"ma_kh\":..., \"ngay\":\"YYYY-MM-DD\", \"ten\":...}.\n- Sheet KẾ TOÁN 1tmRBbVZbaEoWQeJbJQs0JQB9nT-m66WRIP9UXPHpa3Y, range Tong_hop!A3:L3000 (tháng hiện tại, 3 team). Cột: A Team, B Ngày hẹn, C Giờ hẹn, D Mã KH, E Tên KH, F Dịch vụ, G TELE, H Trạng thái, I Cọc, J Doanh thu, K XN + GĐVC. Bỏ dòng thiếu mã KH hoặc ngày. Mỗi dòng -> {\"ma_kh\",\"ngay_hen\":\"YYYY-MM-DD\",\"gio\",\"ten\",\"dich_vu\",\"tele\",\"trang_thai\",\"coc\",\"doanh_thu\",\"xn_gdvc\"} (giữ nguyên chuỗi số tiền như trên sheet).\n\nBước 2. Ghi một file JSON {\"ten_ma\":[...],\"tien\":[...]} vào /tmp/hs-day.json (quyền 600) rồi chạy:\nnode \"/brains/Brain Default/projects/app-ho-so-khach/app/scripts/day-lich.mjs\" /tmp/hs-day.json\nScript tự đẩy lên app, tự xoá file và chỉ in số đếm. Không gọi API app bằng cách khác, không đọc token ra màn hình.\n\nBước 3. Báo lại ngắn bằng tiếng Việt, xưng em gọi anh, không dùng ký tự gạch dài: số dòng tên-mã đã đẩy (thêm mới bao nhiêu), số dòng tiền (mới / sửa / giữ / ghép thêm / lỗi). Nếu Google Sheets báo lỗi quyền hoặc script lỗi (HTTP khác 200, loi_chay) thì nêu đúng lỗi đó.",
       "mode": "task",
-      "due_at": 1798120800.0,
+      "due_at": 1798174800.0,
       "chat_id": "web:b543ed5485cd42008d11c9cdb0bcdb13",
       "repeat_min": 0,
       "cron": "0 12,21 * * *",
@@ -522,12 +522,12 @@
       "call": false,
       "created_by": "javis_schedule",
       "created_at": 1797905617.9534118,
-      "fired_at": 1798088493.4274375,
-      "result": "Anh ơi, em đã đẩy xong lên app hồ sơ, cả hai phần đều trả HTTP 200 và không có lỗi.\n\n- **Tên và mã KH:** đẩy 66 dòng, trong đó thêm mới 6 dòng, bỏ 0 dòng, ghép thêm 0. Họ tên cập nhật 65 dòng, bỏ 0.\n- **Tiền kế toán:** đẩy 66 dòng, trong đó mới 3, sửa 0, giữ nguyên 63, ghép thêm 0, lỗi 0.\n\nEm lấy các dòng có ngày từ 14/12 đến 24/12, tức 10 ngày trước hôm nay cộng cả hôm nay, từ tab \"Tháng 12\". Bảng team thứ ba trả về trống, nên 66 dòng đều đến từ hai bảng team còn lại. Em bỏ dòng ngày 25/12 vì chưa tới hôm nay.\n\nFile tạm đã được xoá, báo cáo không có tên khách, SĐT hay nội dung dòng nào.",
+      "fired_at": 1798120881.5858583,
+      "result": "Anh ơi, em đã đẩy xong lên app hồ sơ, cả hai phần đều thành công (HTTP 200, không lỗi).\n\n- **Tên và mã khách:** đẩy 58 dòng, thêm mới 1, bỏ 0, ghép thêm 0. Tên hiển thị trên app cập nhật 57 mã.\n- **Tiền kế toán:** đẩy 58 dòng, mới 1, sửa 3, giữ nguyên 54, ghép thêm 0, lỗi 0.\n\nEm lấy các dòng từ 15/12 đến 24/12. Bảng team thứ ba (1IAKgQ3...) trả về trống ở tab 'Tháng 12', nên lần này không có dòng nào từ bảng đó. Anh kiểm tra giúp xem tab đó có dữ liệu không. Các dòng ngày 25/12 em bỏ vì chưa tới ngày. File tạm đã được script xoá.",
       "error": "",
       "origin_chat": "web:b543ed5485cd42008d11c9cdb0bcdb13",
-      "last_slot": 1798088400.0
+      "last_slot": 1798120800.0
     }
   ],
-  "updated": 1798104013.0465233
+  "updated": 1798125609.8921056
 }

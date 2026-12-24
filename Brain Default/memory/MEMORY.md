@@ -405,3 +405,12 @@
 - [Bot báo nhóm có tên nhân viên và icon theo kết quả](facts/bot-bao-nhom-ten-nhan-vien-icon.md) - Tin bot báo nhóm có mã KH, tên khách, tên nhân viên và icon theo kết quả; không SĐT, không tên dịch vụ
 - [Lễ tân thay ảnh hồ sơ thiếu chữ ký](facts/le-tan-thay-anh-ho-so-thieu-chu-ky.md) - Lễ tân chụp lại và thay ảnh hồ sơ khi đã có bản đủ chữ ký, không báo bộ phận chụp lại
 - [Thắt cơ vòng trong dịch vụ phẫu trĩ](facts/thac-co-vong-dich-vu-phau-tri.md) - Thắt cơ vòng là một dịch vụ trong nhóm Trĩ - Dịch vụ phẫu
+- [Phiếu công điều dưỡng ghi nhận ngay, bỏ bước duyệt](facts/phieu-cong-dieu-duong-ghi-nhan-ngay-bo-duyet.md) - Từ 24/12/2026 phiếu công điều dưỡng gửi lên được tính công và trừ vật tư ngay, không qua trưởng bộ phận duyệt
+- [Luồng khách tái khám: CSKH → lễ tân → điều dưỡng](facts/tai-kham-ban-giao-qua-le-tan-dieu-duong.md) - Khách tái khám do CSKH bàn giao báo qua nhóm, lễ tân đón rồi chuyển điều dưỡng, có nhãn Tái khám
+- [Xuất sản phẩm cho khách: lễ tân thấy, giao thiếu thì chờ giao bù, báo nhóm Tái Khám](facts/xuat-san-pham-cho-khach-giao-thieu-bo.md) - Lễ tân thấy sản phẩm điều dưỡng bán, xuất theo món; giao thiếu thì khách chờ bù và bot báo nhóm Tái Khám
+- [Kho tồn VTYT T12 đã nhập vào app](facts/kho-vtyt-t12-chuyen-sang-app.md) - 196 vật tư từ file VTYT T12 nằm trong app, tồn tính đến hết 23/12; còn vài món chủ cần xác nhận
+- [Mục tiêu tách kho mini lễ tân và kho tổng](facts/kho-hai-tang-le-tan-mini.md) - Chủ muốn 2 kho: kho mini lễ tân ứng trước cố định, kho tổng gồm sản phẩm và vật tư tiêu hao; chưa làm
+- [Chủ không muốn nghe lặp lại lỗi kiểm thử cũ](facts/chu-khong-muon-nghe-lai-loi-kiem-thu-cu.md) - Lỗi đã sửa xong thì đừng báo lặp lại mỗi lượt; chỉ báo lỗi mới hoặc lỗi chủ gặp thật
+- [Kho mini lễ tân: danh sách 11 sản phẩm](facts/kho-mini-le-tan-danh-sach-11-san-pham.md) - Lễ tân cầm 11 sản phẩm riêng; bán trừ kho mini, không trừ kho tổng.
+- [Kho được tách: kho tổng + kho mini lễ tân](facts/kho-tach-tong-va-mini-le-tan.md) - Kho tổng chỉ bị trừ khi chuyển sang kho mini qua phiếu chuyển kho.
+- [Thu công nợ: nút riêng, bot báo nhóm BMCM](facts/thu-cong-no-co-nut-rieng-va-bot-bmcm.md) - Form tư vấn/điều dưỡng có nút 'Thu công nợ' ghi tiền, hình thức, ảnh bill; bot báo BMCM ngay.

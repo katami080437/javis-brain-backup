@@ -188,6 +188,11 @@ try { db.exec('ALTER TABLE kho_phieu ADD COLUMN tra TEXT'); } catch {}
 for (const c of ['link TEXT', 'nguoi_duyet TEXT', 'duyet_luc INTEGER']) { try { db.exec('ALTER TABLE kho_phieu ADD COLUMN ' + c); } catch {} }
 for (const c of ["kieu TEXT DEFAULT 'thuong'", 'dich_vu TEXT', 'gio_vao TEXT', 'gio_ra TEXT', 'cong TEXT', 'nguoi_ban TEXT']) { try { db.exec('ALTER TABLE kho_phieu ADD COLUMN ' + c); } catch {} }
 try { db.exec('ALTER TABLE kho_vt ADD COLUMN ma TEXT'); } catch {} // mã vật tư theo file kho
+// Hai kho trên cùng sổ: 'tong' (kho tổng) và 'mini' (kho lễ tân cầm sẵn để giao nhanh cho khách)
+try { db.exec("ALTER TABLE kho_dong ADD COLUMN kho TEXT NOT NULL DEFAULT 'tong'"); } catch {}
+try { db.exec('ALTER TABLE kho_vt ADD COLUMN mini INTEGER NOT NULL DEFAULT 0'); } catch {} // có để ở kho mini lễ tân
+try { db.exec('ALTER TABLE kho_vt ADD COLUMN dm_mini REAL'); } catch {} // định mức kho mini (bù về mức này)
+try { db.exec('CREATE INDEX IF NOT EXISTS i_kho_dong_kho ON kho_dong(kho, vt_id)'); } catch {}
 const khongDauKho = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
 const VAI_CONG = ['Phẫu thuật viên', 'Phụ mổ chính', 'Chạy ngoài', 'HSCC'];
 function vtTheoTen(ten, nhom) {
@@ -821,8 +826,10 @@ R('GET', '/api/kho', ({req, url}) => {
     COALESCE(SUM(CASE WHEN d.loai='ban' AND d.ngay BETWEEN ? AND ? THEN d.sl END),0) AS ban,
     COALESCE(SUM(CASE WHEN d.loai='dung' AND d.ngay BETWEEN ? AND ? THEN d.sl END),0) AS dung,
     COALESCE(SUM(CASE WHEN d.loai='dc' AND d.ngay BETWEEN ? AND ? THEN d.sl END),0) AS dc,
-    MAX(CASE WHEN d.nguon='kiem_ke' THEN d.luc END) AS kiem_ke_luc
-    FROM kho_vt v LEFT JOIN kho_dong d ON d.vt_id=v.id AND d.huy=0 GROUP BY v.id ORDER BY v.nhom, v.ten`, tu, den, tu, den, tu, den, tu, den);
+    COALESCE(SUM(CASE WHEN d.loai='chuyen' AND d.ngay BETWEEN ? AND ? THEN d.sl END),0) AS chuyen,
+    MAX(CASE WHEN d.nguon='kiem_ke' THEN d.luc END) AS kiem_ke_luc,
+    (SELECT COALESCE(SUM(CASE WHEN m.loai IN ('nhap','dc','nhan') THEN m.sl ELSE -m.sl END),0) FROM kho_dong m WHERE m.vt_id=v.id AND m.huy=0 AND m.kho='mini') AS ton_mini
+    FROM kho_vt v LEFT JOIN kho_dong d ON d.vt_id=v.id AND d.huy=0 AND d.kho='tong' GROUP BY v.id ORDER BY v.nhom, v.ten`, tu, den, tu, den, tu, den, tu, den, tu, den);
   const cho = q1('SELECT COUNT(DISTINCT ten_chuan) n, COUNT(*) d FROM kho_dong WHERE vt_id IS NULL AND huy=0');
   const can = q1("SELECT COUNT(*) n FROM kho_tin WHERE trang_thai='can_nhap'").n;
   return {vt, cho_ghep: cho.n, cho_dong: cho.d, can_nhap: can, cho_xuat: q1("SELECT COUNT(*) n FROM kho_phieu WHERE trang_thai='cho_xuat'").n, cho_duyet: q1("SELECT COUNT(*) n FROM kho_phieu WHERE trang_thai='cho_duyet'").n, tu, den};
@@ -831,7 +838,7 @@ R('GET', '/api/kho/vt/:id', ({req, params}) => {
   KHO_QL(req);
   const v = q1('SELECT * FROM kho_vt WHERE id=?', Number(params.id)); if (!v) throw new Loi(404, 'Không có vật tư này');
   return {vt: v, ten_khac: q('SELECT ten_chuan FROM kho_ten WHERE vt_id=?', v.id).map(x => x.ten_chuan),
-    dong: q('SELECT id,khoa,luc,ngay,loai,sl,ma_kh,nguoi,ghi_chu,nguon,huy,huy_ly_do,ten_goc FROM kho_dong WHERE vt_id=? AND huy!=2 ORDER BY luc DESC, id DESC LIMIT 500', v.id)};
+    dong: q('SELECT id,khoa,luc,ngay,loai,sl,ma_kh,nguoi,ghi_chu,nguon,huy,huy_ly_do,ten_goc,kho FROM kho_dong WHERE vt_id=? AND huy!=2 ORDER BY luc DESC, id DESC LIMIT 500', v.id)};
 });
 // Thêm / sửa vật tư
 R('POST', '/api/kho/vt', ({req, body}) => {
@@ -899,8 +906,41 @@ R('POST', '/api/kho/huy', ({req, body}) => {
   return {ok: true};
 });
 // Kiểm kê: nhập số đếm thực tế, app ghi dòng điều chỉnh = thực tế - tồn trên sổ
+const tonKho = (id, kho = 'tong') => q1("SELECT COALESCE(SUM(CASE WHEN loai IN ('nhap','dc','nhan') THEN sl ELSE -sl END),0) t FROM kho_dong WHERE vt_id=? AND huy=0 AND kho=?", id, kho).t;
+// Chuyển hàng kho tổng -> kho mini lễ tân (sl âm = lễ tân trả lại kho tổng). Một phiếu = 2 dòng cùng khoá: tổng trừ, mini cộng
+R('POST', '/api/kho/chuyen-mini', ({req, body}) => {
+  const p = KHO_QL(req), ds = (Array.isArray(body.dong) ? body.dong : []).slice(0, 200), luc = now(), khoa = 'cm:' + luc, ai = p.u.ten_hien || p.u.username, out = [];
+  const ghi = str(body.ghi_chu, 300) || null;
+  db.exec('BEGIN');
+  try {
+    for (const d of ds) {
+      const id = Number(d.vt_id), sl = Math.round(Number(String(d.sl ?? '').replace(',', '.')) * 100) / 100;
+      if (!q1('SELECT 1 FROM kho_vt WHERE id=?', id) || !Number.isFinite(sl) || !sl) continue;
+      const tra = sl < 0, n = Math.abs(sl);
+      run(`INSERT INTO kho_dong(khoa,luc,ngay,loai,vt_id,sl,nguoi,ghi_chu,nguon,tao_boi,kho) VALUES(?,?,?,?,?,?,?,?,'tay',?,'tong')`, khoa, luc, ngayVN(luc), tra ? 'nhan' : 'chuyen', id, n, ai, tra ? 'Lễ tân trả từ kho mini' + (ghi ? ' · ' + ghi : '') : 'Chuyển sang kho mini lễ tân' + (ghi ? ' · ' + ghi : ''), p.u.id);
+      run(`INSERT INTO kho_dong(khoa,luc,ngay,loai,vt_id,sl,nguoi,ghi_chu,nguon,tao_boi,kho) VALUES(?,?,?,?,?,?,?,?,'tay',?,'mini')`, khoa, luc, ngayVN(luc), tra ? 'chuyen' : 'nhan', id, n, ai, tra ? 'Trả về kho tổng' + (ghi ? ' · ' + ghi : '') : 'Nhận từ kho tổng' + (ghi ? ' · ' + ghi : ''), p.u.id);
+      run('UPDATE kho_vt SET mini=1 WHERE id=?', id);
+      out.push({vt_id: id, sl});
+    }
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+  if (!out.length) throw new Loi(400, 'Chưa ghi số lượng món nào');
+  audit(req, p.u.id, 'kho_chuyen_mini', `${out.length} món`);
+  return {ok: true, ds: out};
+});
+// Danh sách hàng để ở kho mini + định mức
+R('POST', '/api/kho/mini', ({req, body}) => {
+  const p = KHO_QL(req), ds = (Array.isArray(body.ds) ? body.ds : []).slice(0, 300);
+  for (const d of ds) {
+    const id = Number(d.vt_id); if (!q1('SELECT 1 FROM kho_vt WHERE id=?', id)) continue;
+    const dm = String(d.dm ?? '').trim() === '' ? null : Number(String(d.dm).replace(',', '.'));
+    run('UPDATE kho_vt SET mini=?, dm_mini=? WHERE id=?', d.mini === false ? 0 : 1, Number.isFinite(dm) && dm >= 0 ? dm : null, id);
+  }
+  audit(req, p.u.id, 'kho_mini', `${ds.length} món`);
+  return {ok: true};
+});
 R('POST', '/api/kho/kiem-ke', ({req, body}) => {
-  const p = KHO_QL(req);
+  const p = KHO_QL(req), kho = body.kho === 'mini' ? 'mini' : 'tong';
   const ds = (Array.isArray(body.dong) ? body.dong : []).slice(0, 500);
   const luc = now(), out = [];
   db.exec('BEGIN');
@@ -908,14 +948,14 @@ R('POST', '/api/kho/kiem-ke', ({req, body}) => {
     for (const d of ds) {
       const id = Number(d.vt_id), thuc = Number(String(d.thuc_te ?? '').replace(',', '.'));
       if (!q1('SELECT 1 FROM kho_vt WHERE id=?', id) || !Number.isFinite(thuc) || thuc < 0 || String(d.thuc_te ?? '').trim() === '') continue;
-      const ton = q1("SELECT COALESCE(SUM(CASE WHEN loai IN ('nhap','dc') THEN sl ELSE -sl END),0) t FROM kho_dong WHERE vt_id=? AND huy=0", id).t;
+      const ton = tonKho(id, kho);
       const lech = Math.round((thuc - ton) * 100) / 100;
-      run(`INSERT INTO kho_dong(luc,ngay,loai,vt_id,sl,nguoi,ghi_chu,nguon,tao_boi) VALUES(?,?,'dc',?,?,?,?,'kiem_ke',?)`, luc, ngayVN(luc), id, lech, p.u.ten_hien || p.u.username, `Kiểm kê: sổ ${ton}, thực tế ${thuc}`, p.u.id);
+      run(`INSERT INTO kho_dong(luc,ngay,loai,vt_id,sl,nguoi,ghi_chu,nguon,tao_boi,kho) VALUES(?,?,'dc',?,?,?,?,'kiem_ke',?,?)`, luc, ngayVN(luc), id, lech, p.u.ten_hien || p.u.username, `Kiểm kê${kho === 'mini' ? ' kho mini' : ''}: sổ ${ton}, thực tế ${thuc}`, p.u.id, kho);
       out.push({vt_id: id, so: ton, thuc_te: thuc, lech});
     }
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
-  audit(req, p.u.id, 'kho_kiem_ke', `${out.length} vật tư, lệch ${out.filter(x => x.lech).length}`);
+  audit(req, p.u.id, 'kho_kiem_ke', `${kho === 'mini' ? 'kho mini, ' : ''}${out.length} vật tư, lệch ${out.filter(x => x.lech).length}`);
   return {ds: out};
 });
 // ---------- phiếu đề xuất xuất kho (nhân viên tích online) ----------
@@ -1414,8 +1454,8 @@ function kiemEnvK(e, kid) {
 const gioPhutVN = t => new Intl.DateTimeFormat('vi-VN', {timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false}).format(t);
 // Khách "thu sau" (về nhà thu) chưa xác nhận đã thu, 60 ngày gần nhất
 function bgChoThu(kid, buoc = 'dv') {
-  return q("SELECT id,nguoi,luc,ngay,buoc,muc,COALESCE(vong,1) vong,env_k,da_thu_k,con_no,hen_thu,co_bill FROM bg_phieu WHERE (?='all' OR buoc=?) AND thu_sau=1 AND da_thu_luc IS NULL AND luc>? ORDER BY COALESCE(hen_thu,ngay), luc", buoc, buoc, now() - 90 * 864e5)
-    .map(r => { const pj = j => { try { return JSON.parse(j); } catch { return null; } }; return {...r, env_k: kid === undefined ? pj(r.env_k) : envKid(r.env_k, kid), da_thu_k: kid === undefined ? pj(r.da_thu_k) : envKid(r.da_thu_k, kid)}; });
+  return q("SELECT p.id,p.nguoi,p.luc,p.ngay,p.buoc,p.muc,COALESCE(p.vong,1) vong,p.env_k,p.da_thu_k,p.con_no,p.hen_thu,p.co_bill,c.env_k cha_env FROM bg_phieu p LEFT JOIN bg_phieu c ON c.id=p.cha_id WHERE (?='all' OR p.buoc=?) AND p.thu_sau=1 AND p.da_thu_luc IS NULL AND p.luc>? ORDER BY COALESCE(p.hen_thu,p.ngay), p.luc", buoc, buoc, now() - 90 * 864e5)
+    .map(r => { const pj = j => { try { return JSON.parse(j); } catch { return null; } }; const g = j => kid === undefined ? pj(j) : envKid(j, kid); return {...r, env_k: g(r.env_k), da_thu_k: g(r.da_thu_k), cha_env: g(r.cha_env)}; });
 }
 // Danh sách trong ngày cho nhân viên: tele của ngày + phần dịch vụ đã gắn (chỉ trả gói mã hoá bằng K)
 const envKid = (j, kid) => { let e = null; try { e = JSON.parse(j); } catch {} return e && e.kid === kid ? e : null; };
@@ -1462,7 +1502,8 @@ R('GET', '/api/bg/:token', ({req, params}) => {
   const cong = l.vai === 'dd' ? ddCongMau() : null;
   const cs = laCs ? bgCsDs(l.uid, k) : {};
   const kyVai = KY_VAI.includes(l.vai);
-  return {...cs, sp_cho: spCho, cua_toi: cuaToi, phieu_ky: kyVai ? phieuKy() : [], bo_sung: kyVai ? kyCanBoSung(l.vai === 'le_tan' ? null : l.vai, k.kid) : [], ten: l.ten, vai: l.vai, nguoi: l.nguoi || null, ngay, tk_loai: l.vai === 'dd' ? TK_LOAI : [], kid: k.kid, mau: bgMau()[l.vai], mau_tele: bgMau().tele, dv_dm: dvDm(), nhan_su: nsDay(), pub_chu: JSON.parse(keyGet('pub_chu')), pub_goi: keyGet('pub_goi') ? JSON.parse(keyGet('pub_goi')) : null, pub_kt: keyGet('pub_kt') ? JSON.parse(keyGet('pub_kt')) : null, tele, dv_rieng: dvRieng, dd_rieng: ddRieng, kho_vt: khoVt, cong, cho_thu: choThu, hoan: laTeleVai(l.vai) ? [] : bgHoanDs(k.kid), nguoi_bao: l.vai === 'le_tan' ? q("SELECT DISTINCT COALESCE(nguoi,ten) nguoi,vai FROM bg_link WHERE thu_hoi=0 AND COALESCE(nguoi,ten) IS NOT NULL AND vai IN ('dv','tele','cskh') ORDER BY vai,nguoi") : []};
+  const khoMini = laLt ? q("SELECT v.ten,v.dvt,v.dm_mini dm,(SELECT COALESCE(SUM(CASE WHEN m.loai IN ('nhap','dc','nhan') THEN m.sl ELSE -m.sl END),0) FROM kho_dong m WHERE m.vt_id=v.id AND m.huy=0 AND m.kho='mini') ton FROM kho_vt v WHERE v.mini=1 AND v.an=0 ORDER BY v.ten") : [];
+  return {...cs, sp_cho: spCho, kho_mini: khoMini, cua_toi: cuaToi, phieu_ky: kyVai ? phieuKy() : [], bo_sung: kyVai ? kyCanBoSung(l.vai === 'le_tan' ? null : l.vai, k.kid) : [], ten: l.ten, vai: l.vai, nguoi: l.nguoi || null, ngay, tk_loai: l.vai === 'dd' ? TK_LOAI : [], kid: k.kid, mau: bgMau()[l.vai], mau_tele: bgMau().tele, dv_dm: dvDm(), nhan_su: nsDay(), pub_chu: JSON.parse(keyGet('pub_chu')), pub_goi: keyGet('pub_goi') ? JSON.parse(keyGet('pub_goi')) : null, pub_kt: keyGet('pub_kt') ? JSON.parse(keyGet('pub_kt')) : null, tele, dv_rieng: dvRieng, dd_rieng: ddRieng, kho_vt: khoVt, cong, cho_thu: choThu, hoan: laTeleVai(l.vai) ? [] : bgHoanDs(k.kid), nguoi_bao: l.vai === 'le_tan' ? q("SELECT DISTINCT COALESCE(nguoi,ten) nguoi,vai FROM bg_link WHERE thu_hoi=0 AND COALESCE(nguoi,ten) IS NOT NULL AND vai IN ('dv','tele','cskh') ORDER BY vai,nguoi") : []};
 });
 // Tư vấn tìm khách tele bàn giao những ngày trước (khách hẹn lại, đến muộn): theo đúng mã, 14 ngày gần nhất
 R('POST', '/api/bg/:token/tim', ({req, params, body}) => {
@@ -1709,7 +1750,7 @@ R('POST', '/api/bg/:token', async ({req, params, body}) => {
     if ((l.vai === 'dv' || l.vai === 'dd') && body.dv_k) run('UPDATE bg_phieu SET dv_k=? WHERE id=?', kiemEnvK(body.dv_k, k.kid), id);
     if (body.sdt_goi && keyGet('pub_goi')) run('UPDATE bg_phieu SET sdt_goi=? WHERE id=?', kiemSdtGoi(body.sdt_goi), id);
     if (bill.length) ktBillLuu(id, body.bill_kt, luc);
-    for (const x of sp) run(`INSERT INTO kho_dong(khoa,luc,ngay,loai,vt_id,sl,ma_kh,nguoi,ghi_chu,nguon) VALUES(?,?,?,'ban',?,?,?,?,?,'dd')`, 'dd:' + id, luc, ngayVN(luc), x.vt, x.sl, ma, nguoi, 'Điều dưỡng bán');
+    for (const x of sp) run(`INSERT INTO kho_dong(khoa,luc,ngay,loai,vt_id,sl,ma_kh,nguoi,ghi_chu,nguon,kho) VALUES(?,?,?,'ban',?,?,?,?,?,'dd','mini')`, 'dd:' + id, luc, ngayVN(luc), x.vt, x.sl, ma, nguoi, 'Điều dưỡng bán');
     run('UPDATE bg_link SET luot=luot+1, gui_cuoi=? WHERE token=?', luc, l.token);
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
@@ -1744,7 +1785,7 @@ function bgSuaPhieu(req, {l, k, sua, tong, env, env_k, tepEnv, bill, body, nguoi
     if (bill.length) ktBillLuu(sua.id, body.bill_kt, luc);
     if (sua.muc === 'san_pham') {
       run('DELETE FROM kho_dong WHERE khoa=?', 'dd:' + sua.id);
-      for (const x of sp) run(`INSERT INTO kho_dong(khoa,luc,ngay,loai,vt_id,sl,ma_kh,nguoi,ghi_chu,nguon) VALUES(?,?,?,'ban',?,?,?,?,?,'dd')`, 'dd:' + sua.id, sua.luc, ngayVN(sua.luc), x.vt, x.sl, ma, sua.nguoi, 'Điều dưỡng bán (đã sửa)');
+      for (const x of sp) run(`INSERT INTO kho_dong(khoa,luc,ngay,loai,vt_id,sl,ma_kh,nguoi,ghi_chu,nguon,kho) VALUES(?,?,?,'ban',?,?,?,?,?,'dd','mini')`, 'dd:' + sua.id, sua.luc, ngayVN(sua.luc), x.vt, x.sl, ma, sua.nguoi, 'Điều dưỡng bán (đã sửa)');
     }
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
@@ -1805,8 +1846,9 @@ R('POST', '/api/bg/:token/xuat-sp', ({req, params, body}) => {
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
   const b = baoCua(body.bao), con = String(b.con ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
-  if (thieu) bgBaoTaiKham(tinNgan('📦', tenBao(b.ma), b.ten, `Lễ tân ${tenBao(nguoi)} ${bu ? 'giao bù vẫn còn thiếu' : 'xuất thiếu sản phẩm'}: ${con || '(không ghi món)'}. Khách còn chờ nhận bù.`));
-  else if (bu) bgBaoTaiKham(tinNgan('✅', tenBao(b.ma), b.ten, `Lễ tân ${tenBao(nguoi)} đã giao bù đủ sản phẩm cho khách.`));
+  const vaiX = l.vai === 'dd' ? 'Điều dưỡng' : 'Lễ tân', giao = String(b.giao ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (thieu) bgBaoTaiKham(tinNgan('📦', tenBao(b.ma), b.ten, `${vaiX} ${tenBao(nguoi)} ${bu ? 'giao bù vẫn còn thiếu' : 'xuất thiếu sản phẩm'}: ${con || '(không ghi món)'}. Khách còn chờ nhận bù.`));
+  else bgBaoTaiKham(tinNgan('✅', tenBao(b.ma), b.ten, `${vaiX} ${tenBao(nguoi)} đã ${bu ? 'giao bù' : 'giao'} đủ sản phẩm cho khách${giao ? ': ' + giao : ''}.`));
   return {ok: true, xuat_luc: bu ? d.sp_xuat_luc : luc, xuat_nguoi: bu ? d.sp_xuat_nguoi : nguoi, thieu};
 });
 R('POST', '/api/bg/:token/da-thu', ({req, params, body}) => {
@@ -1835,6 +1877,8 @@ R('POST', '/api/bg/:token/da-thu', ({req, params, body}) => {
     ktBillLuu(d.id, body.bill_kt, luc);
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
+  const b = baoCua(body.bao), vaiT = l.vai === 'dd' ? 'Điều dưỡng' : 'Tư vấn', hen = body.het_no === false && /^\d{4}-\d{2}-\d{2}$/.test(String(body.hen_thu || '')) ? String(body.hen_thu).split('-').reverse().slice(0, 2).join('/') : '';
+  bgBaoBmcm(tinNgan(body.het_no === false ? '🟡' : '💰', tenBao(b.ma), b.ten, `${vaiT} ${tenBao(nguoi)} đã thu công nợ (có ảnh bill), ${body.het_no === false ? `khách vẫn còn nợ${hen ? ', hẹn thu tiếp ' + hen : ''}` : 'khách đã hết nợ'}.`));
   return {ok: true, ma_phieu: mp, het_no: body.het_no !== false};
 });
 // ---------- Hoàn tiền: lễ tân lên số tiền hoàn (không cần duyệt), tích Đã hoàn thì bắt buộc bill ----------
