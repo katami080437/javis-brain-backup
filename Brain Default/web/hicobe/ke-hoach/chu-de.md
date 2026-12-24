@@ -30,7 +30,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, CDC
 - [x] Sùi mào gà, mụn rộp sinh dục: nhận biết sớm -> sui-mao-ga-mun-rop-sinh-duc-nhan-biet-som
 - [x] Chlamydia và lậu ở nữ: thường không có triệu chứng -> chlamydia-va-lau-o-nu-thuong-khong-co-trieu-chung
 - [x] Đau rát khi quan hệ: nguyên nhân có thể -> dau-rat-khi-quan-he-nguyen-nhan-co-the
-- [ ] Ra máu sau quan hệ: khi nào đáng lo
+- [x] Ra máu sau quan hệ: khi nào đáng lo -> ra-mau-sau-quan-he-khi-nao-dang-lo
 
 ## Kinh nguyệt và nội tiết (kinh-nguyet-noi-tiet)
 > TẠM NGƯNG (chủ chọn 15/12/2026): chuyên mục đang ẩn khỏi web. KHÔNG lấy chủ đề trong mục này, bỏ qua sang mục khác.

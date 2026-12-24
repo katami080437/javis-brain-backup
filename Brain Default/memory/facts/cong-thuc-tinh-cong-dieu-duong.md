@@ -25,3 +25,8 @@ Nguồn: Anh cung cấp trong chat ngày 24/12/2026 khi bàn về các bảng k�
 Chưa có quy tắc cho tổ hợp ngoài combo đã nêu (ví dụ 1 trong + 1 ngoài hoặc 2 ngoài), cách cộng khoản H+ với công ca và tiền khâu, hay giá trị quy đổi các lượt tái khám đã có trên form. Cần chốt trước khi tính tự động cho các trường hợp này.
 
 Chưa chốt sau khi phân nhóm lại: gốc màng trinh giờ thuộc Ngoài (bản cũ ghi không tính công); công cho nhóm Bệnh lý và các món 'không tính trong/ngoài' chưa có giá (căng da ML, cấy HA ML, PRP).
+
+## Danh mục Trĩ (anh gửi 24/12/2026 11:22, đã đưa lên form)
+- Trĩ - Dịch vụ phẫu: laser/SCT trĩ vòng, laser/SCT trĩ hỗn hợp, laser/SCT theo búi trĩ, xử lý triệt mạch, tắc mạch, cắt đốt búi trĩ cơ bản, xử lý nứt kẽ hậu môn, xử lý tạo hình hậu môn.
+- Trĩ - Bệnh lý: polyp hậu môn, polyp trực tràng, u nhú. Trĩ - Nội khoa: phục hồi niêm mạc trực tràng, xử lý huyết khối.
+- Bệnh truyền nhiễm: viêm gan B, HIV, giang mai, sùi mào gà hậu môn (đặt tên khác để không trùng "Sùi mào gà" bên Cô bé - Bệnh lý).

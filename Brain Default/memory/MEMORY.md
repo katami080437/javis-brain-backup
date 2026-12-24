@@ -389,3 +389,19 @@
 - [Hiện hỗ trợ báo kết quả chat qua web, không qua Telegram](facts/chat-notification-web-only-not-telegram.md) - Báo đi push notification web; báo Telegram cần sửa mã Javis
 - [Công thức tính công điều dưỡng](facts/cong-thuc-tinh-cong-dieu-duong.md) - Mức theo nhóm dịch vụ, combo, ca H+, tiền khâu và dịch vụ ngoài
 - [Tài khoản kế toán đối chiếu](facts/tai-khoan-ke-toan-doi-chieu.md) - kế toán chỉ đối chiếu, thấy tên + mã KH, không SĐT; được xem ảnh bill
+- [Phiếu công mổ: chọn người theo vai](facts/phieu-cong-mo-chon-nguoi-theo-vai.md) - Phẫu thuật viên chỉ chọn bác sĩ; phụ mổ chọn được cả bác sĩ và điều dưỡng; chạy ngoài và người bán sản phẩm chỉ chọn điều dưỡng
+- [Danh sách bác sĩ trong phiếu công](facts/danh-sach-bac-si-phieu-cong.md) - Bác sĩ trong phiếu công gồm Toàn, Văn A, Văn B, Hằng
+- [Form tư vấn và điều dưỡng chỉ tích dịch vụ](facts/form-tu-van-dieu-duong-chi-tich-dich-vu.md) - Nhân viên không gõ tay dịch vụ; chọn bằng ô tích, muốn ghi thêm thì viết vào ô ghi chú bên dưới
+- [Nhân viên điền form bằng Telegram cá nhân](facts/nhan-vien-dien-form-qua-telegram-ca-nhan.md) - Chủ muốn mỗi nhân viên là một tài khoản, định danh bằng Telegram cá nhân; phần khoá cho kế toán, quản lý, CSKH cần xác minh
+- [Lương tháng tính trong app](facts/luong-thang-tinh-trong-app.md) - 24/12 chủ chốt đưa cả lương tháng vào app, kế toán chỉ đối chiếu
+- [Chặn ảnh mờ trên máy](facts/chan-anh-mo-tren-may.md) - ảnh mờ bị chặn hẳn ngay trên điện thoại, không dùng AI, ngưỡng NGUONG_NET=15
+- [Lễ tân đóng hồ sơ](facts/le-tan-dong-ho-so.md) - từ 24/12 lễ tân kiểm ảnh, trả lại ảnh lỗi, đủ 7 ảnh hồ sơ mới đóng
+- [Bot báo nhóm BÀN GIAO và BMCM](facts/bot-bao-phieu-tele.md) - tele, lễ tân báo BÀN GIAO; chuỗi tư vấn→điều dưỡng→lễ tân→CSKH báo BMCM; có tên, không SĐT
+- [Lễ tân xem được toàn bộ ảnh hồ sơ](facts/le-tan-xem-anh-ho-so-moi.md) - Chủ yêu cầu lễ tân xem mọi ảnh hồ sơ, thay quy tắc cũ chỉ cho xem ảnh của bộ phận mình
+- [Ảnh chụp quá xa: chủ chọn để sau](facts/chup-xa-anh-chua-lam.md) - Chủ chọn chưa làm cách xử lý ảnh chụp xa; hiện chỉ chặn ảnh mờ và lễ tân kiểm bằng mắt
+- [Vòng 2 tính doanh thu cho người chốt vòng 2](facts/vong-2-tinh-luong-cho-nguoi-chot.md) - Vòng 1 và vòng 2 tính lương riêng; ai chốt vòng 2 thì doanh thu vòng 2 tính cho người đó
+- [Upsale lúc đang mổ do tư vấn ghi](facts/upsale-luc-mo-do-tu-van-ghi.md) - Upsale trong lúc mổ luôn do tư vấn ghi vào app, không do điều dưỡng ghi
+- [Sửa phiếu đã gửi: trong ngày và khách còn nợ](facts/sua-phieu-da-gui-trong-ngay-va-cong-no.md) - Nhân viên sửa được phiếu đã gửi của mình trong ngày, và khách còn nợ tới khi thu xong
+- [Bot báo nhóm có tên nhân viên và icon theo kết quả](facts/bot-bao-nhom-ten-nhan-vien-icon.md) - Tin bot báo nhóm có mã KH, tên khách, tên nhân viên và icon theo kết quả; không SĐT, không tên dịch vụ
+- [Lễ tân thay ảnh hồ sơ thiếu chữ ký](facts/le-tan-thay-anh-ho-so-thieu-chu-ky.md) - Lễ tân chụp lại và thay ảnh hồ sơ khi đã có bản đủ chữ ký, không báo bộ phận chụp lại
+- [Thắt cơ vòng trong dịch vụ phẫu trĩ](facts/thac-co-vong-dich-vu-phau-tri.md) - Thắt cơ vòng là một dịch vụ trong nhóm Trĩ - Dịch vụ phẫu

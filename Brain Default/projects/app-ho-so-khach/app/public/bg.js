@@ -2,7 +2,8 @@
 //  - bản cho chủ: niêm phong bằng khoá công khai của chủ (nhân viên gửi xong không đọc lại được bản này)
 //  - bản xem trong ngày: mã hoá bằng khoá K nằm sau dấu # của link (trình duyệt không gửi phần này lên máy chủ)
 import * as C from './crypto.js';
-import {khoiKy, theBoSung} from './bg-ky.js';
+import {khoiKy, theBoSung, khoiHoSo} from './bg-ky.js';
+import {iconVai} from './fav.js';
 // append/replaceChildren gốc biến null thành chữ "null": lọc bỏ giá trị rỗng
 for (const fn of ['append', 'prepend', 'replaceChildren']) {
   const goc = Element.prototype[fn];
@@ -65,8 +66,41 @@ async function giaiK(e) {
   try { return anSdt(JSON.parse(td.decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: C.unb64(e.iv)}, K, C.unb64(e.ct))))); } catch { return null; }
 }
 const docTep = f => new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => fail(new Error('Không đọc được tệp ' + f.name)); r.readAsDataURL(f); });
-// Ảnh lớn thu nhỏ còn cạnh dài 1800px cho nhẹ; ghi âm giữ nguyên
+// Độ nét ảnh đo ngay trên máy (không gửi đi đâu, không tốn token): thu về cạnh dài 1000px, xám hoá,
+// lọc Laplace rồi lấy phương sai từng ô 4x4; ảnh mờ thì mọi ô đều thấp. Lấy ô cao thứ nhì cho khỏi nhiễu.
+const NGUONG_NET = 15;
+async function doNet(f) {
+  const bm = await createImageBitmap(f), tl = Math.min(1, 1000 / Math.max(bm.width, bm.height));
+  const W = Math.max(3, Math.round(bm.width * tl)), H = Math.max(3, Math.round(bm.height * tl));
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d', {willReadFrequently: true}); cx.drawImage(bm, 0, 0, W, H);
+  const d = cx.getImageData(0, 0, W, H).data, g = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) g[i] = d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114;
+  const s = new Float64Array(16), s2 = new Float64Array(16), n = new Float64Array(16);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const i = y * W + x, l = g[i - 1] + g[i + 1] + g[i - W] + g[i + W] - 4 * g[i];
+    const o = Math.min(3, Math.floor((y - 1) * 4 / (H - 2))) * 4 + Math.min(3, Math.floor((x - 1) * 4 / (W - 2)));
+    s[o] += l; s2[o] += l * l; n[o]++;
+  }
+  const v = [...s].map((a, o) => n[o] ? s2[o] / n[o] - (a / n[o]) ** 2 : 0).sort((a, b) => a - b);
+  return v[14];
+}
+const anhMo = async f => { if (!f.type.startsWith('image/')) return false; try { return await doNet(f) < NGUONG_NET; } catch { return false; } };
+const LOI_MO = f => `Ảnh "${f.name}" bị mờ, không đọc được. Chụp lại cho nét (giữ chắc tay, chạm màn hình để lấy nét) rồi chọn lại.`;
+// chọn ảnh xong là kiểm luôn: ảnh mờ thì báo đỏ ngay dưới ô và bỏ chọn, bắt chụp lại
+document.addEventListener('change', async e => {
+  const o = e.target;
+  if (!(o instanceof HTMLInputElement) || o.type !== 'file' || !o.files?.length) return;
+  let bao = o.nextElementSibling?.classList?.contains('loi-mo') ? o.nextElementSibling : null;
+  const mo = []; for (const f of o.files) if (await anhMo(f)) mo.push(f);
+  if (!mo.length) { bao?.remove(); return; }
+  if (!bao) { bao = document.createElement('div'); bao.className = 'loi-mo'; bao.style.cssText = 'color:#b91c1c;font-weight:600;margin:4px 0'; o.after(bao); }
+  bao.textContent = mo.map(LOI_MO).join(' ');
+  o.value = '';
+}, true);
+// Ảnh lớn thu nhỏ còn cạnh dài 1800px cho nhẹ; ghi âm giữ nguyên. Ảnh mờ thì chặn hẳn, không cho gửi.
 async function tepThanhSrc(f) {
+  if (await anhMo(f)) throw new Error(LOI_MO(f));
   if (!f.type.startsWith('image/') || f.size < 900e3) return docTep(f);
   try {
     const bm = await createImageBitmap(f), tl = Math.min(1, 1800 / Math.max(bm.width, bm.height));
@@ -173,6 +207,7 @@ async function mo() {
   let dl;
   try {
     dl = await api('GET');
+    iconVai(dl.vai, dl.nguoi || dl.ten);
     DV_DM = dl.dv_dm || [];
     // CSKH: khoá lấy từ tài khoản; tải lại trang thì quay về đăng nhập để mở khoá lại
     if (dl.vai === 'cskh' && !location.hash) return location.replace('/');
@@ -190,6 +225,8 @@ async function mo() {
   // giải mã danh sách trong ngày
   const moDv = async d => { if (d) { d.nd = await giaiK(d.env_k); d.thu = await giaiK(d.da_thu_k); } };
   for (const x of dl.tele) { if (x.hoan) { x.hoan.nd = await giaiK(x.hoan.env_k); x.hoan.chi = await giaiK(x.hoan.chi_k); } x.nd = await giaiK(x.env_k); await moDv(x.dv); await moDv(x.dv2); for (const d of x.dd || []) await moDv(d); if (x.lt) x.lt.nd = x.buoc === 'le_tan' ? x.nd : await giaiK(x.lt.env_k); }
+  for (const x of dl.tele) for (const d of x.sp || []) { d.ten = await giaiK(d.dv_k); d.xuat = await giaiK(d.xuat_k); }
+  for (const d of dl.sp_cho || []) { d.ten = await giaiK(d.dv_k); d.xuat = await giaiK(d.xuat_k); d.nd = await giaiK(d.cha_env); }
   if (dl.vai === 'cskh') for (const x of dl.tele) for (const d of [x.lt, x.dv, x.dv2, ...(x.dd || [])]) if (d) d.ten_dv = await giaiK(d.dv_k);
   for (const x of dl.cho_thu || []) { x.nd = await giaiK(x.env_k); x.thu = await giaiK(x.da_thu_k); }
   for (const x of dl.dv_rieng) x.nd = await giaiK(x.env_k);
@@ -227,7 +264,7 @@ async function mo() {
   const cacO = dl.mau.map(f => oTruong(f, dl.nhan_su));
   // link riêng tư vấn: ô Tư vấn tự chọn sẵn tên chủ link
   if (dl.nguoi && !laLt) for (const o of cacO) if (o.f.kieu === 'nhan_su' && khongDau(o.f.nhan).includes(laDv ? 'tu van' : 'tele') && [...(o.el.options || [])].some(x => x.value === dl.nguoi)) o.el.value = dl.nguoi;
-  const bao = h('div', {}), vungTele = h('div', {}), vungDs = h('div', {});
+  const bao = h('div', {}), vungTele = h('div', {}), vungDs = h('div', {}), vungHoSo = h('div', {});
   const oVong = h('select', {}, h('option', {value: '1', text: 'Vòng 1 (tư vấn lần đầu)'}), h('option', {value: '2', text: 'Upsale vòng 2'}));
   // vòng 2 chỉ điền dịch vụ + tiền; thông tin khác vòng 1 đã điền (hiện ở phần trên để xem)
   // có ghi tiền đã thu / tiền cọc, hoặc chọn thu sau => cần bill mới tính là đã thu
@@ -257,7 +294,7 @@ async function mo() {
   oVong.addEventListener('change', apVong);
   const dvTom = (d, v) => d ? `Vòng ${v}: ${d.nguoi} ${gioVN(d.luc)}` : '';
   let cha = null; // khách tele đã chọn (tư vấn)
-  const kyX = {h, dl, C, pub, tepThanhSrc, api, giaiK, gioVN}, ky = laLt || laDv ? khoiKy(kyX) : {el: null, co: () => false, danhDau() {}, xoa() {}};
+  const kyX = {h, dl, C, pub, tepThanhSrc, api, giaiK, gioVN, maHoaK}, ky = laDv ? khoiKy(kyX) : {el: null, co: () => false, danhDau() {}, xoa() {}};
   // CSKH: chỉ xem tên dịch vụ, ai làm, lúc nào. Không hiện ô tiền nào (máy chủ cũng không gửi gói có tiền)
   const laOTien = n => /tien|coc|thu phi|da thu|con no|thanh toan|bill|gia\b/.test(khongDau(n));
   const MUC_CS = {upsale: 'Điều dưỡng bán dịch vụ', san_pham: 'Điều dưỡng bán sản phẩm', tai_kham: 'Tái khám'};
@@ -287,9 +324,51 @@ async function mo() {
   };
   const lichSuCs = x => x.ls ? x.ls.sort((a, b) => (a[1].luc || 0) - (b[1].luc || 0)).map(([t, d]) => dongCs(t, d)) : [x.lt ? dongCs('Lễ tân tiếp nhận', x.lt) : null, dongCs('Tư vấn vòng 1', x.dv), dongCs('Upsale vòng 2', x.dv2), ...(x.dd || []).map(d => dongCs(MUC_CS[d.muc] || 'Điều dưỡng', d))];
 
+  // sửa phiếu đã gửi (trong ngày, hoặc khách còn nợ): điền lại form từ bản cũ, gửi bản mới thay bản cũ
+  let suaX = null;
+  const vungSua = h('div', {});
+  const batSua = async x => {
+    try {
+      x.nd = x.nd || await giaiK(x.env_k);
+      if (!x.nd) throw new Error('Không mở được phiếu này');
+      chonKhach(null); suaX = x;
+      oMa.value = x.nd.ma_kh || ''; oMa.disabled = true;
+      if (laDv) { oVong.value = String(x.vong || 1); oVong.disabled = true; }
+      for (const o of cacO) {
+        const v = (x.nd.truong || []).find(([n]) => n === o.f.nhan)?.[1] || '';
+        o.el.value = o.tien ? (String(v).replace(/\D/g, '') ? Number(String(v).replace(/\D/g, '')).toLocaleString('vi-VN') : '') : v;
+      }
+      noTay = !!(oNo && oNo.el.value);
+      oDaThuTich.checked = !!x.co_bill; oThuNoTich.checked = false;
+      if (laDv) apVong(); else apNo();
+      nut.textContent = 'Gửi bản sửa';
+      vungSua.replaceChildren(h('div', {class: 'loi'}, h('b', {text: `Đang SỬA phiếu ${x.nd.ma_kh} gửi ${ngayDep(x.ngay)} ${gioVN(x.luc)}${x.so_sua ? ` (đã sửa ${x.so_sua} lần)` : ''}.`}),
+        h('div', {text: 'Sửa xong bấm "Gửi bản sửa". Bản cũ vẫn được giữ, quản lý xem được ô nào đã đổi. Ảnh, bill đã gửi giữ nguyên, chỉ chọn thêm nếu cần.'}),
+        h('button', {type: 'button', class: 'btn phu', text: 'Huỷ sửa', onclick: () => location.reload()})));
+      vungSua.scrollIntoView({behavior: 'smooth', block: 'start'});
+    } catch (e) { bao.replaceChildren(h('div', {class: 'loi', text: e.message})); }
+  };
+  const TEN_BUOC = {tele: 'Bàn giao tele', le_tan: 'Tiếp nhận', dv: 'Tư vấn', dd: 'Điều dưỡng'};
+  const theSuaDs = () => {
+    const ds = dl.cua_toi || [], hang = [], oTim = h('input', {placeholder: 'Tìm phiếu theo mã KH', inputmode: 'text'});
+    oTim.addEventListener('input', () => { const t = oTim.value.toUpperCase().replace(/\s+/g, ''); for (const r of hang) r.el.hidden = !!t && !r.ma.includes(t); });
+    const the = h('div', {class: 'the'}, h('h2', {text: 'Phiếu mình đã gửi (sửa được)'}),
+      h('p', {class: 'm', text: 'Sửa được phiếu của chính mình trong ngày làm việc, và phiếu khách còn nợ / chưa có bill (tới khi thu xong). Phiếu ngày cũ khác báo quản lý.'}), oTim);
+    (async () => {
+      for (const x of ds) {
+        x.nd = x.nd || await giaiK(x.env_k).catch(() => null);
+        const ma = (x.nd?.ma_kh || '?').toUpperCase(), cu = x.ngay !== dl.ngay;
+        const el = h('div', {class: 'pg-dong'}, h('b', {text: ma}), h('span', {class: 'm', text: ` · ${TEN_BUOC[x.buoc] || x.buoc}${x.buoc === 'dv' ? ' vòng ' + (x.vong || 1) : ''} · ${cu ? ngayDep(x.ngay) + ' ' : ''}${gioVN(x.luc)}${x.so_sua ? ` · đã sửa ${x.so_sua} lần` : ''}${x.thu_sau && !x.da_thu_luc ? ' · ' + trangThaiThu(x) : ''} `}),
+          h('button', {type: 'button', class: 'btn phu', text: 'Sửa', onclick: () => batSua(x)}));
+        hang.push({el, ma}); the.append(el);
+      }
+    })();
+    return the;
+  };
   const chonKhach = x => {
     ky.danhDau(x?.ky || []);
     cha = x;
+    vungHoSo.replaceChildren(laLt && x?.id ? khoiHoSo(kyX, x, () => oTen.value.trim()) : '');
     if (!x) { vungTele.replaceChildren(); oMa.value = ''; oMa.disabled = false; oVong.value = '1'; apVong(); return; }
     oVong.value = x.dv && !x.dv2 ? '2' : '1'; apVong();
     oMa.value = x.nd?.ma_kh || ''; oMa.disabled = !!x.nd?.ma_kh;
@@ -336,13 +415,14 @@ async function mo() {
       ds.length ? h('div', {class: 'bg-bang'}, h('div', {class: 'bg-hang bg-dau'}, h('span', {text: ''}), h('span', {text: 'Mã KH'}), h('span', {text: 'Tên khách'}), h('span', {text: 'Dịch vụ'}), h('span', {text: 'Giờ đến'}))) : null,
       ds.length ? ds.map(x => h('div', {class: 'bg-kh' + (cha === x ? ' chon-roi' : '') + (laDv && choLt(x) ? ' bg-khoa' : ''), onclick: chonDuoc && !(laDv && choLt(x)) ? () => { if (cha === x) chonKhach(null); else chonKhach(x); veDs(); } : null},
         h('div', {class: 'bg-hang'}, chonDuoc ? h('input', {type: 'checkbox', checked: cha === x, disabled: laDv && choLt(x), tabIndex: -1}) : h('span'),
-          h('b', {text: x.nd?.ma_kh || '?'}), h('span', {text: lay(x.nd, 'ho ten', 'ten khach') || '-'}), h('span', {text: lay(x.nd, 'dich vu') || '-'}), h('span', {text: lay(x.nd, 'gio hen', 'gio den') || (x.buoc === 'le_tan' ? 'tới ' + gioVN(x.luc) : '-')})),
+          h('b', {text: x.nd?.ma_kh || '?'}), h('span', {}, lay(x.nd, 'ho ten', 'ten khach') || '-', x.cskh ? [' ', h('span', {class: 'pg-tt tk', text: 'Tái khám'})] : null), h('span', {text: lay(x.nd, 'dich vu') || '-'}), h('span', {text: lay(x.nd, 'gio hen', 'gio den') || (x.buoc === 'le_tan' ? 'tới ' + gioVN(x.luc) : '-')})),
         h('div', {class: 'm'}, x.buoc === 'le_tan' ? `Không qua tele · ` : `${x.cskh ? 'CSKH (tái khám)' : 'Tele'} ${x.nguoi} · ${gioVN(x.luc)} · `,
           chonDuoc ? [x.lt ? h('span', {class: 'pg-tt ok', text: `Lễ tân ${x.lt.nguoi} ${gioVN(x.lt.luc)}${x.lt.co_bill ? ' · đã thu phí' : ''}`}) : h('span', {class: 'pg-tt cho', text: 'Chưa tới lễ tân'}), ' '] : null,
           laLt || laCs ? null : x.dv ? h('span', {class: 'pg-tt ok', text: dvTom(x.dv, 1)}) : laDv && choLt(x) ? h('span', {class: 'pg-tt cho', text: 'Chờ lễ tân nhận, chưa chọn được'}) : h('span', {class: 'pg-tt cho', text: 'Chưa có tư vấn'}),
           !laLt && !laCs && x.dv2 ? [' ', h('span', {class: 'pg-tt ok', text: dvTom(x.dv2, 2)})] : null,
           x.hoan ? [' ', h('span', {class: 'pg-tt ' + (x.hoan.trang_thai === 'tu_choi' ? 'ok' : 'cho'), text: 'Hoàn tiền: ' + ({cho_duyet: 'chưa hoàn', cho_chi: 'chưa hoàn', tu_choi: 'bị từ chối, giữ khách', da_hoan: 'ĐÃ HOÀN, khách huỷ'})[x.hoan.trang_thai]})] : null),
         laCs ? lichSuCs(x) : null,
+        laLt ? (x.sp || []).map(d => theSp(d, x.nd)) : null,
         !laLt && !laCs && x.dv ? h('div', {class: 'bg-kq', text: `Vòng 1 (${x.dv.nguoi}): ${ketQuaDv(x.dv) || 'đã bàn giao'}`}) : null,
         !laLt && !laCs && x.dv2 ? h('div', {class: 'bg-kq', text: `Upsale vòng 2 (${x.dv2.nguoi}): ${ketQuaDv(x.dv2) || 'đã bàn giao'}`}) : null,
         laLt || laCs ? null : (x.dd || []).filter(d => d.muc !== 'tai_kham').map(d => h('div', {class: 'bg-kq', text: ddTom(d)})),
@@ -350,7 +430,48 @@ async function mo() {
         : h('p', {class: 'm', text: 'Chưa có khách nào.'}),
       laDv && dl.dv_rieng.length ? [h('h2', {text: 'Khách không qua tele đã bàn giao'}), dl.dv_rieng.map(x => h('div', {class: 'pg-dong'}, h('b', {text: x.nd?.ma_kh || '?'}), h('span', {class: 'm', text: ` · ${x.vong === 2 ? 'vòng 2 · ' : ''}${x.nguoi} · ${gioVN(x.luc)}`})))] : null,
       h('p', {class: 'm', text: 'Danh sách chỉ hiện trong ngày làm việc (bàn giao từ 19h tính sang hôm sau).'})),
-      laDv && dl.cho_thu?.length ? theChoThu() : null);
+      laDv && dl.cho_thu?.length ? theChoThu() : null,
+      laLt ? theSpCho() : null);
+  };
+  // sản phẩm điều dưỡng bán (chỉ tên + số lượng): lễ tân xuất theo từng món, thiếu hàng thì giữ lại chờ giao bù
+  const spMon = d => String(d.ten?.san_pham || '').split(/,\s*/).filter(Boolean).map(t => { const m = /^(.*?)\s*x(\d+)$/.exec(t); return m ? {ten: m[1], sl: +m[2]} : {ten: t, sl: 1}; });
+  const spCon = d => { const lan = d.xuat?.lan || [], mon = spMon(d); return mon.map(m => ({ten: m.ten, sl: m.sl - lan.reduce((t, l) => t + ((l.giao || []).find(g => g.ten === m.ten)?.sl || 0), 0)})).filter(m => m.sl > 0); };
+  const spChu = ds => ds.map(m => `${m.ten} x${m.sl}`).join(', ');
+  function theSp(d, nd) {
+    const ten = d.ten?.san_pham || 'Sản phẩm (không đọc được tên)', lan = d.xuat?.lan || [];
+    const o = h('div', {class: 'bg-kq', onclick: e => e.stopPropagation()}, `🛍 Điều dưỡng ${d.nguoi} bán: ${ten} · `);
+    for (const l of lan) o.append(h('div', {class: 'm', text: `${l.bu ? 'Giao bù' : 'Xuất'} ${gioVN(l.luc)} ${new Date(l.luc).toLocaleDateString('vi-VN')} · ${l.nguoi}: ${spChu(l.giao) || 'chưa giao món nào'}`}));
+    const con = d.xuat_luc ? spCon(d) : spMon(d);
+    if (d.xuat_luc && !con.length) { o.append(h('span', {class: 'pg-tt ok', text: 'Đã xuất đủ sản phẩm'})); return o; }
+    if (d.xuat_luc) o.append(h('span', {class: 'pg-tt cho', text: 'Còn thiếu: ' + spChu(con)}), ' ');
+    const nut = h('button', {type: 'button', text: d.xuat_luc ? 'Giao bù' : 'Xuất sản phẩm'});
+    nut.onclick = () => {
+      const o2 = con.map(m => ({m, i: h('input', {type: 'number', min: 0, max: m.sl, value: m.sl, style: 'width:4em'})}));
+      const xn = h('button', {type: 'button', text: 'Xác nhận đã giao'});
+      const khung = h('div', {class: 'bg-kq'}, h('div', {class: 'm', text: 'Số đã giao cho khách (thiếu hàng thì sửa số xuống):'}), o2.map(r => h('div', {}, r.m.ten + ' (cần ' + r.m.sl + '): ', r.i)), xn);
+      nut.replaceWith(khung);
+      xn.onclick = async () => {
+        const nguoi = oTen.value.trim();
+        if (nguoi.length < 2) { alert('Ghi họ tên của bạn ở ô trên trước khi xác nhận'); return; }
+        const giao = o2.map(r => ({ten: r.m.ten, sl: Math.max(0, Math.min(r.m.sl, Math.floor(+r.i.value || 0)))})).filter(g => g.sl > 0);
+        const conLai = o2.map(r => ({ten: r.m.ten, sl: r.m.sl - (giao.find(g => g.ten === r.m.ten)?.sl || 0)})).filter(m => m.sl > 0);
+        if (!giao.length && !confirm('Chưa giao món nào, vẫn ghi nhận là thiếu hàng?')) return;
+        const luc = Date.now(), moi = {lan: [...lan, {luc, nguoi, bu: !!d.xuat_luc, giao}]}, ma = nd?.ma_kh || '';
+        xn.disabled = true;
+        try {
+          const r = await api('POST', '/xuat-sp', {id: d.id, nguoi, thieu: conLai.length > 0, xuat_k: await maHoaK(moi),
+            env: await C.niemPhong({ma_kh: ma, 'San pham ban': ten, 'Lan xuat': d.xuat_luc ? 'Giao bù' : 'Xuất lần đầu', 'Da giao': spChu(giao) || 'Không', 'Con thieu': spChu(conLai) || 'Không'}, pub),
+            bao: {ma, ten: lay(nd, 'ho ten', 'ten khach'), con: spChu(conLai)}});
+          d.xuat_luc = r.xuat_luc; d.xuat_nguoi = r.xuat_nguoi; d.thieu = r.thieu; d.xuat = moi; o.replaceWith(theSp(d, nd));
+        } catch (e) { xn.disabled = false; alert(e.message); }
+      };
+    };
+    o.append(nut); return o;
+  }
+  const theSpCho = () => {
+    const homNay = new Set(dl.tele.flatMap(x => (x.sp || []).map(d => d.id)));
+    const ds = (dl.sp_cho || []).filter(d => !homNay.has(d.id) && spCon(d).length);
+    return ds.length ? [h('h2', {text: `Khách chờ giao bù sản phẩm (${ds.length})`}), ds.map(d => h('div', {class: 'pg-dong'}, h('b', {text: d.nd?.ma_kh || '?'}), ' ', lay(d.nd, 'ho ten', 'ten khach') || '', theSp(d, d.nd)))] : null;
   };
   // ---- CSKH: khách chờ nhận + khách của tôi ----
   const csCho = [], csCuaToi = [];
@@ -407,7 +528,7 @@ async function mo() {
         cua ? [lichSuCs(x), nutLienHe(x), h('button', {type: 'button', class: 'btn phu', text: 'Đặt lịch tái khám', onclick: () => { oMa.value = x.nd.ma_kh || ''; csMo = null; veCs(); chonKhach(x); }})]
           : [lichSuCs(x), h('button', {type: 'button', class: 'btn', text: 'Nhận khách', onclick: async e => {
             e.target.disabled = true;
-            try { await api('POST', '/nhan', {id: x.id}); const i = csCho.findIndex(y => y.id === x.id); if (i >= 0) csCho.splice(i, 1); csCuaToi.unshift(x); }
+            try { await api('POST', '/nhan', {id: x.id, bao: {ma: x.nd.ma_kh || '', ten: lay(x.nd, 'ho ten', 'ten khach')}}); const i = csCho.findIndex(y => y.id === x.id); if (i >= 0) csCho.splice(i, 1); csCuaToi.unshift(x); }
             catch (er) { alert(er.message); if (/đã do/.test(er.message)) { for (const l of [csCho, csNgayDs, csTraDs]) { const i = l.findIndex(y => y.id === x.id); if (i >= 0) l.splice(i, 1); } } }
             veCs();
           }})]]); }) : csBao ? null : h('p', {class: 'm', text: {toi: 'Chưa nhận khách nào. Sang mục Khách chờ nhận để nhận.', cho: 'Không có khách nào đang chờ.', ngay: 'Ngày này chưa có khách.', tra: ''}[csTab]}),
@@ -424,16 +545,21 @@ async function mo() {
     for (const r of dl.cs_cua_toi || []) csCuaToi.push(await moCs(r));
   }
   // ---- khách thu sau (về nhà thu) chưa xác nhận ----
-  const theChoThu = () => h('div', {class: 'the'},
+  const theChoThu = () => { const hang = [], oTimNo = h('input', {placeholder: 'Tìm khách còn nợ theo mã KH (vd 12345)', inputmode: 'text'});
+    const trong = h('p', {class: 'm', text: 'Không có khách chờ thu nào khớp mã này.', hidden: true});
+    oTimNo.addEventListener('input', () => { const t = oTimNo.value.replace(/\s/g, '').toUpperCase(); let n = 0; for (const [ma, el] of hang) { el.hidden = !!t && !ma.includes(t); if (!el.hidden) n++; } trong.hidden = n > 0; });
+    return h('div', {class: 'the'},
     h('h2', {text: `Chờ thu: chưa có bill hoặc còn nợ (${dl.cho_thu.length})`}),
-    h('p', {class: 'm', text: 'Khách chưa có bill, hoặc mới thu một phần và còn nợ. Khi thu được tiền: bấm Xác nhận đã thu, ghi số tiền và gửi ảnh bill.'}),
+    h('p', {class: 'm', text: 'Khách chưa có bill hoặc còn nợ, của mọi người cùng bộ phận (giữ 90 ngày). Ai thu được tiền thì người đó bấm Xác nhận đã thu, ghi số tiền và gửi ảnh bill.'}),
+    dl.cho_thu.length ? oTimNo : null, trong,
     dl.cho_thu.map(x => {
       const vung = h('div', {});
-      return h('div', {class: 'bg-kh'},
+      const el = h('div', {class: 'bg-kh'},
         h('b', {text: `${x.nd?.ma_kh || '?'} · ${x.vong === 2 ? 'vòng 2 · ' : ''}${x.nguoi} · ${ngayDep(x.ngay)}`}),
         h('div', {class: 'bg-kq', text: [ketQuaDv({nd: x.nd}) || '(không mở được nội dung, link khoá cũ)', trangThaiThu(x), x.thu ? 'lần thu gần nhất ' + lay(x.thu, 'so tien') : ''].filter(Boolean).join(' · ')}),
         h('button', {type: 'button', class: 'btn phu', text: 'Xác nhận đã thu', onclick: e => { e.target.hidden = true; vung.replaceChildren(formDaThu(x)); }}), vung);
-    }));
+      hang.push([String(x.nd?.ma_kh || '').toUpperCase(), el]); return el;
+    })); };
   const formDaThu = x => {
     const oTien = oTruong({id: 'thu_' + x.id, nhan: 'Số tiền đã thu (đồng)', kieu: 'so', bat: 1}, []);
     const oHt = oTruong({id: 'ht_' + x.id, nhan: 'Hình thức', kieu: 'chon', ds: ['Chuyển khoản', 'Tiền mặt', 'Quẹt thẻ'], bat: 1}, []);
@@ -617,11 +743,11 @@ async function mo() {
     if (laLt) {
       const phi = giaTri(timO('loai phi') || {el: {}}), oSoTien = timO('so tien');
       if (phi && phi !== 'Không thu' && oSoTien && !giaTri(oSoTien)) thieu.push(`Chưa ghi SỐ TIỀN ${phi.toUpperCase()}`);
-      if (oDaThuTich.checked && !oBillGui.files.length) thieu.push('Chưa gửi ẢNH BILL THU PHÍ: đã tích "Đã thu phí" thì phải chọn ảnh bill. Chưa thu thì bỏ tích.');
-      if (!oCccd.files.length && !oKhongGt.checked) thieu.push('Chưa chụp ẢNH CCCD / GIẤY TỜ. Khách không mang thì tích ô "Khách không mang giấy tờ".');
-      if (cha?.lt) thieu.push(`Khách này đã được lễ tân ${cha.lt.nguoi} tiếp nhận rồi`);
+      if (oDaThuTich.checked && !oBillGui.files.length && !suaX?.co_bill) thieu.push('Chưa gửi ẢNH BILL THU PHÍ: đã tích "Đã thu phí" thì phải chọn ảnh bill. Chưa thu thì bỏ tích.');
+      if (!suaX && !oCccd.files.length && !oKhongGt.checked) thieu.push('Chưa chụp ẢNH CCCD / GIẤY TỜ. Khách không mang thì tích ô "Khách không mang giấy tờ".');
+      if (cha?.lt && !suaX) thieu.push(`Khách này đã được lễ tân ${cha.lt.nguoi} tiếp nhận rồi`);
     }
-    if (laDv && oDaThuTich.checked && !oBillGui.files.length) thieu.push('Chưa gửi ẢNH BILL THU TIỀN: đã tích "Đã thu tiền" thì phải chọn ảnh bill. Chưa thu thì bỏ tích.');
+    if (laDv && oDaThuTich.checked && !oBillGui.files.length && !suaX?.co_bill) thieu.push('Chưa gửi ẢNH BILL THU TIỀN: đã tích "Đã thu tiền" thì phải chọn ảnh bill. Chưa thu thì bỏ tích.');
     if (laDv && coNo() && oThuNoTich.checked && !oBillNo.files.length) thieu.push('Chưa gửi ẢNH BILL THU NỢ: đã tích "Đã thu nợ" thì phải chọn ảnh bill. Khách hẹn ngày trả thì chọn Thu nợ = Hẹn ngày thu, không cần bill.');
     if (laDv && coNo()) {
       if (oThuNo && !giaTri(oThuNo)) thieu.push('Thu nợ (về nhà thu hay hẹn ngày thu)');
@@ -629,8 +755,8 @@ async function mo() {
     }
     if (thieu.length) { bao.replaceChildren(h('div', {class: 'loi'}, h('b', {text: `Chưa gửi được, còn ${thieu.length} lỗi:`}), thieu.map(x => h('div', {text: '- ' + x})))); bao.scrollIntoView({block: 'center', behavior: 'smooth'}); return; }
     const daCo = cha && (vong === 2 ? cha.dv2 : cha.dv);
-    if (laDv && daCo && !confirm(`Vòng ${vong} của khách này đã được ${daCo.nguoi} bàn giao. Vẫn gửi?`)) return;
-    if (laDv && vong === 2 && cha && !cha.dv && !confirm('Khách này chưa có vòng 1. Vẫn gửi là upsale vòng 2?')) return;
+    if (laDv && daCo && !suaX && !confirm(`Vòng ${vong} của khách này đã được ${daCo.nguoi} bàn giao. Vẫn gửi?`)) return;
+    if (laDv && vong === 2 && cha && !cha.dv && !suaX && !confirm('Khách này chưa có vòng 1. Vẫn gửi là upsale vòng 2?')) return;
     nut.disabled = true; nut.textContent = 'Đang mã hoá và gửi...';
     try {
       localStorage.setItem('bg_ten', nguoi);
@@ -641,6 +767,17 @@ async function mo() {
       for (const o of cacO) if (['ho_ten', 'sdt', 'nam_sinh', 'dia_chi', 'dich_vu'].includes(o.f.id) && giaTri(o)) nd[o.f.id] = giaTri(o);
       if (chonDuoc && cha) nd[cha.buoc === 'le_tan' ? 'le_tan' : 'tele'] = {nguoi: cha.nguoi, luc: cha.luc};
       if (laLt && oKhongGt.checked) truong.push(['Giấy tờ', 'Khách không mang giấy tờ']);
+      let themDv = false;
+      if (suaX) {
+        const cuT = suaX.nd.truong || [], ten = [...new Set([...cuT.map(([n]) => n), ...truong.map(([n]) => n)])];
+        const laV = (ds, n) => String(ds.find(([m]) => m === n)?.[1] || '');
+        const doi = ten.filter(n => laV(cuT, n) !== laV(truong, n)).map(n => [n, laV(cuT, n), laV(truong, n)]);
+        const themTep = oTep.files.length + oBillGui.files.length + oBillNo.files.length + (laLt ? oCccd.files.length : 0);
+        if (!doi.length && !themTep && !!oDaThuTich.checked === !!suaX.co_bill) throw new Error('Chưa đổi ô nào so với bản đã gửi.');
+        for (const k of ['tele', 'le_tan']) if (suaX.nd[k] && !nd[k]) nd[k] = suaX.nd[k];
+        nd.lich_su_sua = [...(suaX.nd.lich_su_sua || []), {luc: Date.now(), nguoi, doi, them_tep: themTep}];
+        themDv = laDv && doi.some(([n, cu, moi]) => /dịch vụ/i.test(n) && moi && moi !== cu);
+      }
       const tep = [], bill = [], billKt = [];
       const themBill = async o => { bill.push(await C.niemPhong(o, pub)); const k = await niemKt(o); if (k) billKt.push(k); };
       if (oDaThuTich.checked) for (const f of oBillGui.files) await themBill({src: await tepThanhSrc(f), ten: (laLt ? 'Bill thu phí - ' : 'Bill thu tiền - ') + f.name});
@@ -653,7 +790,8 @@ async function mo() {
       }
       if (tep.length > 8) throw new Error('Tối đa 8 tệp mỗi lần gửi');
       const soGoi = String(nd.sdt || lay(nd, 'sdt', 'dien thoai') || '').replace(/[^\d+]/g, '');
-      const r = await api('POST', '', {nguoi, ma_kh: ma, ...(pubGoi && soGoi.length >= 9 ? {sdt_goi: await C.niemPhong({sdt: soGoi}, pubGoi)} : {}), cha_id: chonDuoc && cha ? cha.id : null, ...(laLt ? {tu_van: giaTri(timO('tu van') || {el: {}}), loai_phi: giaTri(timO('loai phi') || {el: {}})} : {}), vong, co_tien: coTien(), con_no: conNo(), hen_thu: oHenThu && !oHenThu.khoi.hidden && giaTri(oHenThu) || null, bill, bill_kt: billKt, ...(laDv && (lay(nd, 'dich vu chot') || lay(nd, 'ket qua')) ? {dv_k: await maHoaK({dich_vu: lay(nd, 'dich vu chot'), ket_qua: lay(nd, 'ket qua')})} : {}), env: await C.niemPhong(nd, pub), env_k: await maHoaK({...nd, tep: tep.length}), tep});
+      const r = await api('POST', '', {nguoi, ma_kh: ma, ...(pubGoi && soGoi.length >= 9 ? {sdt_goi: await C.niemPhong({sdt: soGoi}, pubGoi)} : {}), cha_id: chonDuoc && cha ? cha.id : null, ...(suaX ? {sua_id: suaX.id} : {}), ...(laLt ? {tu_van: giaTri(timO('tu van') || {el: {}}), loai_phi: giaTri(timO('loai phi') || {el: {}})} : {}), vong, co_tien: coTien(), con_no: conNo(), co_coc: laDv && ((oKq && !oKq.khoi.hidden && giaTri(oKq) === 'Cọc') || (oCoc && !oCoc.khoi.hidden && /[1-9]/.test(String(giaTri(oCoc) || '')))), hen_thu: oHenThu && !oHenThu.khoi.hidden && giaTri(oHenThu) || null, bill, bill_kt: billKt, ...(dl.vai === 'tele' || dl.vai === 'cskh' ? {bao: {ten: lay(nd, 'ho ten', 'ten khach'), dv: lay(nd, 'dich vu'), gio: lay(nd, 'gio hen', 'gio den')}} : laLt || laDv ? {bao: {ten: lay(nd, 'ho ten', 'ten khach') || lay(cha?.nd, 'ho ten', 'ten khach') || lay(cha?.lt?.nd, 'ho ten', 'ten khach'), ...(laDv ? {them_dv: themDv, dv: lay(nd, 'dich vu chot'), kq: lay(nd, 'ket qua')} : {})}} : {}), ...(laDv && (lay(nd, 'dich vu chot') || lay(nd, 'ket qua')) ? {dv_k: await maHoaK({dich_vu: lay(nd, 'dich vu chot'), ket_qua: lay(nd, 'ket qua')})} : {}), env: await C.niemPhong(nd, pub), env_k: await maHoaK({...nd, tep: (suaX?.nd?.tep || 0) + tep.length}), tep});
+      if (suaX) { sessionStorage.setItem('bg_bao', `Đã gửi bản sửa phiếu ${ma} lúc ${gioVN(Date.now())}. Bản cũ vẫn được giữ.`); location.reload(); return; }
       // ảnh phiếu khách ký: gắn vào lần đến (phần tele/lễ tân gốc, khách mới thì chính phiếu vừa gửi)
       let loiKy = '';
       if (ky.co()) try { await ky.gui(cha ? cha.id : r.id, ma, nguoi); } catch (e) { loiKy = ` ẢNH PHIẾU KHÁCH KÝ CHƯA GỬI ĐƯỢC (${e.message}), chụp lại ở mục "Phiếu khách ký cần bổ sung".`; }
@@ -674,7 +812,7 @@ async function mo() {
       noTay = false; oTep.value = ''; oBillGui.value = ''; oDaThuTich.checked = false; oThuNoTich.checked = false; oBillNo.value = ''; chonKhach(null); veDs();
       bao.replaceChildren(h('div', {class: 'xong', text: `Đã gửi bàn giao ${ma}${laDv ? ' vòng ' + vong : ''} lúc ${gioVN(Date.now())}.${no ? ' Khách CÒN NỢ: khi thu nốt, bấm Xác nhận đã thu ở mục "Chờ thu" và gửi bill.' : thuSau && !coBill ? ' Chưa có bill nên CHƯA tính là đã thu: khi có bill, bấm Xác nhận đã thu ở mục "Chờ thu".' : ''}${loiKy}`}));
     } catch (e) { bao.replaceChildren(h('div', {class: 'loi', text: e.message})); }
-    finally { nut.disabled = false; nut.textContent = tenNut; }
+    finally { nut.disabled = false; nut.textContent = suaX ? 'Gửi bản sửa' : tenNut; }
   };
 
   $.replaceChildren(...[
@@ -682,22 +820,26 @@ async function mo() {
       h('p', {class: 'm', text: `${dl.ten} · ngày làm việc ${ngayDep(dl.ngay)}`})),
     chonDuoc ? vungDs : null,
     h('div', {class: 'the'},
+      vungSua,
       h('label', {class: 'o'}, laLt ? 'Lễ tân' : 'Người bàn giao', h('span', {class: 'bat', text: ' *'})), oTen,
       vungTele,
       h('label', {class: 'o'}, 'Mã khách hàng', h('span', {class: 'bat', text: ' *'})),
       chonDuoc || laCs ? h('div', {class: 'hai'}, h('div', {}, oMa), nutTim) : oMa,
       laCs ? h('p', {class: 'm', text: 'Gõ mã khách rồi bấm Tìm để xem khách đã làm dịch vụ gì, ai làm (không hiện tiền).'}) : null,
-      laDv ? [h('label', {class: 'o'}, 'Vòng bàn giao'), oVong, h('p', {class: 'm', text: 'Vòng 1 điền đầy đủ. Upsale vòng 2 chỉ điền dịch vụ và tiền; thông tin khách, bác sĩ, chẩn đoán... của vòng 1 hiện ở phần trên để xem.'})] : null,
+      laDv ? [h('label', {class: 'o'}, 'Vòng bàn giao'), oVong, h('p', {class: 'm', text: 'Vòng 1 điền đầy đủ. Upsale vòng 2 chỉ điền dịch vụ và tiền. Upsale trong lúc mổ cũng do tư vấn ghi: chưa có vòng 2 thì gửi vòng 2, đã có vòng 2 thì bấm Sửa phiếu vòng 2 ở mục Phiếu mình đã gửi để thêm dịch vụ và tiền; thông tin khách, bác sĩ, chẩn đoán... của vòng 1 hiện ở phần trên để xem.'})] : null,
       cacO.map(o => (laDv || laLt) && /hinh thuc thu/.test(khongDau(o.f.nhan)) ? [o.khoi, khoiThu, laLt ? khoiCccd : null] : laDv && o === (oHenThu || oThuNo) ? [o.khoi, khoiThuNo] : o.khoi),
       (laDv || laLt) && !cacO.some(o => /hinh thuc thu/.test(khongDau(o.f.nhan))) ? [khoiThu, laLt ? khoiCccd : null] : null,
       ky.el,
       h('label', {class: 'o'}, laDv ? 'Ảnh khác, ghi âm tư vấn (không bắt buộc)' : 'Ảnh, ghi âm (không bắt buộc)'), oTep,
       h('p', {class: 'm bg-tep', text: 'Tối đa 8 tệp, mỗi tệp dưới 20MB.'}),
       bao, nut),
+    laLt ? vungHoSo : null,
     laCs ? vungCs : null,
     chonDuoc ? null : vungDs,
     chonDuoc ? vungHoan : null,
+    !laCs && dl.cua_toi?.length ? theSuaDs() : null,
     chonDuoc ? await theBoSung(kyX, () => oTen.value.trim()) : null].filter(x => x != null && x !== false));
   veDs(); if (laCs) veCs();
+  const daBao = sessionStorage.getItem('bg_bao'); if (daBao) { sessionStorage.removeItem('bg_bao'); bao.replaceChildren(h('div', {class: 'xong', text: daBao})); }
 }
 mo();

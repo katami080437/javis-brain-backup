@@ -3,42 +3,42 @@
  "skills": {
   "html-to-webcake": {
    "learned": [],
-   "shown": 82,
+   "shown": 87,
    "used": 0
   },
   "javis-builder": {
    "learned": [],
-   "shown": 65,
+   "shown": 72,
    "used": 0
   },
   "notes": {
    "learned": [],
-   "shown": 63,
+   "shown": 67,
    "used": 0
   },
   "security-audit": {
    "learned": [],
-   "shown": 135,
+   "shown": 148,
    "used": 0
   },
   "query-wiki": {
    "learned": [],
-   "shown": 40,
+   "shown": 43,
    "used": 0
   },
   "lint-wiki": {
    "learned": [],
-   "shown": 158,
+   "shown": 172,
    "used": 0
   },
   "ingest-source": {
    "learned": [],
-   "shown": 21,
+   "shown": 25,
    "used": 0
   },
   "deploy-cloudflare": {
    "learned": [],
-   "shown": 39,
+   "shown": 42,
    "used": 0
   }
  }

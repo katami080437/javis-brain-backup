@@ -48,3 +48,5 @@ Câu hỏi wiki chưa trả lời đủ. Format mỗi dòng:
 - [ ] (2026-12-22) [[Xử lý ad khi bài bị Meta từ chối (VPCS)]]: mâu thuẫn với quan điểm mới - status: open
 
 - [ ] (2026-12-23) [[Hình hay bị Meta từ chối bài Trĩ]]: provenance=assistant (Javis tự nói, cần xác minh) - status: open
+
+- [ ] (2026-12-24) [[Quy trình đóng hồ sơ khách với soát phiếu bắt buộc tự động]]: mâu thuẫn với quan điểm mới - status: open

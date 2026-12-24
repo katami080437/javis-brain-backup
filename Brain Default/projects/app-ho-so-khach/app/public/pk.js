@@ -1,3 +1,5 @@
+import {datIcon} from './fav.js';
+datIcon('PK', '#0f766e');
 // Phiếu đề xuất xuất kho qua link (không cần đăng nhập). Chỉ gửi phiếu, không xem được tồn kho hay phiếu khác.
 // append/replaceChildren gốc biến null thành chữ "null": lọc bỏ giá trị rỗng
 for (const fn of ['append', 'prepend', 'replaceChildren']) {
@@ -18,6 +20,9 @@ const h = (tag, props, ...kids) => {
   for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c instanceof Node ? c : String(c));
   return el;
 };
+const nhomChoVai = vai => { const v = khongDau(vai).trim();
+  if (v.startsWith('phau thuat vien')) return ['Bác sĩ']; if (v.startsWith('phu mo')) return ['Bác sĩ', 'Điều dưỡng'];
+  if (v.startsWith('chay ngoai') || v.startsWith('nguoi ban')) return ['Điều dưỡng']; return null; };
 const khongDau = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 const api = async (method, body) => {
   const r = await fetch('/api/pk/' + encodeURIComponent(token), {method, headers: method === 'POST' ? {'content-type': 'application/json', 'x-hoso': '1'} : {}, body: body ? JSON.stringify(body) : undefined});
@@ -132,27 +137,29 @@ function veCong(dl, mau, {oTen, oMa, oGhi, vungMon, vungThem}) {
   const oDv = h('input', {type: 'text', placeholder: 'vd Laser 3 búi trĩ độ 3 (triệt mạch)'});
   const oNgay = h('input', {type: 'date', value: dl.hom_nay, max: dl.hom_nay});
   const oVao = h('input', {type: 'time'}), oRa = h('input', {type: 'time'});
-  const chung = dl.nhan_su?.length ? dl.nhan_su : null, dsTen = chung ? chung.map(x => x.ten) : (mau.nguoi || []);
+  const ddThem = (dl.dieu_duong || []).filter(t => !(dl.nhan_su || []).some(x => x.ten === t)).map(ten => ({ten, nhom: 'Điều dưỡng'}));
+  const chung = dl.nhan_su?.length ? [...dl.nhan_su, ...ddThem] : null, dsTen = chung ? chung.map(x => x.ten) : (mau.nguoi || []);
   // có nhóm thì gom tên theo nhóm (Bác sĩ, Điều dưỡng...) cho dễ tìm
-  const opTen = () => { if (!chung) return dsTen.map(n => h('option', {value: n, text: n}));
-    const g = new Map(); for (const x of chung) { const k = x.nhom || 'Khác'; if (!g.has(k)) g.set(k, []); g.get(k).push(x.ten); }
+  const opTen = vai => { if (!chung) return dsTen.map(n => h('option', {value: n, text: n}));
+    const cho = nhomChoVai(vai), loc = cho && chung.some(x => cho.includes(x.nhom)) ? chung.filter(x => cho.includes(x.nhom)) : chung;
+    const g = new Map(); for (const x of loc) { const k = x.nhom || 'Khác'; if (!g.has(k)) g.set(k, []); g.get(k).push(x.ten); }
     return g.size === 1 && g.has('Khác') ? dsTen.map(n => h('option', {value: n, text: n})) : [...g].map(([k, ds]) => h('optgroup', {label: k}, ds.map(n => h('option', {value: n, text: n})))); };
   // Ô tên: có danh sách nhân sự chung thì CHỈ được chọn (tổng hợp công không lệch tên); danh sách riêng của mẫu thì có thêm "Khác"; không có thì gõ
-  const oChonTen = goiY => {
+  const oChonTen = (goiY, vai) => {
     const go = h('input', {type: 'text', list: 'pk-nguoi', placeholder: goiY});
     if (!dsTen.length) { go.lay = () => go.value.trim(); return go; }
-    const s = h('select', {}, h('option', {value: '', text: '- Chọn tên -'}), opTen(), chung ? null : h('option', {value: '*', text: 'Khác (tự ghi)'}));
+    const s = h('select', {}, h('option', {value: '', text: '- Chọn tên -'}), opTen(vai), chung ? null : h('option', {value: '*', text: 'Khác (tự ghi)'}));
     go.hidden = true;
     s.addEventListener('change', () => { go.hidden = s.value !== '*'; if (!go.hidden) go.focus(); });
     const o = h('div', {class: 'chon-ten'}, s, go);
     o.lay = () => s.value === '*' ? go.value.trim() : s.value;
     return o;
   };
-  const oBan = oChonTen('Tên người bán');
+  const oBan = oChonTen('Tên người bán', 'Người bán');
   const hangCong = h('tbody', {}), dongSl = [];
   const motCong = (vai, sua) => {
     const v = sua ? h('input', {type: 'text', placeholder: 'Phân loại (vd Gây tê)'}) : null;
-    const n = oChonTen('Họ tên người phụ trách');
+    const n = oChonTen('Họ tên người phụ trách', vai);
     const el = h('tr', {}, h('td', {}, v || h('b', {text: vai})), h('td', {}, n));
     el.lay = () => ({vai: v ? v.value.trim() : vai, nguoi: n.lay()});
     hangCong.append(el);

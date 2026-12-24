@@ -2,6 +2,8 @@
 // Máy giữ 1 cặp khoá riêng (không xuất được, nằm trong IndexedDB). Quản lý duyệt 1 lần:
 // trình duyệt quản lý niêm phong khoá link cho khoá công khai của máy này, máy chủ chỉ cất gói đã niêm phong.
 import * as C from './crypto.js';
+import {datIcon} from './fav.js';
+datIcon('BG', '#475569');
 // append/replaceChildren gốc biến null thành chữ "null": lọc bỏ giá trị rỗng
 for (const fn of ['append', 'prepend', 'replaceChildren']) {
   const goc = Element.prototype[fn];

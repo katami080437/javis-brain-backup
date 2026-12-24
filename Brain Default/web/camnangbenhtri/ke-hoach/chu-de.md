@@ -45,7 +45,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, NID
 - [x] Phương pháp khâu treo trĩ (Longo) -> khau-treo-tri-longo
 - [x] Khâu triệt mạch trĩ có Doppler (THD) -> khau-triet-mach-tri-doppler-thd
 - [x] Sau mổ trĩ bao lâu thì đi làm được -> sau-mo-tri-bao-lau-di-lam-duoc
-- [ ] Chăm sóc sau phẫu thuật trĩ tại nhà
+- [x] Chăm sóc sau phẫu thuật trĩ tại nhà -> cham-soc-sau-phau-thuat-tri-tai-nha
 - [ ] Đi ngoài sau mổ trĩ: làm sao bớt đau
 - [ ] Trĩ có tái phát sau điều trị không
 - [ ] Mẹo dân gian chữa trĩ: cái nào có cơ sở, cái nào nên tránh

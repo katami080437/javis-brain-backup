@@ -1040,5 +1040,27 @@
     "lam_sang": false,
     "rong": 1200,
     "cao": 900
+  },
+  "bia-cham-soc-sau-mo-tri-tai-nha": {
+    "title": "Bedroom Clean",
+    "tac_gia": "Burst",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/bedroom-clean-OE0F9BHXJQ",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 640
+  },
+  "nha-ve-sinh-hien-dai": {
+    "title": "Modern Bathroom",
+    "tac_gia": "Travel Adventures",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/modern-bathroom-F4CZ0LN5OO",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 1438
   }
 }

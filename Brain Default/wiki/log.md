@@ -261,3 +261,8 @@ Nhật ký thời gian (append-only). Mỗi entry: `## [YYYY-MM-DD] loại | ti�
 
 Đã tạo:
 - [[Quy trình đóng hồ sơ khách với soát phiếu bắt buộc tự động]]
+
+## [2026-12-24] ingest | tự học từ chat
+
+Đã tạo:
+- [[Sửa bản ghi đã gửi: ghi bản mới, giữ lịch sử]]

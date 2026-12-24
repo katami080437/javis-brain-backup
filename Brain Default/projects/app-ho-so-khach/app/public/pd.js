@@ -1,3 +1,5 @@
+import {datIcon} from './fav.js';
+datIcon('DP', '#b45309');
 // Trang duyệt phiếu cho trưởng bộ phận (link riêng, không đăng nhập). Chỉ thấy phiếu của link mình phụ trách.
 const $ = document.getElementById('pk');
 const token = location.pathname.split('/').pop();
