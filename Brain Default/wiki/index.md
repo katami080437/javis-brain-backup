@@ -76,3 +76,7 @@ Khi job phát hiện clip cần sửa (tô đỏ dòng)
 - [[Quy trình bảo vệ dữ liệu nhạy cảm trong app CSKH]] - Ba lớp bảo vệ: (1) **Nút Gọi/Zalo không hiện số** - nhân viên bấm nút để gọi/Zal
 - [[Quy trình đóng hồ sơ khách với soát phiếu bắt buộc tự động]] - Hồ sơ khách được đóng qua chuỗi: (1) lễ tân/tư vấn/điều dưỡng chụp ảnh phiếu khá
 - [[Sửa bản ghi đã gửi: ghi bản mới, giữ lịch sử]] - Khi sửa một bản ghi đã gửi, không ghi đè bản cũ: tạo bản sửa mới, giữ bản gốc, b
+- [[Hiển thị tồn kho mini cho lễ tân khi xuất sản phẩm]] - **Khi lễ tân xuất cho khách:**
+
+- Cạnh ô số lượng mỗi món có dòng "Kho mini còn
+- [[Lịch làm việc app: sau 19h chuyển sang ngày hôm sau]] - App lệnh tân định ngày làm việc theo quy tắc: **trước 19h = hôm đó, từ 19h = ngà

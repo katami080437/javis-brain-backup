@@ -395,8 +395,6 @@
 - [Nhân viên điền form bằng Telegram cá nhân](facts/nhan-vien-dien-form-qua-telegram-ca-nhan.md) - Chủ muốn mỗi nhân viên là một tài khoản, định danh bằng Telegram cá nhân; phần khoá cho kế toán, quản lý, CSKH cần xác minh
 - [Lương tháng tính trong app](facts/luong-thang-tinh-trong-app.md) - 24/12 chủ chốt đưa cả lương tháng vào app, kế toán chỉ đối chiếu
 - [Chặn ảnh mờ trên máy](facts/chan-anh-mo-tren-may.md) - ảnh mờ bị chặn hẳn ngay trên điện thoại, không dùng AI, ngưỡng NGUONG_NET=15
-- [Lễ tân đóng hồ sơ](facts/le-tan-dong-ho-so.md) - từ 24/12 lễ tân kiểm ảnh, trả lại ảnh lỗi, đủ 7 ảnh hồ sơ mới đóng
-- [Bot báo nhóm BÀN GIAO và BMCM](facts/bot-bao-phieu-tele.md) - tele, lễ tân báo BÀN GIAO; chuỗi tư vấn→điều dưỡng→lễ tân→CSKH báo BMCM; có tên, không SĐT
 - [Lễ tân xem được toàn bộ ảnh hồ sơ](facts/le-tan-xem-anh-ho-so-moi.md) - Chủ yêu cầu lễ tân xem mọi ảnh hồ sơ, thay quy tắc cũ chỉ cho xem ảnh của bộ phận mình
 - [Ảnh chụp quá xa: chủ chọn để sau](facts/chup-xa-anh-chua-lam.md) - Chủ chọn chưa làm cách xử lý ảnh chụp xa; hiện chỉ chặn ảnh mờ và lễ tân kiểm bằng mắt
 - [Vòng 2 tính doanh thu cho người chốt vòng 2](facts/vong-2-tinh-luong-cho-nguoi-chot.md) - Vòng 1 và vòng 2 tính lương riêng; ai chốt vòng 2 thì doanh thu vòng 2 tính cho người đó
@@ -414,3 +412,11 @@
 - [Kho mini lễ tân: danh sách 11 sản phẩm](facts/kho-mini-le-tan-danh-sach-11-san-pham.md) - Lễ tân cầm 11 sản phẩm riêng; bán trừ kho mini, không trừ kho tổng.
 - [Kho được tách: kho tổng + kho mini lễ tân](facts/kho-tach-tong-va-mini-le-tan.md) - Kho tổng chỉ bị trừ khi chuyển sang kho mini qua phiếu chuyển kho.
 - [Thu công nợ: nút riêng, bot báo nhóm BMCM](facts/thu-cong-no-co-nut-rieng-va-bot-bmcm.md) - Form tư vấn/điều dưỡng có nút 'Thu công nợ' ghi tiền, hình thức, ảnh bill; bot báo BMCM ngay.
+- [Kho mini trừ ngay lúc bán, trước khi lễ tân giao](facts/kho-mini-tru-ngay-ban-truoc-lay-hang.md) - Kho mini được trừ ngay khi điều dưỡng bán, không phải lúc lễ tân giao hàng
+- [App tính ngày làm việc từ 19h (sau 19h → ngày hôm sau)](facts/app-tinh-ngay-lam-viec-tu-19h.md) - App lệnh tân định ngày làm việc: trước 19h = hôm đó, từ 19h = ngày hôm sau
+- [Lỗi phiếu công gửi sau 19h: form vs server so ngày khác](facts/bug-phieu-cong-so-ngay-sai.md) - Form ghi ngày theo lịch làm việc (19h), server so theo ngày thường → chặn "chỉ được trong 7 ngày gần đây"
+- [TKT036 trên NHA anh đã tắt rồi](facts/tkt036-nha-da-tat-24-12.md) - Adset TKT036 (120253278397050551) trên NHA đã được tắt sau khi tiêu 2 ngày không ra SĐT.
+- [Giá SĐT 24/12 tăng lên 1,513,647](facts/gia-sdt-24-12-tang-1-51-trieu.md) - Hôm 24/12 (tính đến 23h15) giá SĐT tăng từ ~1,24tr hôm 23/12 lên 1,513,647, do SĐT giảm 10 số trong khi chi tiêu không giảm.
+- [P17 là TK đắt nhất với 1,900,321/SĐT ngày 24/12](facts/p17-tat-nhat-1-9-trieu-sdt-24-12.md) - Trong các TK chạy ads ngày 24/12, P17 có giá SĐT cao nhất (1,9tr/SĐT), nhóm mới được tăng sáng nay chưa ra SĐT.
+- [Test vùng trên Via 3 (24/12): kết quả ngược với dự đoán](facts/test-vung-via-3-tct033-23-12-ket-qua-nguoc.md) - Test tách vùng địa lý TKT033 bản 23/12 trên Via 3: nhóm 17 tỉnh xa ra 2 SĐT, nhóm Hà Nội ra 0 mess (ngược dự đoán).
+- [Hoài Nam 09 chưa tiêu đồng (3 bài test chưa lên)](facts/hoai-nam-09-chua-tieu-dong-24-12.md) - TK Hoài Nam 09 chưa tiêu đồng nào ngày 24/12, tức 3 bài test TKT004, TCA028, TKT035 chưa được lên.

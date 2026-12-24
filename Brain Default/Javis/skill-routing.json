@@ -3,7 +3,7 @@
  "skills": {
   "html-to-webcake": {
    "learned": [],
-   "shown": 87,
+   "shown": 88,
    "used": 0
   },
   "javis-builder": {
@@ -23,7 +23,7 @@
   },
   "query-wiki": {
    "learned": [],
-   "shown": 43,
+   "shown": 44,
    "used": 0
   },
   "lint-wiki": {
@@ -33,7 +33,7 @@
   },
   "ingest-source": {
    "learned": [],
-   "shown": 25,
+   "shown": 26,
    "used": 0
   },
   "deploy-cloudflare": {

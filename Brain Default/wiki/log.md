@@ -266,3 +266,13 @@ Nhật ký thời gian (append-only). Mỗi entry: `## [YYYY-MM-DD] loại | ti�
 
 Đã tạo:
 - [[Sửa bản ghi đã gửi: ghi bản mới, giữ lịch sử]]
+
+## [2026-12-24] ingest | tự học từ chat
+
+Đã tạo:
+- [[Hiển thị tồn kho mini cho lễ tân khi xuất sản phẩm]]
+
+## [2026-12-24] ingest | tự học từ chat
+
+Đã tạo:
+- [[Lịch làm việc app: sau 19h chuyển sang ngày hôm sau]]

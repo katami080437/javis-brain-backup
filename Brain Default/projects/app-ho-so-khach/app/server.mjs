@@ -1016,7 +1016,7 @@ function taoPhieuKho(req, body, nguoi, uid, nguon_ghi, link = null) {
     gv = gio(body.gio_vao); gr = gio(body.gio_ra); nb = str(body.nguoi_ban, 60)?.trim() || null;
     kiemNguoiTheoVai(cong, nb);
     if (/^\d{4}-\d{2}-\d{2}$/.test(String(body.ngay || ''))) {
-      const lech = (Date.parse(ngayVN()) - Date.parse(body.ngay)) / 864e5;
+      const lech = (Date.parse(ngayLam()) - Date.parse(body.ngay)) / 864e5;
       if (lech < 0 || lech > 7) throw new Loi(400, 'Ngày làm dịch vụ chỉ được trong 7 ngày gần đây');
       ngayChon = body.ngay;
     }
@@ -1273,14 +1273,16 @@ const TK_LOAI = ['Tái khám cắt chỉ', 'Tái khám làm hồng', 'Tái khám
 const BG_KIEU = ['text', 'dai', 'so', 'ngay', 'gio', 'chon', 'nhan_su', 'dv_chon'];
 // Danh mục dịch vụ để tư vấn / điều dưỡng TÍCH CHỌN (không tự viết). Nhóm quyết định cách tính công điều dưỡng sau này.
 const DV_DM_GOC = [
-  {nhom: 'Cô bé - Trong', ds: ['Thành âm đạo', 'Sa thành', 'Tạo gân', 'Siết cơ']},
-  {nhom: 'Cô bé - Ngoài', ds: ['Mũ', 'TSM', 'Môi bé', 'Dải cơ', 'Chuyển vạt', 'Gốc màng trinh']},
-  {nhom: 'Cô bé - Không tính trong/ngoài', ds: ['Căng da ML', 'Gai sinh dục', 'Điểm G', 'Cấy HA ML', 'PRP thành âm đạo', 'PRP cổ tử cung', 'Làm hồng', 'Đặt thuốc', 'Triệt lông']},
+  {nhom: 'Cô bé - Trong', ds: ['Làm lại thành âm đạo trên', 'Làm lại thành âm đạo dưới', 'Làm lại thành âm đạo 3-5cm', 'Tạo gân', 'Siết cơ']},
+  {nhom: 'Cô bé - Ngoài', ds: ['Mũ', 'TSM', 'Môi bé', 'Dải cơ', 'Chuyển vạt', 'Gốc màng trinh', 'Căng da ML']},
+  {nhom: 'Cô bé - Không tính trong/ngoài', ds: ['Điểm G', 'Cấy HA ML', 'Cấy HA Mu', 'Meso ML', 'Meso nhũ hoa', 'PRP thành âm đạo trên', 'PRP thành âm đạo dưới', 'PRP cổ tử cung', 'Làm hồng', 'Đặt thuốc', 'Triệt lông']},
   {nhom: 'Cô bé - Bệnh lý', ds: ['Nang naboth', 'U bã đậu', 'Nang nước', 'Nang tuyến bartholin', 'U thành âm đạo', 'Polyp cổ tử cung', 'Polyp thành âm đạo', 'U vú', 'Áp xe bartholin', 'Áp xe tầng sinh môn', 'Viêm âm đạo', 'Viêm cổ tử cung', 'Viêm lộ tuyến', 'Sùi mào gà', 'Cấy - tháo dụng cụ tử cung', 'Cấy - tháo tránh thai']},
+  {nhom: 'Cô bé - Phí dụng cụ', ds: ['Phí dụng cụ HIV', 'Phí dụng cụ VGB']},
   {nhom: 'Trĩ - Dịch vụ phẫu', ds: ['Laser trĩ vòng', 'SCT trĩ vòng', 'Laser trĩ hỗn hợp', 'SCT trĩ hỗn hợp', 'Laser theo búi trĩ', 'SCT theo búi trĩ', 'Xử lý triệt mạch', 'Tắc mạch', 'Cắt đốt búi trĩ cơ bản', 'Xử lý nứt kẽ hậu môn', 'Xử lý tạo hình hậu môn', 'Thắt cơ vòng']},
   {nhom: 'Trĩ - Bệnh lý', ds: ['Polyp hậu môn', 'Polyp trực tràng', 'U nhú']},
   {nhom: 'Trĩ - Nội khoa', ds: ['Phục hồi niêm mạc trực tràng', 'Xử lý huyết khối']},
-  {nhom: 'Bệnh truyền nhiễm', ds: ['Viêm gan B', 'HIV', 'Giang mai', 'Sùi mào gà hậu môn']}];
+  {nhom: 'Xét nghiệm', ds: ['Xn soi tươi', 'Xn Chlamydia', 'Xn lậu PCR', 'Xn HPV', 'Xn Thin', 'Xn tải lượng HIV', 'Xn giang mai', 'Giải phẫu bệnh']},
+  {nhom: 'Bệnh truyền nhiễm', ds: ['HIV', 'VGB', 'Giang mai', 'Sùi']}];
 function dvDm() { try { const m = JSON.parse(keyGet('dv_dm') || 'null'); if (Array.isArray(m) && m.length) return m; } catch {} return DV_DM_GOC; }
 // ô "Dịch vụ chốt" của tư vấn luôn là ô tích chọn theo danh mục (kể cả mẫu chủ đã sửa trước đó)
 const dvChonHoa = ds => (ds || []).map(f => f.id === 'dich_vu_chot' || /dich vu chot/.test(khongDauKho(f.nhan)) ? {...f, kieu: 'dv_chon', ds: undefined} : f);
