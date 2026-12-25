@@ -152,6 +152,8 @@ try {
     const n = (await kt.get('/api/kt/ngay?ngay=2026-01-01'));
     t('kế toán mở được trang đối chiếu', n.code === 200 && Array.isArray(n.j.ds));
     t('tele không mở được trang đối chiếu', [401, 403].includes((await tele.get('/api/kt/ngay?ngay=2026-01-01')).code));
+    t('kế toán mở được danh sách công nợ', (await kt.get('/api/kt/cong-no')).code === 200);
+    t('tele không mở được danh sách công nợ', [401, 403].includes((await tele.get('/api/kt/cong-no')).code));
     t('đánh dấu Lệch phải có lý do', (await kt.post('/api/kt/doi-chieu', {id: 1, tt: 'lech', ly_do: ''})).code === 400);
     const kq = await chu.post('/api/bg-ql/kt', {});
     t('chủ tạo được khoá kế toán (hoặc báo cần dữ liệu)', [200, 400].includes(kq.code));
@@ -426,6 +428,51 @@ try {
   const quaLon = moi.find(c => c.anh.length === 0);
   t('video quá 20MB không tải nhưng vẫn ghi chú lại', !!quaLon && (await C.moNiemPhong(quaLon.env, 'chu', privChu)).chu_thich.includes('quá lớn'));
 
+  console.log('12b2. Tài khoản Kho: nhập, xuất, tồn, cảnh báo');
+  {
+    const cs = C.taoCsalt(), d = await C.dauXuatMatKhau('tamKho1234', cs);
+    const rk = await chu2.post('/api/chu/users', {username: 'kho1', role: 'kho', ten_hien: 'Kho', csalt: cs, auth: d.auth});
+    t('tạo tài khoản kho', rk.j?.ok);
+    const kh = phien();
+    t('kho đăng nhập không cần 2FA', (await dangNhap(kh, 'kho1', 'tamKho1234')).r.j?.ok);
+    t('kho đổi mật khẩu lần đầu', (await doiMk(kh, 'tamKho1234', 'khoMoi12345', (await kh.get('/api/me')).j)).j?.ok);
+    const vtR = await kh.post('/api/kho/vt', {ten: 'Gạc thử kho', dvt: 'gói', nhom: 'Vật tư', toi_thieu: 5}); const vt = vtR.j;
+    t('kho thêm vật tư + mức tối thiểu', vt?.id > 0);
+    const px = 'data:image/jpeg;base64,' + Buffer.from('anh-vat-tu').toString('base64');
+    t('ảnh vật tư: dữ liệu bậy bị chặn', (await kh.post(`/api/kho/vt/${vt.id}/anh`, {nho: 'abc', lon: 'abc'})).code === 400);
+    const ra = (await kh.post(`/api/kho/vt/${vt.id}/anh`, {nho: px, lon: px})).j;
+    t('kho gắn ảnh vật tư', ra?.anh_v > 0);
+    t('danh sách kho có anh_v', (await kh.get('/api/kho')).j.vt.find(x => x.id === vt.id)?.anh_v === ra.anh_v);
+    const ga = await kh.get(`/api/kho/vt/${vt.id}/anh?c=lon`);
+    t('xem ảnh vật tư', ga.code === 200);
+    t('xoá ảnh vật tư', (await kh.post(`/api/kho/vt/${vt.id}/anh`, {xoa: true})).j?.ok && (await kh.get(`/api/kho/vt/${vt.id}/anh`)).code === 404);
+    t('kho không nhập bằng phiếu tay (phải có hoá đơn)', (await kh.post('/api/kho/phieu', {loai: 'nhap', dong: [{vt_id: vt.id, sl: 10}]})).code === 400);
+    const hdGoc = {ncc: 'NCC Test', so_hd: 'HD001', tien: '1500000', dong: [{vt_id: vt.id, sl: 10}]};
+    t('nhập thiếu ảnh hoá đơn bị chặn', (await kh.post('/api/kho/nhap-hd', hdGoc)).code === 400);
+    t('nhập thiếu số hoá đơn bị chặn', (await kh.post('/api/kho/nhap-hd', {...hdGoc, so_hd: '', hd: [{gia: 1}]})).code === 400);
+    t('nhập chưa tích món bị chặn', (await kh.post('/api/kho/nhap-hd', {...hdGoc, dong: [], hd: [{gia: 1}]})).code === 400);
+    const nk = (await kh.post('/api/kho/nhap-hd', {...hdGoc, hd: [{gia: 1}]})).j;
+    t('kho nhập theo hoá đơn (chưa có bill)', /^NK\d+/.test(nk?.so || '') && nk.so_mon === 1);
+    const dsNk = (await kh.get('/api/kho/nhap-hd')).j;
+    t('phiếu nhập hiện chưa có bill', dsNk?.ds?.[0]?.so === nk.so && dsNk.ds[0].so_bill === 0 && dsNk.chua_bill >= 1 && dsNk.ds[0].dong[0].sl === 10);
+    t('gắn bill sau', (await kh.post(`/api/kho/nhap-hd/${nk.id}/bill`, {bill: [{gia: 2}]})).j?.so_bill === 1);
+    t('kho không mở được ảnh hoá đơn', (await kh.get(`/api/kho/nhap-hd/${nk.id}/tep`)).code === 403);
+    t('chủ lấy được ảnh bill', (await chu2.get(`/api/kho/nhap-hd/${nk.id}/tep?loai=bill`)).j?.ds?.[0]?.gia === 2);
+    const nk2 = (await kh.post('/api/kho/nhap-hd', {...hdGoc, so_hd: 'HD002', dong: [{vt_id: vt.id, sl: 4}], hd: [{gia: 1}]})).j;
+    t('huỷ phiếu nhập trừ lại tồn', (await kh.post(`/api/kho/nhap-hd/${nk2.id}/huy`, {ly_do: 'nhập nhầm'})).j?.ok);
+    t('vật tư có mục', (await kh.get('/api/kho')).j?.vt?.find(v => v.id === vt.id)?.muc === 'vat_tu');
+    t('kho lập phiếu xuất', (await kh.post('/api/kho/phieu', {loai: 'ban', dong: [{vt_id: vt.id, sl: 7}]})).j?.so_dong === 1);
+    const ton = (await kh.get('/api/kho')).j;
+    t('kho xem tồn kho tổng', ton?.vt?.find(v => v.id === vt.id)?.ton === 3);
+    const cb = (await kh.get('/api/kho/canh-bao')).j;
+    t('cảnh báo thấy món dưới mức tối thiểu', !!cb?.thieu?.find(x => x.k === 't:' + vt.id && x.con === 3));
+    t('kho lưu cài đặt cảnh báo', (await kh.post('/api/kho/canh-bao', {bat: true, nhom: '-1001234567890', mini_pt: 20})).j?.ok && (await kh.get('/api/kho/canh-bao')).j.mini_pt === 20);
+    t('id nhóm sai bị chặn', (await kh.post('/api/kho/canh-bao', {bat: true, nhom: 'abc', mini_pt: 20})).code === 400);
+    t('kho không xem tin nhóm kho (mã hoá)', (await kh.get('/api/kho/tin')).code !== 200);
+    t('kho không xem bảng công', (await kh.get('/api/kho/cong')).code !== 200);
+    await chu2.post('/api/kho/canh-bao', {bat: true, nhom: '', mini_pt: 30});
+  }
+
   console.log('12c. Tài khoản Quản lý: chỉ tra cứu, xuất');
   {
     const cs = C.taoCsalt(), d = await C.dauXuatMatKhau('tamQL1234', cs);
@@ -668,6 +715,15 @@ try {
     t('bot đọc tin nhập kho', await doi(async () => await tonTen('Dung dịch vệ sinh') === ddvs0 + 19));
     const kk = (await chu2.post('/api/kho/kiem-ke', {dong: [{vt_id: gac.id, thuc_te: 98}]})).j;
     t('kiểm kê ghi lệch', kk.ds[0].lech === -2 && await ton(gac.id) === 98);
+    const kk0 = (await chu2.post('/api/kho/kiem-ke', {dong: [{vt_id: gac.id, thuc_te: '0'}]})).j;
+    t('kiểm kê ghi được số 0 (hết hàng)', kk0.ds[0].thuc_te === 0 && await ton(gac.id) === 0);
+    await chu2.post('/api/kho/kiem-ke', {dong: [{vt_id: gac.id, thuc_te: 98}]});
+    const ttm = (await chu2.post('/api/kho/toi-thieu', {ds: [{id: gac.id, toi: '5,5'}]})).j;
+    t('đặt mức tối thiểu cả loạt', ttm?.n === 1 && (await chu2.get('/api/kho')).j.vt.find(x => x.id === gac.id)?.toi_thieu === 5.5);
+    t('mức tối thiểu âm bị chặn', (await chu2.post('/api/kho/toi-thieu', {ds: [{id: gac.id, toi: '-1'}]})).code === 400);
+    await chu2.post('/api/kho/toi-thieu', {ds: [{id: gac.id, toi: ''}]});
+    const vtAll = (await chu2.get('/api/kho')).j.vt;
+    t('Thụt tách thành Thụt nhỏ và Thụt to', !vtAll.some(x => x.ten === 'Thụt') && vtAll.some(x => x.ten === 'Thụt nhỏ' && x.nhom === 'Bán') && vtAll.some(x => x.ten === 'Thụt to' && x.nhom === 'Bán'));
     // ---- form bàn giao qua link (tele -> tư vấn) ----
     {
       const nv = phien();
@@ -776,11 +832,14 @@ try {
       const bil = async () => [await C.niemPhong({src: 'x'}, {chu: pubs.chu})];
       const nb = await nv.post('/api/bg/' + ldv.token, {nguoi: 'Lan', ma_kh: 'KH77063', co_tien: 1, con_no: 1, hen_thu: '2026-12-28', bill: await bil(), env: await C.niemPhong(ndD, {chu: pubs.chu}), env_k: await maK(ndD)});
       const nct = (await nv.get('/api/bg/' + ldv.token)).j.cho_thu.find(x => x.id === nb.j.id);
+      { const cn = (await chu2.get('/api/kt/cong-no')).j.ds;
+        t('công nợ có khách chưa bill và khách còn nợ', cn.some(x => x.id === kb.j.id && !x.con_no) && cn.some(x => x.id === nb.j.id && x.con_no === 1 && x.hen_thu === '2026-12-28')); }
       t('thu 1 phần có bill nhưng còn nợ vẫn nằm chờ thu, giữ ngày hẹn', nb.j?.ok && nct?.con_no === 1 && nct.hen_thu === '2026-12-28' && nct.co_bill === 1);
       const tn1 = await nv.post('/api/bg/' + ldv.token + '/da-thu', {id: nb.j.id, nguoi: 'Lan', het_no: false, hen_thu: '2027-01-05', env: await C.niemPhong({}, {chu: pubs.chu}), env_k: await maK({a: 1}), tep: await bil()});
       const nct2 = (await nv.get('/api/bg/' + ldv.token)).j.cho_thu.find(x => x.id === nb.j.id);
       t('trả thêm nhưng chưa hết nợ: vẫn chờ, đổi ngày hẹn, có nội dung lần thu', tn1.j?.ok && tn1.j.het_no === false && nct2?.hen_thu === '2027-01-05' && !!nct2.da_thu_k);
       const tn2 = await nv.post('/api/bg/' + ldv.token + '/da-thu', {id: nb.j.id, nguoi: 'Lan', het_no: true, env: await C.niemPhong({}, {chu: pubs.chu}), env_k: await maK({}), tep: await bil()});
+      t('thu hết nợ thì rời danh sách công nợ', !(await chu2.get('/api/kt/cong-no')).j.ds.some(x => x.id === nb.j.id));
       t('thu nốt hết nợ thì rời danh sách chờ', tn2.j?.ok && !(await nv.get('/api/bg/' + ldv.token)).j.cho_thu.some(x => x.id === nb.j.id));
       t('link tele thấy kết quả tư vấn của khách mình', !!(await nv.get('/api/bg/' + lt2.token)).j.tele[0]?.dv?.env_k);
       { const r = (await globalThis.__cs1.s.post('/api/bg/' + globalThis.__tokCs + '/tim', {ma: 'KH77001'})).j;
@@ -894,6 +953,12 @@ try {
       t('tạo link điều dưỡng', ldd.tao === 1 && lDd?.vai === 'dd');
       const fdd = (await nv.get('/api/bg/' + lDd.token)).j;
       t('link điều dưỡng thấy khách và danh mục sản phẩm bán', fdd.vai === 'dd' && fdd.tele.length >= 1 && fdd.kho_vt.some(v => v.id === (spGel.id || spGel.vt?.id)));
+      { const gid = fdd.kho_vt.find(v => v.ten === 'Gel thử DD').id, png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+        const up = (await chu2.post(`/api/kho/vt/${gid}/anh`, {nho: png, lon: png})).j;
+        const f2 = (await nv.get('/api/bg/' + lDd.token)).j;
+        t('form điều dưỡng thấy ảnh sản phẩm', up?.anh_v > 0 && f2.kho_vt.find(v => v.id === gid)?.anh_v === up.anh_v);
+        t('link bàn giao tải được ảnh sản phẩm', (await nv.get(`/api/bg/${lDd.token}/vt-anh/${gid}?c=lon`)).code === 200);
+        t('link sai không tải được ảnh', (await nv.get(`/api/bg/saitoken123/vt-anh/${gid}`)).code >= 400); }
       const gelId = fdd.kho_vt.find(v => v.ten === 'Gel thử DD').id, chaDd = fdd.tele.find(x => x.buoc === 'tele');
       const ndDd = async (muc) => ({env: await C.niemPhong({ma_kh: 'KH77001', muc}, {chu: pubs.chu}), env_k: await maK({ma_kh: 'KH77001', muc})});
       const guiDd = async (muc, x = {}) => nv.post('/api/bg/' + lDd.token, {nguoi: 'ĐD Thu', ma_kh: 'KH77001', cha_id: chaDd.id, muc, ...(await ndDd(muc)), ...x});

@@ -137,7 +137,11 @@ input.big{font-size:18px;padding:14px 16px;border-radius:12px;border:2px solid v
 
 .kho-nav{display:flex;flex-wrap:wrap;gap:6px}.kho-nav .btn{margin-top:4px}
 .kho-bang tr.kho-dong,tr.kho-dong{cursor:pointer}tr.kho-dong:hover{background:#f5f8fa}
-.kho-nhom td{background:#eef2f5;font-weight:600;font-size:13px;color:#3d4753}
+.kho-nhom td{background:none;padding:10px 0 4px;border:0}
+.kho-nhom-nhan .dinh{position:sticky;left:12px}
+.kho-bang tr.kho-dong td:first-child,.kho-bang thead th:first-child{position:sticky;left:0;z-index:1;box-shadow:2px 0 4px -2px rgba(0,0,0,.15)}
+.kho-bang tr.kho-dong td:first-child{background:#fff;min-width:150px;max-width:190px}
+.kho-nhom-nhan{background:linear-gradient(90deg,#1565c0,#42a5f5);color:#fff;font-weight:700;font-size:13px;letter-spacing:.3px;text-transform:uppercase;padding:7px 12px;border-radius:8px;box-shadow:0 1px 3px rgba(21,101,192,.25)}
 tr.am td.ton{color:#b42318;font-weight:700}tr.het td.ton{color:#b45309;font-weight:700}
 td.ton{font-weight:600}
 .kho-huy{opacity:.5;text-decoration:line-through}
@@ -240,3 +244,37 @@ body.rong main{max-width:1480px}
 .dx-chi{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:10px;border:1px dashed #94a3b8;border-radius:8px}
 .dx-so{font-size:26px;font-weight:700}
 .dx-dong .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#e2e8f0;font-weight:600}
+.an-file{display:none}
+.kho-sl{width:80px;max-width:100%}
+.kho-chon td{background:#eef8f0}
+.kho-hd{border:1px solid #e3e6ea;border-radius:10px;padding:10px 12px;margin:8px 0}
+.kho-hd .kho-nav{align-items:center;margin-top:6px}
+.kho-tep img{max-width:100%;border-radius:8px;margin-top:8px}
+.tag-ok{color:#18794e;font-weight:600;font-size:.9em}
+.tag-thieu{color:#c0392b;font-weight:600;font-size:.9em}
+.kho-tich .tbl{max-height:60vh;overflow:auto}.kho-tich.gon .tbl{max-height:320px}
+.vt-o{display:inline-flex;align-items:center;gap:8px}
+.vt-anh{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;cursor:zoom-in;background:#eef2f5;border:1px solid #dde3e8;display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;color:#7a8a99}
+.vt-anh.to{width:64px;height:64px;font-size:22px}
+.vt-anh.trong{cursor:default}.vt-anh.them{cursor:pointer;border:1.5px dashed #64a8ef;background:#e8f2fd;color:#1565c0;font-size:18px}
+.vt-lon{position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.vt-lon img{max-width:100%;max-height:72vh;border-radius:10px;background:#fff;object-fit:contain}
+.vt-lon .ten{color:#fff;font-weight:600;font-size:17px;text-align:center}
+/* Bảng tồn kho: số căn giữa thẳng tiêu đề, kẻ cột dọc, sọc nhẹ xen kẽ */
+.kho-bang{border-collapse:collapse;width:100%}
+.kho-bang thead th{text-align:center;vertical-align:middle;border:1px solid #dfe5ec;background:#f3f6fa;white-space:normal}
+.kho-bang thead th:first-child{text-align:left}
+.kho-bang tr.kho-dong td{border:1px solid #e6ebf1}
+.kho-bang tr.kho-dong td.n{text-align:center;min-width:84px;font-variant-numeric:tabular-nums}
+.kho-bang tr.kho-dong:nth-child(even) td{background:#fafcfe}
+.kho-bang tr.kho-dong:hover td{background:#eef5fd}
+/* Bảng tích món: ô số lượng căn giữa cột; điện thoại thu gọn để không bị cắt cột SL */
+.kho-tich .kho-bang tr.kho-dong td:last-child{text-align:center}
+.kho-sl{text-align:center}
+.kho-tich .kho-sl{width:90px}
+@media(max-width:560px){
+  .kho-bang th,.kho-bang tr.kho-dong td{padding:6px 5px}
+  .kho-bang tr.kho-dong td:first-child{min-width:0;max-width:170px}
+  .kho-bang tr.kho-dong td.n{min-width:46px}
+  .kho-tich .kho-sl{width:58px;padding:6px 4px}
+}

@@ -22,7 +22,7 @@ const h = (tag, props, ...kids) => {
   for (const [k, v] of Object.entries(props || {})) {
     if (v == null || v === false) continue;
     if (k === 'class') el.className = v; else if (k === 'text') el.textContent = v;
-    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v === true ? '' : v);
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else (k === 'style' ? el.style.cssText = v : el.setAttribute(k, v === true ? '' : v));
   }
   for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c instanceof Node ? c : String(c));
   return el;
@@ -36,6 +36,25 @@ const api = async (method, duoi, body) => {
   if (!r.ok) { const e = new Error(j.loi || 'Lỗi ' + r.status); e.code = r.status; throw e; }
   return j;
 };
+// Ảnh sản phẩm/vật tư của kho: tải kèm header Telegram nên dùng fetch + blob; bấm ảnh nhỏ thì phóng to
+const ANH_VT = new Map();
+const taiAnhVt = (id, v, lon) => { const k = `${id}:${v}:${lon ? 1 : 0}`;
+  if (!ANH_VT.has(k)) ANH_VT.set(k, fetch(`/api/bg/${encodeURIComponent(token)}/vt-anh/${id}?v=${v}${lon ? '&c=lon' : ''}`, {headers: TG_INIT ? {'x-tg': TG_INIT} : {}}).then(r => r.ok ? r.blob() : Promise.reject()).then(b => URL.createObjectURL(b)));
+  return ANH_VT.get(k); };
+function anhVt(v) {
+  const id = v?.vt_id ?? v?.id;
+  if (!v || !id || !v.anh_v) return h('span', {class: 'vt-anh trong', text: String(v?.ten || '?').trim().charAt(0).toUpperCase()});
+  const img = h('img', {class: 'vt-anh', alt: '', title: 'Bấm để phóng to'});
+  taiAnhVt(id, v.anh_v).then(u => { img.src = u; }, () => {});
+  img.addEventListener('click', e => {
+    e.preventDefault(); e.stopPropagation();
+    const lon = h('img', {alt: ''}), dong = () => lop.remove();
+    const lop = h('div', {class: 'vt-lon', onclick: ev => { if (ev.target === lop) dong(); }}, lon, h('div', {class: 'ten', text: (v.ten || '') + (v.dvt ? ` (${v.dvt})` : '')}), h('button', {type: 'button', class: 'btn phu', text: 'Đóng', onclick: dong}));
+    taiAnhVt(id, v.anh_v, true).then(u => { lon.src = u; }, () => { lon.replaceWith(h('div', {class: 'ten', text: 'Không tải được ảnh'})); });
+    document.body.append(lop);
+  });
+  return img;
+}
 const gioVN = t => new Date(t).toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit', hour12: false});
 const ngayDep = d => d.split('-').reverse().join('/');
 const te = new TextEncoder(), td = new TextDecoder();
@@ -359,7 +378,7 @@ async function mo() {
   // điều dưỡng: form riêng (upsale, bán sản phẩm, tái khám)
   if (dl.vai === 'dd') {
     for (const x of dl.dd_rieng || []) await moDv(x);
-    return (await import('./bg-dd.js')).moDd({$, h, api, C, pub, niemKt, dl, giaiK, maHoaK, oTruong, giaTri, lay, soTien, vnd, soNo, ketQuaDv, trangThaiThu, tepThanhSrc, gioVN, ngayDep, ngayNgan, khongDau, veTruong, ddTom});
+    return (await import('./bg-dd.js')).moDd({$, h, anhVt, api, C, pub, niemKt, dl, giaiK, maHoaK, oTruong, giaTri, lay, soTien, vnd, soNo, ketQuaDv, trangThaiThu, tepThanhSrc, gioVN, ngayDep, ngayNgan, khongDau, veTruong, ddTom});
   }
 
   const oTen = h('input', {type: 'text', list: 'bg-ns', autocomplete: 'name', placeholder: 'Họ và tên', value: localStorage.getItem('bg_ten') || ''});
@@ -613,7 +632,7 @@ async function mo() {
     nut.onclick = () => {
       const o2 = con.map(m => { const km = timMini(m.ten), ton = km ? Math.max(0, (Number(km.ton) || 0) + choGiao(km.ten)) : m.sl; return {m, i: h('input', {type: 'number', min: 0, max: m.sl, value: Math.min(m.sl, ton), style: 'width:4em'})}; });
       const xn = h('button', {type: 'button', text: 'Xác nhận đã giao'});
-      const khung = h('div', {class: 'bg-kq'}, h('div', {class: 'm', text: 'Số đã giao cho khách (thiếu hàng thì sửa số xuống):'}), o2.map(r => { const km = timMini(r.m.ten), ton = km ? (Number(km.ton) || 0) + choGiao(km.ten) : null; return h('div', {}, r.m.ten + ' (cần ' + r.m.sl + '): ', r.i, ' ', ton === null ? h('span', {class: 'm', text: 'không có trong kho mini'}) : h('span', {style: 'font-weight:600;color:' + (ton < r.m.sl ? '#c0392b' : '#1e8449'), text: 'Kho mini còn ' + ton + (km.dvt ? ' ' + km.dvt : '') + (ton < r.m.sl ? ' (không đủ)' : '')})); }), xn);
+      const khung = h('div', {class: 'bg-kq'}, h('div', {class: 'm', text: 'Số đã giao cho khách (thiếu hàng thì sửa số xuống):'}), o2.map(r => { const km = timMini(r.m.ten), ton = km ? (Number(km.ton) || 0) + choGiao(km.ten) : null; return h('div', {class: 'vt-o'}, anhVt(km || {ten: r.m.ten}), r.m.ten + ' (cần ' + r.m.sl + '): ', r.i, ' ', ton === null ? h('span', {class: 'm', text: 'không có trong kho mini'}) : h('span', {style: 'font-weight:600;color:' + (ton < r.m.sl ? '#c0392b' : '#1e8449'), text: 'Kho mini còn ' + ton + (km.dvt ? ' ' + km.dvt : '') + (ton < r.m.sl ? ' (không đủ)' : '')})); }), xn);
       nut.replaceWith(khung);
       xn.onclick = async () => {
         const nguoi = oTen.value.trim();
@@ -642,7 +661,7 @@ async function mo() {
   const theKhoMini = () => { const ds = dl.kho_mini || []; if (!ds.length) return null;
     const so = n => (Math.round(n * 100) / 100).toLocaleString('vi-VN');
     return [h('h2', {text: 'Kho mini lễ tân đang cầm'}), h('p', {class: 'm', text: 'Số trên sổ: kho chuyển sang cộng vào, điều dưỡng bán thì trừ. Đếm thấy lệch thì báo kho để kiểm kê.'}),
-      ds.map(v => { const cg = choGiao(v.ten), ke = (Number(v.ton) || 0) + cg; return h('div', {class: ke <= 0 ? 'loi' : 'bg-kq', text: `${v.ten}: còn ${so(ke)}${v.dvt ? ' ' + v.dvt : ''}${cg ? ` (trong đó ${so(cg)} đã bán, chờ giao khách)` : ''}${v.dm != null && ke < v.dm ? ` · định mức ${so(v.dm)}, cần bù ${so(v.dm - ke)}` : ''}`}); })];
+      ds.map(v => { const cg = choGiao(v.ten), ke = (Number(v.ton) || 0) + cg; return h('div', {class: (ke <= 0 ? 'loi' : 'bg-kq') + ' vt-o'}, anhVt(v), h('span', {text: `${v.ten}: còn ${so(ke)}${v.dvt ? ' ' + v.dvt : ''}${cg ? ` (trong đó ${so(cg)} đã bán, chờ giao khách)` : ''}${v.dm != null && ke < v.dm ? ` · định mức ${so(v.dm)}, cần bù ${so(v.dm - ke)}` : ''}`})); })];
   };
   // ---- CSKH: khách chờ nhận + khách của tôi ----
   const csCho = [], csCuaToi = [];

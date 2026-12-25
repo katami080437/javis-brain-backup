@@ -434,3 +434,7 @@
 - [Đề xuất thu chi chung và quỹ lễ tân 5 triệu](facts/quy-trinh-de-xuat-thu-chi-va-quy-le-tan-5tr.md) - 25/12/2026: chủ cần mục đề xuất thu chi cho mọi phòng và quỹ chi nhanh 5 triệu cho lễ tân
 - [Đề xuất nằm trong form từng nhân sự, không phát nhiều link rời](facts/de-xuat-nam-trong-form-nhan-su.md) - Đề xuất là tab trong form mỗi nhân sự, có 3 loại: thu chi, thưởng phạt, công việc
 - [Đề xuất báo quản lý và trả kết quả qua bot Telegram nhắn riêng](facts/bao-de-xuat-qua-bot-telegram-rieng.md) - Đề xuất mới báo riêng cho quản lý; duyệt hoặc từ chối thì bot nhắn riêng cho người gửi
+- [Tin báo đề xuất qua bot bỏ dòng 'Duyệt tại web'](facts/tin-bao-de-xuat-bo-dong-duyet-tai-web.md) - Chủ bỏ dòng hướng dẫn duyệt tại hs.byetri.vn khỏi tin bot báo đề xuất mới
+- [Hoãn máy dự phòng và Drive đến khi app chạy ổn](facts/hoan-may-du-phong-va-drive-den-khi-app-chay-on.md) - Chủ chọn hoàn thiện và chạy thử app trước, máy dự phòng VPS và kết nối Drive làm sau
+- [Kế toán cần tab danh sách công nợ](facts/ke-toan-co-tab-cong-no.md) - Chủ muốn tài khoản kế toán có tab liệt kê khách còn phải thu
+- [Tách món Thụt thành Thụt nhỏ và Thụt to](facts/tach-thut-nho-thut-to.md) - Món Thụt cũ đổi thành Thụt nhỏ giữ tồn 186; Thụt to là món mới tồn 0

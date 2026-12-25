@@ -2,7 +2,7 @@
 // Nội dung, tên khách, số tiền mã hoá trên máy như form bàn giao; máy chủ chỉ biết mã vật tư + số lượng để trừ kho.
 import {khoiKy, theBoSung} from './bg-ky.js';
 export async function moDd(c) {
-  const {$, h, api, C, pub, niemKt, dl, giaiK, maHoaK, oTruong, giaTri, lay, soTien, vnd, ketQuaDv, trangThaiThu, tepThanhSrc, gioVN, ngayDep, ngayNgan, khongDau, veTruong, ddTom} = c;
+  const {$, h, anhVt, api, C, pub, niemKt, dl, giaiK, maHoaK, oTruong, giaTri, lay, soTien, vnd, ketQuaDv, trangThaiThu, tepThanhSrc, gioVN, ngayDep, ngayNgan, khongDau, veTruong, ddTom} = c;
   const MUC = {upsale: 'Bán dịch vụ', san_pham: 'Bán sản phẩm', tai_kham: 'Tái khám', ...(dl.cong ? {cong: 'Phiếu công mổ / dịch vụ'} : {})};
   const loiDs = (tb, ds) => { tb.replaceChildren(h('div', {class: 'loi'}, h('b', {text: `Chưa gửi được, còn ${ds.length} lỗi:`}), ds.map(t => h('div', {text: '- ' + t})))); tb.scrollIntoView({block: 'center', behavior: 'smooth'}); };
   const ddNgan = d => [MUC[d.muc] || 'Điều dưỡng', d.nguoi, gioVN(d.luc), lay(d.nd, 'dich vu upsale', 'dich vu ban', 'dich vu da tu van') || (d.muc === 'san_pham' ? lay(d.nd, 'san pham') : ''), lay(d.nd, 'ket qua')].filter(Boolean).join(' · ');
@@ -112,7 +112,7 @@ export async function moDd(c) {
     const chiTiet = h('div', {class: 'hai', hidden: true}, h('div', {}, h('label', {class: 'o', text: `Số lượng${v.dvt ? ' (' + v.dvt + ')' : ''}`}), sl), h('div', {}, h('label', {class: 'o', text: 'Thành tiền (đồng)'}), gia));
     tich.addEventListener('change', () => { chiTiet.hidden = !tich.checked; tinhTongSp(); });
     dongSp.push({v, tich, sl, gia, tt});
-    vungSp.append(h('div', {class: 'bg-tele'}, h('label', {class: 'o', for: 'sp_' + v.id}, tich, ' ' + v.ten), chiTiet, tt));
+    vungSp.append(h('div', {class: 'bg-tele'}, h('label', {class: 'o vt-o', for: 'sp_' + v.id}, tich, anhVt(v), v.ten), chiTiet, tt));
   }
   const khoiSp = h('div', {}, h('label', {class: 'o'}, 'Sản phẩm bán (tích sản phẩm khách mua)', h('span', {class: 'bat', text: ' *'})),
     dongSp.length ? vungSp : h('div', {class: 'loi', text: 'Kho chưa có danh mục sản phẩm bán. Báo quản lý thêm ở mục Kho (nhóm "Bán").'}),
@@ -149,11 +149,11 @@ export async function moDd(c) {
   for (const v of cm?.vai || []) motCong(v);
   if (cm) { motCong(''); }
   const themVt = x => { const sl = h('input', {inputmode: 'decimal', placeholder: '0'}); dongVt.push({vt_id: x.vt_id ?? x.id, sl});
-    return h('div', {class: 'mon'}, h('span', {class: 'ten', text: x.ten + (x.dvt ? ` (${x.dvt})` : '')}), sl); };
+    return h('div', {class: 'mon'}, h('span', {class: 'ten vt-o'}, anhVt(x), x.ten + (x.dvt ? ` (${x.dvt})` : '')), sl); };
   const timVt = h('input', {type: 'search', placeholder: 'Vật tư khác: gõ tên để thêm...'}), kqVt = h('div', {});
   timVt.addEventListener('input', () => { const t = khongDau(timVt.value.trim());
     kqVt.replaceChildren(...(t.length < 2 ? [] : (cm?.vt_khac || []).filter(v => khongDau(v.ten).includes(t)).slice(0, 8).map(v =>
-      h('div', {class: 'mon'}, h('span', {class: 'ten', text: v.ten}), h('button', {type: 'button', class: 'btn phu', text: 'Thêm', onclick: () => { vungVtThem.append(themVt(v)); timVt.value = ''; kqVt.replaceChildren(); }}))))); });
+      h('div', {class: 'mon'}, h('span', {class: 'ten vt-o'}, anhVt(v), v.ten), h('button', {type: 'button', class: 'btn phu', text: 'Thêm', onclick: () => { vungVtThem.append(themVt(v)); timVt.value = ''; kqVt.replaceChildren(); }}))))); });
   const khoiCong = cm ? h('div', {},
     oDvLamO.khoi,
     h('div', {class: 'hai'}, h('div', {}, h('label', {class: 'o', text: 'Giờ vào'}), oVao), h('div', {}, h('label', {class: 'o', text: 'Giờ ra'}), oRa)),
