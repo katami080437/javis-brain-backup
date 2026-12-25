@@ -47,7 +47,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, NID
 - [x] Sau mổ trĩ bao lâu thì đi làm được -> sau-mo-tri-bao-lau-di-lam-duoc
 - [x] Chăm sóc sau phẫu thuật trĩ tại nhà -> cham-soc-sau-phau-thuat-tri-tai-nha
 - [x] Đi ngoài sau mổ trĩ: làm sao bớt đau -> di-ngoai-sau-mo-tri-lam-sao-bot-dau
-- [ ] Trĩ có tái phát sau điều trị không
+- [x] Trĩ có tái phát sau điều trị không -> tri-co-tai-phat-sau-dieu-tri-khong
 - [ ] Mẹo dân gian chữa trĩ: cái nào có cơ sở, cái nào nên tránh
 - [ ] Câu hỏi nên hỏi bác sĩ trước khi điều trị trĩ
 

@@ -420,3 +420,17 @@
 - [P17 là TK đắt nhất với 1,900,321/SĐT ngày 24/12](facts/p17-tat-nhat-1-9-trieu-sdt-24-12.md) - Trong các TK chạy ads ngày 24/12, P17 có giá SĐT cao nhất (1,9tr/SĐT), nhóm mới được tăng sáng nay chưa ra SĐT.
 - [Test vùng trên Via 3 (24/12): kết quả ngược với dự đoán](facts/test-vung-via-3-tct033-23-12-ket-qua-nguoc.md) - Test tách vùng địa lý TKT033 bản 23/12 trên Via 3: nhóm 17 tỉnh xa ra 2 SĐT, nhóm Hà Nội ra 0 mess (ngược dự đoán).
 - [Hoài Nam 09 chưa tiêu đồng (3 bài test chưa lên)](facts/hoai-nam-09-chua-tieu-dong-24-12.md) - TK Hoài Nam 09 chưa tiêu đồng nào ngày 24/12, tức 3 bài test TKT004, TCA028, TKT035 chưa được lên.
+- [Mọi form bán phải có ô Kết quả để lưu log, kể cả không chốt](facts/moi-form-ban-co-ket-qua-bat-buoc.md) - Form tư vấn và điều dưỡng bắt buộc chọn kết quả; không chốt vẫn lưu log dịch vụ, sản phẩm đã tư vấn
+- [Trừ tiền cọc - khám là ô nhập riêng ngay trên Tổng tiền dịch vụ](facts/tru-tien-coc-kham-o-rieng-tren-tong.md) - Tư vấn tự điền số tiền cọc hoặc phí khám đã thu ở lễ tân, Tổng tự tính lại
+- [Form nhân viên phải đơn giản, việc nặng để máy tự làm](facts/nhan-vien-form-don-gian-tu-dong.md) - Chủ không muốn nhân viên phải bấm thêm bước hay chờ khi gửi tệp
+- [Video nặng nén 480p trên máy nhân viên trước khi gửi](facts/video-nen-480p-tren-may-nhan-vien.md) - Chủ chọn nén 480p; nơi lưu video vẫn chưa chốt
+- [Không dùng chữ 'upsale' trên form, chỉ gọi là Vòng 2](facts/bo-chu-upsale-goi-vong-2.md) - Chủ yêu cầu mọi chỗ nhân viên và chủ thấy chỉ ghi 'Vòng 2'
+- [Vòng 2 của tư vấn có đủ chức năng như vòng 1](facts/vong-2-du-chuc-nang-nhu-vong-1.md) - Vòng 2 cũng có thu nợ, cọc, ghi chú như vòng 1
+- [Tư vấn chốt được khách thì báo nhóm bàn giao cho tele](facts/chot-khach-bao-nhom-ban-giao.md) - Khi tư vấn chốt khách, tin báo cũng vào nhóm bàn giao để tele nắm
+- [Nhóm form tư vấn 'Bệnh lý - Giảm đau' thay 'Bệnh truyền nhiễm'](facts/nhom-form-benh-ly-giam-dau.md) - Đổi tên nhóm dịch vụ và thêm mục Giảm đau (25/12/2026)
+- [Ẩn Thuốc tan bầm, Thuốc muối, Tụ huyết khỏi danh sách bán của điều dưỡng](facts/an-3-san-pham-khoi-danh-sach-ban-dieu-duong.md) - Chủ bảo bỏ 3 món thuốc khỏi danh sách bán điều dưỡng (25/12/2026), chỉ ẩn, không xoá lịch sử
+- [Tin báo nhóm T-C phải ghi luôn số tiền đã thu](facts/tin-bao-nhom-tc-kem-so-tien-da-thu.md) - Chủ muốn tin báo nhóm T-C ghi số tiền đã thu, không chỉ báo có bill (25/12/2026)
+- [Bỏ chữ Thuốc ở Tan bầm và Muối](facts/ten-mon-tan-bam-muoi-bo-thuoc.md) - 25/12/2026: chủ đổi tên hai món thành Tan bầm và Muối, chỉ Tụ huyết bị ẩn
+- [Đề xuất thu chi chung và quỹ lễ tân 5 triệu](facts/quy-trinh-de-xuat-thu-chi-va-quy-le-tan-5tr.md) - 25/12/2026: chủ cần mục đề xuất thu chi cho mọi phòng và quỹ chi nhanh 5 triệu cho lễ tân
+- [Đề xuất nằm trong form từng nhân sự, không phát nhiều link rời](facts/de-xuat-nam-trong-form-nhan-su.md) - Đề xuất là tab trong form mỗi nhân sự, có 3 loại: thu chi, thưởng phạt, công việc
+- [Đề xuất báo quản lý và trả kết quả qua bot Telegram nhắn riêng](facts/bao-de-xuat-qua-bot-telegram-rieng.md) - Đề xuất mới báo riêng cho quản lý; duyệt hoặc từ chối thì bot nhắn riêng cho người gửi

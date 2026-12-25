@@ -1060,5 +1060,16 @@
     "lam_sang": false,
     "rong": 1200,
     "cao": 758
+  },
+  "bia-thut-rua-am-dao-vi-sao-nen-tranh": {
+    "title": "Asian Woman",
+    "tac_gia": "Burst",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/asian-woman-Q4WXH6NZHM",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 640
   }
 }

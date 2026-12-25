@@ -8,17 +8,17 @@
   },
   "javis-builder": {
    "learned": [],
-   "shown": 74,
+   "shown": 77,
    "used": 0
   },
   "notes": {
    "learned": [],
-   "shown": 69,
+   "shown": 70,
    "used": 0
   },
   "security-audit": {
    "learned": [],
-   "shown": 155,
+   "shown": 158,
    "used": 0
   },
   "query-wiki": {
@@ -28,17 +28,17 @@
   },
   "lint-wiki": {
    "learned": [],
-   "shown": 180,
+   "shown": 189,
    "used": 0
   },
   "ingest-source": {
    "learned": [],
-   "shown": 26,
+   "shown": 27,
    "used": 0
   },
   "deploy-cloudflare": {
    "learned": [],
-   "shown": 45,
+   "shown": 47,
    "used": 0
   }
  }

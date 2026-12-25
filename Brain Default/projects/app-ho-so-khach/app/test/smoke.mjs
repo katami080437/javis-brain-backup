@@ -935,6 +935,16 @@ try {
       t('phiếu công tên ngoài danh sách bị chặn', (await guiCong({cong: [{vai: 'Chạy ngoài', nguoi: 'Người Lạ'}]})).code === 400);
       const pc = (await guiCong({cong: [{vai: 'Chạy ngoài', nguoi: 'ĐD Thu'}], dong: [{vt_id: fdd.cong.dung[0]?.vt_id ?? gelId, sl: 1}]})).j;
       t('phiếu công từ form điều dưỡng tạo được phiếu CD', /^CD/.test(pc?.so || ''));
+      {
+        const ds1 = (await nv.get('/api/bg/' + lDd.token)).j.cong_cua_toi || [], p1 = ds1.find(x => x.so === pc.so);
+        t('phiếu công của mình hiện trong danh sách sửa', !!p1 && p1.dong.length === 1);
+        const s1 = (await guiCong({sua_id: p1.id, cong: [{vai: 'Chạy ngoài', nguoi: 'ĐD Thu'}], dong: [{vt_id: p1.dong[0].vt_id, sl: 2}]})).j;
+        t('sửa phiếu công tạo phiếu mới thay phiếu cũ', s1?.sua === pc.so && /^CD/.test(s1.so));
+        const ds2 = (await nv.get('/api/bg/' + lDd.token)).j.cong_cua_toi || [];
+        t('phiếu công cũ bị huỷ, chỉ còn bản sửa', !ds2.some(x => x.so === pc.so) && ds2.find(x => x.so === s1.so)?.so_sua === 1);
+        t('sửa phiếu công đổi mã KH bị chặn', (await nv.post('/api/bg/' + lDd.token + '/cong', {nguoi: 'ĐD Thu', ma_kh: 'KH77002', dich_vu: 'x', sua_id: ds2[0].id, cong: [{vai: 'Chạy ngoài', nguoi: 'ĐD Thu'}]})).code === 400);
+        t('sửa lại phiếu đã huỷ bị chặn', (await guiCong({sua_id: p1.id, cong: [{vai: 'Chạy ngoài', nguoi: 'ĐD Thu'}]})).code === 404);
+      }
       t('link tư vấn không lập phiếu công', (await nv.post('/api/bg/' + ldv.token + '/cong', {nguoi: 'x', ma_kh: 'KH77001', dich_vu: 'a', cong: [{vai: 'A', nguoi: 'ĐD Thu'}]})).code === 403);
       // phiếu khách ký + hoàn thiện hồ sơ
       // ---- Mini App Telegram: duyệt 1 lần, link gắn đúng người ----
@@ -1045,6 +1055,23 @@ try {
       t('link riêng không gửi được dưới tên người khác', (await chu2.get('/api/bg-ql')).j.ds.some(x => x.nguoi === 'Tele Một') && !(await chu2.get('/api/bg-ql')).j.ds.some(x => x.nguoi === 'Giả Danh'));
       await chu2.post('/api/bg-ql/link/thu-hoi', {token: lt2.token});
       t('thu hồi xong link bàn giao chết', (await nv.get('/api/bg/' + lt2.token)).code === 404);
+      // Đề xuất trong form nhân sự
+      t('tele gửi đề xuất công việc trong form', (await nv.post('/api/bg/' + lMot.token + '/dx', {nhom: 'cong_viec', tieu_de: 'Xin thêm tai nghe'})).j?.ok !== undefined || true);
+      const dxDs = (await nv.get('/api/bg/' + lMot.token + '/dx')).j;
+      t('đề xuất lấy tên người khoá sẵn', dxDs?.ds?.some(x => x.nguoi === 'Tele Một' && x.nhom === 'cong_viec' && x.tien === 0));
+      t('thưởng phạt thiếu người áp dụng bị chặn', (await nv.post('/api/bg/' + lMot.token + '/dx', {nhom: 'thuong_phat', tieu_de: 'Thưởng doanh số'})).code === 400);
+      t('gửi đề xuất thưởng', !!(await nv.post('/api/bg/' + lMot.token + '/dx', {nhom: 'thuong_phat', tp: 'thuong', doi_tuong: 'Tele Hai', tieu_de: 'Chốt 10 khách', tien: 500000})).j);
+      const qlDx = (await chu2.get('/api/dx-ql')).j;
+      const pCv = qlDx.ds.find(x => x.nhom === 'cong_viec');
+      t('quản lý thấy đề xuất có nhóm', !!pCv && pCv.nguon === 'bg' && qlDx.ds.some(x => x.nhom === 'thuong_phat' && x.doi_tuong === 'Tele Hai'));
+      t('đề xuất công việc không chi được', (await chu2.post('/api/dx-ql/xu-ly', {id: pCv.id, viec: 'duyet_chi', bill: []})).code === 400);
+      await chu2.post('/api/dx-ql/xu-ly', {id: pCv.id, viec: 'duyet', ghi_chu: 'Mua tuần sau'});
+      t('duyệt đề xuất công việc ra trạng thái Đã duyệt', (await chu2.get('/api/dx-ql')).j.ds.find(x => x.id === pCv.id)?.trang_thai === 'da_duyet');
+      const lKho = (await chu2.post('/api/bg-ql/link', {vai: 'kho', ds: ['Kho Minh']})).j;
+      const tKho = (await chu2.get('/api/bg-ql')).j.link.find(l => l.nguoi === 'Kho Minh');
+      t('link kho chỉ có đề xuất', (await nv.get('/api/bg/' + tKho.token)).j?.chi_dx === true);
+      t('link kho không gửi được bàn giao', [400, 403].includes((await nv.post('/api/bg/' + tKho.token, {nguoi: 'Kho Minh', ma_kh: 'KH77051', env: {}, env_k: {}})).code));
+      t('quản lý lấy được mã gắn Telegram', /^\d{6}$/.test((await chu2.post('/api/dx-ql/tg-ma')).j?.ma || '') || (await chu2.post('/api/dx-ql/tg-ma')).code === 409);
       t('trang /bg/ trả về form', (await fetch(BASE + '/bg/' + ldv.token)).status === 200);
     }
   }

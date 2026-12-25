@@ -21,7 +21,7 @@ export function khoiKy(x, daCo = []) {
     h('label', {class: 'o'}, 'Ảnh hồ sơ (phiếu khách ký)'),
     h('p', {class: 'm', text: 'Chụp rõ từng phiếu, đủ chữ ký (cả chữ ký bác sĩ nếu phiếu cần). Phiếu có dấu * là bắt buộc: thiếu hoặc ảnh không đạt thì lễ tân không đóng được hồ sơ. Chưa ký kịp thì chụp bổ sung sau ở mục "Phiếu khách ký cần bổ sung".'}),
     o.map(r => h('div', {}, h('label', {class: 'o'}, r.p.ten, r.p.bat ? h('span', {class: 'bat', text: ' *'}) : null, h('span', {class: 'm ky-co', 'data-id': r.p.id})), r.el)), tt) : null;
-  const danhDau = co => { if (el) for (const s of el.querySelectorAll('.ky-co')) s.textContent = co.includes(Number(s.dataset.id)) ? ' (đã có ảnh)' : ''; };
+  const danhDau = co => { if (el) for (const s of el.querySelectorAll('.ky-co')) { const c = co.includes(Number(s.dataset.id)); s.textContent = c ? '  ✓ đã có ảnh' : '  ✗ chưa có ảnh'; s.style.color = c ? '#15803d' : '#dc2626'; s.style.fontWeight = '600'; } };
   danhDau(daCo);
   return {el, danhDau, co: () => o.some(r => r.el.files.length), xoa: () => { for (const r of o) r.el.value = ''; },
     // gửi ảnh phiếu cho lần đến goc_id
