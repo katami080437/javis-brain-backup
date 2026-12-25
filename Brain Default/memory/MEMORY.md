@@ -428,7 +428,6 @@
 - [Vòng 2 của tư vấn có đủ chức năng như vòng 1](facts/vong-2-du-chuc-nang-nhu-vong-1.md) - Vòng 2 cũng có thu nợ, cọc, ghi chú như vòng 1
 - [Tư vấn chốt được khách thì báo nhóm bàn giao cho tele](facts/chot-khach-bao-nhom-ban-giao.md) - Khi tư vấn chốt khách, tin báo cũng vào nhóm bàn giao để tele nắm
 - [Nhóm form tư vấn 'Bệnh lý - Giảm đau' thay 'Bệnh truyền nhiễm'](facts/nhom-form-benh-ly-giam-dau.md) - Đổi tên nhóm dịch vụ và thêm mục Giảm đau (25/12/2026)
-- [Ẩn Thuốc tan bầm, Thuốc muối, Tụ huyết khỏi danh sách bán của điều dưỡng](facts/an-3-san-pham-khoi-danh-sach-ban-dieu-duong.md) - Chủ bảo bỏ 3 món thuốc khỏi danh sách bán điều dưỡng (25/12/2026), chỉ ẩn, không xoá lịch sử
 - [Tin báo nhóm T-C phải ghi luôn số tiền đã thu](facts/tin-bao-nhom-tc-kem-so-tien-da-thu.md) - Chủ muốn tin báo nhóm T-C ghi số tiền đã thu, không chỉ báo có bill (25/12/2026)
 - [Bỏ chữ Thuốc ở Tan bầm và Muối](facts/ten-mon-tan-bam-muoi-bo-thuoc.md) - 25/12/2026: chủ đổi tên hai món thành Tan bầm và Muối, chỉ Tụ huyết bị ẩn
 - [Đề xuất thu chi chung và quỹ lễ tân 5 triệu](facts/quy-trinh-de-xuat-thu-chi-va-quy-le-tan-5tr.md) - 25/12/2026: chủ cần mục đề xuất thu chi cho mọi phòng và quỹ chi nhanh 5 triệu cho lễ tân
@@ -438,3 +437,11 @@
 - [Hoãn máy dự phòng và Drive đến khi app chạy ổn](facts/hoan-may-du-phong-va-drive-den-khi-app-chay-on.md) - Chủ chọn hoàn thiện và chạy thử app trước, máy dự phòng VPS và kết nối Drive làm sau
 - [Kế toán cần tab danh sách công nợ](facts/ke-toan-co-tab-cong-no.md) - Chủ muốn tài khoản kế toán có tab liệt kê khách còn phải thu
 - [Tách món Thụt thành Thụt nhỏ và Thụt to](facts/tach-thut-nho-thut-to.md) - Món Thụt cũ đổi thành Thụt nhỏ giữ tồn 186; Thụt to là món mới tồn 0
+- [Chấm công bằng máy vân tay, bảng công xuất ra còn sửa được](facts/cham-cong-van-tay-hien-tai.md) - Phòng khám chấm công vân tay, máy chưa có dây mạng; cuối tháng xuất bảng và nhân sự sửa được bảng
+- [Chọn máy chấm công sau, làm xong app HCNS trước](facts/chon-may-cham-cong-sau.md) - Chủ chưa mua máy chấm công, làm HCNS trước, nghiêng về máy khuôn mặt thay QR
+- [File HRM Đại Nam: 60 hồ sơ nhân sự](facts/hrm-dai-nam-so-ho-so-nhan-su.md) - File HRM có 60 hồ sơ: 39 đang làm, 7 thử việc, 14 đã nghỉ; bộ phận Medical, B2C, BO, BOD, Marketing
+- [Chủ muốn Javis kết nối thẳng Lark để xử lý hồ sơ nhân sự, không nhập zip tay](facts/lark-ket-noi-de-lam-ho-so-nhan-su.md) - Sau lỗi xếp file của Bùi Diệu Linh, chủ gợi ý kết nối Lark để làm chuẩn (chưa chốt)
+- [Excel HRM xuất từ Lark không kèm ảnh scan hợp đồng](facts/lark-xuat-excel-hrm-khong-kem-anh-scan.md) - Cột Biên bản hợp đồng chỉ ghi tên file; ảnh phải tải riêng bằng zip từ Lark
+- [App hồ sơ nhân sự: giấy tờ theo luật, nghỉ việc và bảo hiểm công ty đóng](facts/app-ho-so-nhan-su-giay-to-nghi-viec-bao-hiem.md) - Chủ muốn hồ sơ nhân sự trong app có bộ giấy tờ theo luật, quy trình nghỉ việc và mục bảo hiểm công ty đóng
+- [Nhắc việc phải chặt: đếm lần nhắc và lỗi, báo nhóm chung](facts/nhac-viec-dem-lan-nhac-va-loi-bao-nhom-chung.md) - Chủ muốn đếm số lần bị nhắc và số lỗi theo tuần, tháng của mọi bộ phận rồi báo lên nhóm chung.
+- [Tách HCNS thành tab Hành chính và tab Nhân sự riêng](facts/tach-tab-hanh-chinh-va-nhan-su.md) - Chủ muốn mảng nhân sự và mảng hành chính nằm ở hai tab riêng; nhân sự đã có, hành chính làm trước.

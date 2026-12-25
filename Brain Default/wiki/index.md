@@ -80,3 +80,5 @@ Khi job phát hiện clip cần sửa (tô đỏ dòng)
 
 - Cạnh ô số lượng mỗi món có dòng "Kho mini còn
 - [[Lịch làm việc app: sau 19h chuyển sang ngày hôm sau]] - App lệnh tân định ngày làm việc theo quy tắc: **trước 19h = hôm đó, từ 19h = ngà
+- [[Quy trình tuyển dụng qua form và link phỏng vấn]] - Quy trình tuyển dụng chủ mô tả cho HCNS [[conversations/2026-12-26]]:
+1. Ứng viê

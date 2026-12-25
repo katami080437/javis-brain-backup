@@ -276,3 +276,8 @@ Nhật ký thời gian (append-only). Mỗi entry: `## [YYYY-MM-DD] loại | ti�
 
 Đã tạo:
 - [[Lịch làm việc app: sau 19h chuyển sang ngày hôm sau]]
+
+## [2026-12-26] ingest | tự học từ chat
+
+Đã tạo:
+- [[Quy trình tuyển dụng qua form và link phỏng vấn]]

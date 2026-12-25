@@ -1138,6 +1138,207 @@ try {
       t('link kho không gửi được bàn giao', [400, 403].includes((await nv.post('/api/bg/' + tKho.token, {nguoi: 'Kho Minh', ma_kh: 'KH77051', env: {}, env_k: {}})).code));
       t('quản lý lấy được mã gắn Telegram', /^\d{6}$/.test((await chu2.post('/api/dx-ql/tg-ma')).j?.ma || '') || (await chu2.post('/api/dx-ql/tg-ma')).code === 409);
       t('trang /bg/ trả về form', (await fetch(BASE + '/bg/' + ldv.token)).status === 200);
+      // HCNS
+      const envNs = {v: 1, iv: 'aa', ct: 'bb', keys: {chu: 'c', ns: 'n'}};
+      t('chưa có khoá nhân sự', (await chu2.get('/api/ns/khoa')).j?.pub === null);
+      t('chủ tạo khoá nhân sự', (await chu2.post('/api/ns/khoa', {pub: {n: 'x', e: 'AQAB'}, priv_env: {v: 1, keys: {chu: 'k'}}})).j?.ok);
+      t('không tạo khoá nhân sự 2 lần', (await chu2.post('/api/ns/khoa', {pub: {n: 'y'}, priv_env: {keys: {chu: 'k'}}})).code === 409);
+      const nvNs = (await chu2.post('/api/ns/nv', {ho_ten: 'Điều Dưỡng Mai', bo_phan: 'Điều dưỡng', ngay_vao: '2026-01-05', env: envNs})).j;
+      t('thêm nhân sự tự sinh mã', /^NV\d{3}$/.test(nvNs?.ma || ''));
+      t('hồ sơ thiếu khoá ns bị chặn', (await chu2.post('/api/ns/nv', {ho_ten: 'Ai Đó', env: {v: 1, iv: 'a', ct: 'b', keys: {chu: 'c'}}})).code === 400);
+      t('trùng mã nhân sự bị chặn', (await chu2.post('/api/ns/nv', {ho_ten: 'Người Khác', ma: nvNs.ma})).code === 409);
+      const hn = new Date(Date.now() + 7 * 3600e3), sau = d => new Date(hn.getTime() + d * 864e5).toISOString().slice(0, 10);
+      t('thêm giấy tờ có hạn', (await chu2.post('/api/ns/giay', {nv_id: nvNs.id, loai: 'Chứng chỉ hành nghề', ngay_cap: '2025-01-01', het_han: sau(7), co_anh: true, env: envNs})).j?.ok);
+      t('giấy hết hạn trước ngày cấp bị chặn', (await chu2.post('/api/ns/giay', {nv_id: nvNs.id, loai: 'CCCD', ngay_cap: '2026-01-01', het_han: '2025-01-01'})).code === 400);
+      const dsNs = (await chu2.get('/api/ns')).j;
+      t('danh sách nhân sự có giấy, giấy không lộ env', dsNs.nv.some(x => x.id === nvNs.id) && dsNs.giay.length === 1 && !('env' in dsNs.giay[0]));
+      t('điều dưỡng cần chứng chỉ hành nghề', dsNs.giay_can['Điều dưỡng'].includes('Chứng chỉ hành nghề'));
+      t('bộ hồ sơ: tele không bắt CCHN, có BHXH bắt buộc', !dsNs.giay_can['Tele'].includes('Chứng chỉ hành nghề') && dsNs.giay_can['Tele'].includes('BHXH (sổ / mã số)')
+        && !dsNs.ho_so['Tele'].some(x => x.loai === 'Chứng chỉ hành nghề'));
+      t('bộ hồ sơ: bác sĩ bắt buộc bằng cấp, tele chỉ nên có', dsNs.ho_so['Bác sĩ'].find(x => x.loai === 'Bằng cấp').muc === 'luat' && dsNs.ho_so['Tele'].find(x => x.loai === 'Bằng cấp').muc === 'nen');
+      t('xem chi tiết giấy trả env', (await chu2.get('/api/ns/giay/' + dsNs.giay[0].id)).j?.env?.keys?.ns === 'n');
+      t('nhắc hạn có giấy còn 7 ngày', /còn 7 ngày/.test((await chu2.post('/api/ns/nhac-thu')).j?.tin || ''));
+      t('người ngoài không xem được HCNS', (await phien().get('/api/ns')).code === 401);
+      t('ghi nghỉ việc', (await chu2.post(`/api/ns/nv/${nvNs.id}/nghi`, {ngay_nghi: sau(0), ly_do: 'Xin nghỉ'})).j?.ok);
+      t('tích việc nghỉ', (await chu2.post(`/api/ns/nv/${nvNs.id}/viec-nghi`, {k: 'thu_do', xong: true})).j?.ok);
+      t('việc nghỉ lạ bị chặn', (await chu2.post(`/api/ns/nv/${nvNs.id}/viec-nghi`, {k: 'xyz', xong: true})).code === 400);
+      t('đã ghi nghỉ có tích', !!(await chu2.get('/api/ns')).j.nv.find(x => x.id === nvNs.id)?.viec_nghi?.thu_do);
+      t('đi làm lại', (await chu2.post(`/api/ns/nv/${nvNs.id}/nghi`, {lam_lai: true})).j?.ok && (await chu2.get('/api/ns')).j.nv.find(x => x.id === nvNs.id)?.trang_thai === 'lam');
+      // đơn nghỉ phép qua đề xuất
+      t('đơn nghỉ phép thiếu ngày bị chặn', (await nv.post('/api/bg/' + lMot.token + '/dx', {nhom: 'nghi_phep', tieu_de: 'Về quê'})).code === 400);
+      t('đơn nghỉ phép quá 60 ngày bị chặn', (await nv.post('/api/bg/' + lMot.token + '/dx', {nhom: 'nghi_phep', tieu_de: 'Về quê', np_tu: '2027-01-01', np_den: '2027-04-01'})).code === 400);
+      t('gửi đơn nghỉ phép', !!(await nv.post('/api/bg/' + lMot.token + '/dx', {nhom: 'nghi_phep', tieu_de: 'Về quê', np_tu: '2027-01-02', np_den: '2027-01-04', np_loai: 'Phép năm', tien: 999})).j?.so);
+      const pNp = (await chu2.get('/api/dx-ql')).j.ds.find(x => x.nhom === 'nghi_phep');
+      t('đơn nghỉ phép không có tiền', pNp && pNp.tien === 0 && pNp.np_den === '2027-01-04');
+      await chu2.post('/api/dx-ql/xu-ly', {id: pNp.id, viec: 'duyet'});
+      const phepNs = (await chu2.get('/api/ns')).j.phep.find(x => x.id === pNp.id);
+      t('HCNS thấy đơn nghỉ phép đã duyệt 3 ngày', phepNs?.trang_thai === 'da_duyet' && phepNs.so_ngay === 3);
+      // nhập từ Excel
+      const dsNhap = [{ma: 'ABC001', ho_ten: 'Nhân Sự Một', bo_phan: 'Marketing', ngay_vao: '2025-01-02', trang_thai: 'lam', env: envNs, giay: [{loai: 'Hợp đồng lao động', ngay_cap: '2026-01-02', het_han: '2027-01-01', env: envNs}, {loai: 'CCCD', ngay_cap: '2021-05-05', env: envNs}]},
+        {ma: 'ABC002', ho_ten: 'Nhân Sự Hai', bo_phan: 'Lạ', trang_thai: 'nghi', ngay_nghi: '2026-06-01', env: envNs}];
+      const n1 = (await chu2.post('/api/ns/nhap', {ds: dsNhap})).j;
+      t('nhập Excel tạo 2 người, 2 giấy', n1?.moi === 2 && n1.giay === 2);
+      const n2 = (await chu2.post('/api/ns/nhap', {ds: dsNhap.map(r => ({...r, ho_ten: r.ho_ten + ' Sửa'}))})).j;
+      t('nhập lại cập nhật, không nhân đôi giấy', n2?.moi === 0 && n2.cap_nhat === 2 && n2.giay === 0);
+      const sauNhap = (await chu2.get('/api/ns')).j;
+      t('người nghỉ nhập vào có ngày nghỉ, bộ phận lạ thành Khác', sauNhap.nv.some(x => x.ma === 'ABC002' && x.trang_thai === 'nghi' && x.ngay_nghi === '2026-06-01' && x.bo_phan === 'Khác'));
+      t('nhập Excel thiếu khoá ns bị chặn', (await chu2.post('/api/ns/nhap', {ds: [{ma: 'ABC003', ho_ten: 'Ba', env: {v: 1, iv: 'a', ct: 'b', keys: {chu: 'c'}}}]})).code === 400);
+      t('nhập Excel trùng mã trong file bị chặn', (await chu2.post('/api/ns/nhap', {ds: [dsNhap[0], dsNhap[0]]})).code === 400);
+      t('người ngoài không nhập được', (await phien().post('/api/ns/nhap', {ds: dsNhap})).code === 401);
+      // nhập file giấy tờ từ zip
+      const nv1 = sauNhap.nv.find(x => x.ma === 'ABC001'), maT = 'a'.repeat(64);
+      t('nhập file giấy tờ', (await chu2.post('/api/ns/giay-tep', {nv_id: nv1.id, loai: 'Khác', ma_tep: maT, env: envNs})).j?.ok);
+      t('nhập lại cùng file không nhân đôi', (await chu2.post('/api/ns/giay-tep', {nv_id: nv1.id, loai: 'Khác', ma_tep: maT, env: envNs})).j?.trung === true
+        && (await chu2.get('/api/ns')).j.giay.filter(x => x.nv_id === nv1.id && x.loai === 'Khác' && x.co_anh).length === 1);
+      t('danh sách mã file có file vừa nhập', (await chu2.get('/api/ns/ma-tep')).j?.ds.some(x => x.nv_id === nv1.id && x.ma_tep === maT));
+      const gT = (await chu2.get('/api/ns')).j.giay.find(x => x.nv_id === nv1.id && x.tep);
+      t('đổi loại + tên file hồ sơ', (await chu2.post(`/api/ns/giay/${gT.id}/loai`, {loai: 'CCCD', nhan: 'CCCD mặt trước'})).j?.ok
+        && (await chu2.get('/api/ns')).j.giay.some(x => x.id === gT.id && x.loai === 'CCCD' && x.nhan === 'CCCD mặt trước'));
+      t('nhập lại file đã có chỉ cập nhật tên, không cần gửi file', (await chu2.post('/api/ns/giay-tep', {nv_id: nv1.id, loai: 'Khác', ma_tep: maT, nhan: 'Cam kết'})).j?.trung
+        && (await chu2.get('/api/ns')).j.giay.some(x => x.id === gT.id && x.nhan === 'Cam kết'));
+      t('mã file sai bị chặn', (await chu2.post('/api/ns/giay-tep', {nv_id: nv1.id, loai: 'Khác', ma_tep: 'xyz', env: envNs})).code === 400);
+      t('người ngoài không nhập file được', (await phien().post('/api/ns/giay-tep', {nv_id: nv1.id, loai: 'Khác', ma_tep: maT, env: envNs})).code === 401);
+      // Bảo hiểm
+      const thBh = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7);
+      t('thêm biến động báo tăng', (await chu2.post('/api/ns/bh/bd', {nv_id: nvNs.id, loai: 'tang', thang: thBh, ly_do: 'vào làm', env: envNs})).j?.ok);
+      await chu2.post('/api/ns/bh/bd', {nv_id: nvNs.id, loai: 'tang', thang: thBh, ly_do: 'sửa lại'});
+      let bhD = (await chu2.get('/api/ns/bh')).j;
+      t('cùng tháng cùng loại thì gộp', bhD.bd.filter(b => b.nv_id === nvNs.id).length === 1 && bhD.bd[0].ly_do === 'sửa lại');
+      t('biến động loại lạ bị chặn', (await chu2.post('/api/ns/bh/bd', {nv_id: nvNs.id, loai: 'xx', thang: thBh})).code === 400);
+      t('tích đã nộp lên BHXH', (await chu2.post('/api/ns/bh/bd/' + bhD.bd[0].id, {da_nop: true})).j?.ok && (await chu2.get('/api/ns/bh')).j.bd[0].trang_thai === 'da_nop');
+      t('chốt sổ tháng', (await chu2.post('/api/ns/bh/thang', {thang: thBh, so_nguoi: 1, env: envNs})).j?.ok);
+      t('nộp tiền kèm bill', (await chu2.post(`/api/ns/bh/thang/${thBh}/cap-nhat`, {da_nop: true, ngay_nop: thBh + '-20', env_bill: envNs})).j?.ok);
+      t('đã nộp thì chốt lại phải xác nhận', (await chu2.post('/api/ns/bh/thang', {thang: thBh, so_nguoi: 1, env: envNs})).code === 409
+        && (await chu2.post('/api/ns/bh/thang', {thang: thBh, so_nguoi: 1, env: envNs, chot_lai: true})).j?.ok);
+      t('đối chiếu C12 lệch', (await chu2.post(`/api/ns/bh/thang/${thBh}/cap-nhat`, {env: envNs, c12: true, c12_lech: true})).j?.ok);
+      bhD = (await chu2.get('/api/ns/bh')).j;
+      const th12 = bhD.thang.find(x => x.thang === thBh);
+      t('sổ tháng có cờ, không lộ bill', th12?.da_nop === 1 && th12.c12_lech === 1 && th12.co_bill === 1 && !('env_bill' in th12));
+      const billR = await chu2.get(`/api/ns/bh/thang/${thBh}/bill`); t('xem bill trả env', billR.j?.env?.keys?.ns === 'n') || console.log(billR.code, JSON.stringify(billR.j).slice(0, 200));
+      t('thêm hồ sơ chế độ', (await chu2.post('/api/ns/bh/cd', {nv_id: nvNs.id, loai: 'om', tu: thBh + '-01', den: thBh + '-03', trang_thai: 'bhxh_tra', env: envNs, env_tep: envNs})).j?.ok);
+      t('chế độ ngày ngược bị chặn', (await chu2.post('/api/ns/bh/cd', {nv_id: nvNs.id, loai: 'om', tu: thBh + '-05', den: thBh + '-01'})).code === 400);
+      bhD = (await chu2.get('/api/ns/bh')).j;
+      t('chế độ có cờ file, không lộ file', bhD.cd[0]?.co_tep === 1 && !('env_tep' in bhD.cd[0]));
+      t('nhắc bảo hiểm có C12 lệch và chế độ chưa trả', /C12/.test((await chu2.post('/api/ns/bh/nhac-thu')).j?.tin || '') && /chưa trả/.test((await chu2.post('/api/ns/bh/nhac-thu')).j?.tin || ''));
+      t('người ngoài không xem bảo hiểm', (await phien().get('/api/ns/bh')).code === 401);
+      t('xoá hồ sơ chế độ', (await chu2.post(`/api/ns/bh/cd/${bhD.cd[0].id}/xoa`)).j?.ok);
+      for (const x of sauNhap.nv.filter(x => /^ABC/.test(x.ma))) await chu2.post(`/api/ns/nv/${x.id}/xoa`);
+      // Hành chính
+      const homHc = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+      const ngayHc = n => new Date(Date.parse(homHc) + n * 864e5).toISOString().slice(0, 10);
+      const hd = (await chu2.post('/api/hc', {loai: 'hd', tieu_de: 'Thuê nhà', data: {doi_tac: 'Chủ nhà', gia_tri: 5000000}, han: ngayHc(2), het_han: ngayHc(20), chu_ky: 30, env_tep: envNs})).j;
+      t('hành chính: thêm hợp đồng định kỳ', hd?.ok && hd.id);
+      t('hành chính: loại lạ bị chặn', (await chu2.post('/api/hc', {loai: 'xx', tieu_de: 'a'})).code === 400);
+      t('hành chính: thiếu tên bị chặn', (await chu2.post('/api/hc', {loai: 'cv', tieu_de: ' '})).code === 400);
+      t('hành chính: không đổi loại khi sửa', (await chu2.post('/api/hc', {id: hd.id, loai: 'gp', tieu_de: 'x'})).code === 400);
+      const xHd = (await chu2.post(`/api/hc/${hd.id}/xong`, {ngay: homHc, ghi: 'CK tháng này'})).j;
+      t('hành chính: thanh toán xong dời hạn 30 ngày', xHd?.han === ngayHc(32));
+      const muon = (await chu2.post('/api/hc', {loai: 'muon', tieu_de: 'Con dấu tròn', data: {nguoi_muon: 'A'}, han: ngayHc(-1)})).j;
+      const tsHc = (await chu2.post('/api/hc', {loai: 'ts', tieu_de: 'Máy siêu âm', trang_thai: 'hong'})).j;
+      const tinHc = (await chu2.post('/api/hc/nhac-thu')).j?.tin || '';
+      t('hành chính: bot nhắc quá hạn, hỏng, hết hạn HĐ', /Con dấu tròn.*QUÁ 1 ngày/.test(tinHc) && /Máy siêu âm.*hỏng/.test(tinHc) && /Thuê nhà/.test(tinHc));
+      t('hành chính: trả dấu đóng mục', (await chu2.post(`/api/hc/${muon.id}/xong`, {})).j?.trang_thai === 'da_tra');
+      t('hành chính: sửa xong máy hỏng', (await chu2.post(`/api/hc/${tsHc.id}/xong`, {sua_xong: true})).j?.trang_thai === 'dung');
+      const dsHc = (await chu2.get('/api/hc')).j;
+      t('hành chính: danh sách có cờ file, không lộ file, có nhật ký', dsHc.muc.find(x => x.id === hd.id)?.co_tep === 1 && !('env_tep' in dsHc.muc[0]) && dsHc.nk.length === 3 && dsHc.muc.find(x => x.id === hd.id).data.gia_tri === 5000000);
+      t('hành chính: xem file trả env', (await chu2.get(`/api/hc/${hd.id}/tep`)).j?.env?.keys?.ns === 'n');
+      t('người ngoài không xem hành chính', (await phien().get('/api/hc')).code === 401);
+      for (const x of [hd, muon, tsHc]) await chu2.post(`/api/hc/${x.id}/xoa`);
+      t('hành chính: xoá hết', !(await chu2.get('/api/hc')).j.muc.length && !(await chu2.get('/api/hc')).j.nk.length);
+      // Tuyển dụng
+      const uvR = (await chu2.post('/api/td', {vi_tri: 'Telesale', bo_phan: 'Telesale', nguon: 'Facebook', env: envNs, pv_env: {iv: 'aXY=', ct: 'Y3Q='}})).j;
+      t('tuyển dụng: thêm ứng viên', uvR?.ok && uvR.ma === 'UV' + String(uvR.id).padStart(3, '0'));
+      t('tuyển dụng: thiếu vị trí bị chặn', (await chu2.post('/api/td', {vi_tri: ' ', env: envNs, pv_env: {iv: 'a', ct: 'b'}})).code === 400);
+      t('tuyển dụng: thiếu hồ sơ bị chặn', (await chu2.post('/api/td', {vi_tri: 'Lễ tân'})).code === 400);
+      const tokPv = (await chu2.post(`/api/td/${uvR.id}/link`)).j?.token;
+      t('tuyển dụng: link lạ không gửi được', (await chu2.post(`/api/td/${uvR.id}/gui`, {link: BASE + '/pv/abcdefghijklmnopqrstuvwxyz#K'})).code === 400);
+      const guiR = (await chu2.post(`/api/td/${uvR.id}/gui`, {link: BASE + `/pv/${tokPv}#KhoaXYZ`, nguoi_pv: '', pv_ten: 'Chị Hà'})).j;
+      t('tuyển dụng: gửi link (chưa có bot riêng thì trả gui=false)', guiR?.ok && guiR.gui === false);
+      const pvA = phien();
+      const pvD = (await pvA.get('/api/pv/' + tokPv)).j;
+      t('phỏng vấn: link mở được, có gói mã hoá, không có env HCNS', pvD?.ma === uvR.ma && pvD.pv_env?.ct === 'Y3Q=' && !('env' in pvD) && pvD.pv_ten === 'Chị Hà');
+      t('phỏng vấn: token sai bị chặn', (await pvA.get('/api/pv/' + 'x'.repeat(32))).code === 404);
+      t('phỏng vấn: chưa hẹn không cho chấm', (await pvA.post('/api/pv/' + tokPv, {act: 'kq', kq: 'duyet', ghi: 'tốt lắm nhé'})).code === 400);
+      t('phỏng vấn: hẹn ngày đã qua bị chặn', (await pvA.post('/api/pv/' + tokPv, {act: 'hen', ngay: '2020-01-01', gio: '09:00'})).code === 400);
+      const ngayPv = new Date(Date.now() + 7 * 3600e3 + 864e5).toISOString().slice(0, 10);
+      t('phỏng vấn: hẹn lịch', (await pvA.post('/api/pv/' + tokPv, {act: 'hen', ngay: ngayPv, gio: '14:30', dia_diem: 'Phòng họp'})).j?.ok);
+      t('phỏng vấn: thiếu nhận xét bị chặn', (await pvA.post('/api/pv/' + tokPv, {act: 'kq', kq: 'duyet', ghi: ''})).code === 400);
+      t('phỏng vấn: chấm đạt', (await pvA.post('/api/pv/' + tokPv, {act: 'kq', kq: 'duyet', ghi: 'Giọng tốt, nhanh nhẹn', ngay_di_lam: ngayPv})).j?.ok);
+      t('phỏng vấn: có kết quả rồi không chấm lại', (await pvA.post('/api/pv/' + tokPv, {act: 'kq', kq: 'loai', ghi: 'đổi ý rồi nhé'})).code === 409);
+      const tdD = (await chu2.get('/api/td')).j, uvD = tdD.ds.find(x => x.id === uvR.id);
+      t('tuyển dụng: HCNS thấy kết quả và lịch', uvD?.trang_thai === 'duyet' && uvD.gio_pv === '14:30' && uvD.pv_ghi === 'Giọng tốt, nhanh nhẹn' && uvD.ngay_di_lam === ngayPv && uvD.env?.keys?.ns);
+      const tok2 = (await chu2.post(`/api/td/${uvR.id}/link`)).j?.token;
+      t('tuyển dụng: tạo link mới thì link cũ chết', (await pvA.get('/api/pv/' + tokPv)).code === 404 && (await pvA.get('/api/pv/' + tok2)).j?.trang_thai === 'duyet');
+      t('người ngoài không xem tuyển dụng', (await phien().get('/api/td')).code === 401);
+      t('tuyển dụng: xoá', (await chu2.post(`/api/td/${uvR.id}/xoa`)).j?.ok && !(await chu2.get('/api/td')).j.ds.length);
+      // Nhắc việc
+      const nk1 = (await chu2.get('/api/nhac')).j;
+      t('nhắc việc: hành chính quá hạn đã vào sổ nhắc', nk1.ds.some(x => x.loai === 'hc' && x.nguoi === 'HCNS') && nk1.nhac >= 2 && Array.isArray(nk1.tuan) && nk1.tuan.length === 8);
+      t('nhắc việc: theo người có HCNS', nk1.nguoi.some(x => x.ten === 'HCNS' && x.nhac >= 2));
+      await chu2.post('/api/hc/nhac-thu');
+      t('nhắc việc: cùng ngày không ghi trùng', (await chu2.get('/api/nhac')).j.nhac === nk1.nhac);
+      t('nhắc việc: ngưỡng sai bị chặn', (await chu2.post('/api/nhac/cfg', {ql: 5, nguong: 3})).code === 400);
+      t('nhắc việc: nhóm chưa có bot bị chặn', (await chu2.post('/api/nhac/cfg', {ql: 2, nguong: 3, nhom: '-999'})).code === 400);
+      t('nhắc việc: lưu quy tắc', (await chu2.post('/api/nhac/cfg', {ql: 2, nguong: 4, nhom: ''})).j?.ok && (await chu2.get('/api/nhac')).j.cfg.nguong === 4);
+      const nkId = nk1.ds[0].id;
+      t('nhắc việc: miễn phải có lý do', (await chu2.post(`/api/nhac/${nkId}/huy`, {ly_do: 'x'})).code === 400);
+      await chu2.post(`/api/nhac/${nkId}/huy`, {ly_do: 'nhắc nhầm việc'});
+      t('nhắc việc: miễn thì không tính', (await chu2.get('/api/nhac')).j.nhac === nk1.nhac - 1);
+      await chu2.post(`/api/nhac/${nkId}/huy`, {bo: false});
+      t('nhắc việc: bỏ miễn tính lại', (await chu2.get('/api/nhac')).j.nhac === nk1.nhac);
+      const nkT = (await chu2.post('/api/nhac/bao-thu', {kieu: 'tuan'})).j?.tin || '';
+      t('nhắc việc: gửi thử tổng hợp tuần', /TỔNG HỢP NHẮC VIỆC TUẦN/.test(nkT));
+      t('nhắc việc: gửi thử tổng hợp tháng', /THÁNG/.test((await chu2.post('/api/nhac/bao-thu', {kieu: 'thang'})).j?.tin || ''));
+      t('nhắc việc: khoảng ngày lọc được', (await chu2.get('/api/nhac?tu=2000-01-01&den=2000-01-02')).j.nhac === 0);
+      t('người ngoài không xem nhắc việc', (await phien().get('/api/nhac')).code === 401);
+      t('cảnh báo: ngưỡng sai bị chặn', (await chu2.post('/api/chu/canh-bao/cfg', {xem_gio: 5, tu_choi_gio: 3, dem_tu: 22, dem_den: 6})).code === 400);
+      t('cảnh báo: chủ đặt ngưỡng', (await chu2.post('/api/chu/canh-bao/cfg', {xem_gio: 10, tu_choi_gio: 3, dem_tu: 22, dem_den: 6})).j?.ok);
+      const ltCb = phien();
+      { const cs = C.taoCsalt(), d = await C.dauXuatMatKhau('cbtam123', cs);
+        await chu2.post('/api/chu/users', {username: 'cbletan', role: 'letan', csalt: cs, auth: d.auth});
+        await dangNhap(ltCb, 'cbletan', 'cbtam123'); await doiMk(ltCb, 'cbtam123', 'CbMoi#2027', (await ltCb.get('/api/me')).j); }
+      const cb403 = []; for (let i = 0; i < 4; i++) cb403.push((await ltCb.get('/api/chu/canh-bao')).code);
+      t('cảnh báo: nhân sự không xem được', cb403.every(c => c === 403));
+      for (let i = 0; i < 11; i++) await ltCb.get('/api/khach/' + (50000 + i));
+      const cbR = (await chu2.get('/api/chu/canh-bao')).j;
+      t('cảnh báo: bị chặn quyền nhiều lần ghi 1 lần', cbR.ds.filter(x => x.loai === 'tu_choi' && x.ten === 'cbletan').length === 1);
+      t('cảnh báo: xem quá nhiều hồ sơ ghi 1 lần', cbR.ds.filter(x => x.loai === 'xem_nhieu' && x.ten === 'cbletan').length === 1);
+      t('cảnh báo: không chứa mã khách', !JSON.stringify(cbR.ds).includes('50000'));
+      for (let i = 0; i < 12; i++) await chu2.get('/api/khach/' + (60000 + i));
+      t('cảnh báo: chủ không bị tính', (await chu2.get('/api/chu/canh-bao')).j.ds.filter(x => x.loai === 'xem_nhieu').length === 1);
+      await chu2.post('/api/chu/canh-bao/cfg', {xem_gio: 60, tu_choi_gio: 10, dem_tu: 22, dem_den: 6});
+      // Chấm công, lương, khen thưởng - kỷ luật
+      t('cc: gắn mã máy', (await chu2.post('/api/ns/cc/nv', {nv_id: nvNs.id, ma_cc: '15'})).j?.ok);
+      const ccNap = (await chu2.post('/api/ns/cc/nap', {thang: '2026-11', ten_tep: 'may.xlsx', sha: 'abc', ds: [
+        {ma_cc: '15', ten: 'Mai', ngay: '2026-11-02', gio: ['07:58', '17:35']}, {ma_cc: '15', ten: 'Mai', ngay: '2026-11-03', gio: ['08:20']},
+        {ma_cc: '99', ten: 'Lạ', ngay: '2026-11-02', gio: ['08:00']}, {ma_cc: '15', ten: 'Mai', ngay: '2026-12-01', gio: ['08:00']}]})).j;
+      t('cc: nạp file, mã lạ báo chưa gắn', ccNap?.chua_gan?.length === 1 && ccNap.chua_gan[0].ma_cc === '99');
+      let ccD = (await chu2.get('/api/ns/cc?thang=2026-11')).j;
+      t('cc: bỏ dòng khác tháng, giữ giờ gốc', ccD.cc.length === 2 && ccD.cc.find(x => x.ngay === '2026-11-02').vao === '07:58');
+      t('cc: sửa tay thiếu lý do bị chặn', (await chu2.post('/api/ns/cc/sua', {nv_id: nvNs.id, ngay: '2026-11-03', vao: '08:20', ra: '17:30', ly_do: ''})).code === 400);
+      t('cc: sửa tay có lý do', (await chu2.post('/api/ns/cc/sua', {nv_id: nvNs.id, ngay: '2026-11-03', vao: '08:20', ra: '17:30', ly_do: 'Quên chấm ra'})).j?.ok);
+      await chu2.post('/api/ns/cc/nap', {thang: '2026-11', ten_tep: 'may2.xlsx', sha: 'abd', ds: [{ma_cc: '15', ten: 'Mai', ngay: '2026-11-03', gio: ['08:20']}]});
+      ccD = (await chu2.get('/api/ns/cc?thang=2026-11')).j;
+      t('cc: nạp lại không ghi đè ngày sửa tay', ccD.cc.find(x => x.ngay === '2026-11-03').ra === '17:30' && ccD.sua.length === 1);
+      t('cc: lễ tân không xem được', (await ltCb.get('/api/ns/cc?thang=2026-11')).code === 403);
+      t('lương: chốt khi chưa chốt công bị chặn', (await chu2.post('/api/ns/luong', {thang: '2026-11', env: envNs, so_nguoi: 1, chot: true})).code === 409);
+      t('cc: chốt tháng', (await chu2.post('/api/ns/cc/chot', {thang: '2026-11'})).j?.ok);
+      t('cc: đã chốt thì không sửa', (await chu2.post('/api/ns/cc/sua', {nv_id: nvNs.id, ngay: '2026-11-04', vao: '08:00', ra: '17:30', ly_do: 'Thử sửa sau chốt'})).code === 409);
+      t('cc: đã chốt thì không nạp', (await chu2.post('/api/ns/cc/nap', {thang: '2026-11', ten_tep: 'x', sha: 'x', ds: []})).code === 409);
+      t('lương: lưu nháp', (await chu2.post('/api/ns/luong', {thang: '2026-11', env: envNs, so_nguoi: 1})).j?.ok);
+      t('lương: chốt', (await chu2.post('/api/ns/luong', {thang: '2026-11', env: envNs, so_nguoi: 1, chot: true})).j?.ok);
+      t('lương: đã chốt không mở chốt công', (await chu2.post('/api/ns/cc/chot', {thang: '2026-11', mo: true})).code === 409);
+      t('lương: lễ tân không xem', (await ltCb.get('/api/ns/luong?thang=2026-11')).code === 403);
+      t('lương: chủ mở chốt', (await chu2.post('/api/ns/luong', {thang: '2026-11', mo: true})).j?.ok);
+      t('kt: lý do quá ngắn bị chặn', (await chu2.post('/api/ns/kt', {nv_id: nvNs.id, loai: 'kl', hinh_thuc: 'Nhắc nhở', ngay: '2026-11-05', ly_do: 'a'})).code === 400);
+      t('kt: hình thức sai bị chặn', (await chu2.post('/api/ns/kt', {nv_id: nvNs.id, loai: 'kl', hinh_thuc: 'Phạt tiền', ngay: '2026-11-05', ly_do: 'Đi trễ nhiều'})).code === 400);
+      const kt1 = (await chu2.post('/api/ns/kt', {nv_id: nvNs.id, loai: 'kl', hinh_thuc: 'Trừ thưởng', ngay: '2026-11-05', thang_luong: '2026-11', ly_do: 'Đi trễ 5 lần', env: envNs})).j;
+      t('kt: lập kỷ luật', kt1?.id > 0);
+      const ktD = (await chu2.get('/api/ns/kt?thang=2026-11')).j;
+      t('kt: danh sách có env cho chủ', ktD.ds.length === 1 && !!ktD.ds[0].env && Array.isArray(ktD.nhac));
+      t('kt: huỷ có lý do', (await chu2.post(`/api/ns/kt/${kt1.id}/huy`, {ly_do: 'Lập nhầm người'})).j?.ok);
+      t('kt: lễ tân không xem', (await ltCb.get('/api/ns/kt')).code === 403);
+      t('chủ xoá hẳn nhân sự', (await chu2.post(`/api/ns/nv/${nvNs.id}/xoa`)).j?.ok && !(await chu2.get('/api/ns')).j.giay.length);
     }
   }
 
