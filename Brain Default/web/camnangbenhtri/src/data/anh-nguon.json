@@ -1062,5 +1062,16 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 1438
+  },
+  "bia-di-ngoai-sau-mo-tri-lam-sao-bot-dau": {
+    "title": "Glass Water",
+    "tac_gia": "Krzysztof%20Puszczy%u0144ski",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/glass-water-SVHF6MUWVZ",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 640
   }
 }

@@ -1049,5 +1049,16 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 1440
+  },
+  "bia-dung-dich-ve-sinh-phu-nu-co-can-dung-hang-ngay": {
+    "title": "File:Pexels-pixabay-433624.jpg",
+    "tac_gia": "congerdesign",
+    "giay_phep": "CC0",
+    "link_giay_phep": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Pexels-pixabay-433624.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 758
   }
 }

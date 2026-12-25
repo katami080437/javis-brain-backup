@@ -49,7 +49,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, CDC
 
 ## Vệ sinh và chăm sóc (ve-sinh-cham-soc)
 - [x] Vệ sinh vùng kín đúng cách -> ve-sinh-vung-kin-dung-cach
-- [ ] Dung dịch vệ sinh phụ nữ: có cần dùng hằng ngày không
+- [x] Dung dịch vệ sinh phụ nữ: có cần dùng hằng ngày không -> dung-dich-ve-sinh-phu-nu-co-can-dung-hang-ngay
 - [ ] Thụt rửa âm đạo: vì sao nên tránh
 - [ ] Chọn đồ lót tốt cho vùng kín
 - [ ] Băng vệ sinh, tampon, cốc nguyệt san: ưu nhược điểm

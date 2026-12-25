@@ -3,14 +3,14 @@
  "job": "reminder:r_6f6a9d50e9",
  "task_sha": "0693fb4b191cc2f2eb09a348",
  "mode": "full",
- "skeleton": "[{\"args\": {\"range\": \"TRĨ!A1:AD200\", \"spreadsheet_id\": \"12HGF2JI8rkqDdIsw4EONgXRePjMBCbh5iz5u1Pfhag0\"}, \"tool\": \"google-workspace-official__sheets_get_values\"}, {\"args\": {\"fields\": [\"/values/*/1\", \"/values/*/3\", \"/values/*/7\", \"/values/*/8\", \"/values/*/15\", \"/values/*/16\", \"/values/*/27\"], \"limit\": 50, \"ref\": \"{{ref0}}\"}, \"tool\": \"javis_query\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT * FROM records LIMIT 1\"}, \"tool\": \"javis_query\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT _row, c2 AS b, c3 AS kq, c4 AS ma, substr(c9,1,60) AS link, substr(c16,1,150) AS p, c17 AS q, c28 AS ab FROM records WHERE _row>1 ORDER BY _row\"}, \"tool\": \"javis_query\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT _row, c2 AS b, c3 AS kq, c4 AS ma, substr(c9,1,60) AS link, substr(c16,1,150) AS p, c17 AS q, c28 AS ab FROM records WHERE _row>31 ORDER BY _row\"}, \"tool\": \"javis_query\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT _row, c4, c9, c8 FROM records WHERE _row>=41\"}, \"tool\": \"javis_query\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT c4, c16 FROM records WHERE c4 IN ('TTK008','TKT037','TCA038')\"}, \"tool\": \"javis_query\"}]",
+ "skeleton": "[{\"args\": {\"range\": \"TRĨ!A1:AD200\", \"spreadsheet_id\": \"12HGF2JI8rkqDdIsw4EONgXRePjMBCbh5iz5u1Pfhag0\"}, \"tool\": \"google-workspace-official__sheets_get_values\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT * FROM records LIMIT 2\"}, \"tool\": \"javis_query\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT _row, c2 b, c3 kq, c4 ma, substr(c9,1,60) link, substr(replace(c16,char(10),' | '),1,160) p, c17 q, c28 ab FROM records WHERE _row>1\"}, \"tool\": \"javis_query\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT _row, c2 b, c3 kq, c4 ma, substr(c9,1,60) link, substr(replace(c16,char(10),' | '),1,200) p, c17 q, c28 ab FROM records WHERE _row>30\"}, \"tool\": \"javis_query\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT _row, c4 ma, c9 link, c8 dinhdang, c16 p FROM records WHERE _row IN (42,43,44,45,46)\"}, \"tool\": \"javis_query\"}]",
  "slots": [],
  "days": [
-  "2026-12-24"
+  "2026-12-25"
  ],
  "observations": 1,
  "replays": 0,
  "fails": 0,
- "recorded_at": 1798076167,
+ "recorded_at": 1798163051,
  "note": "Read calls Javis repeats for this recurring job before the model starts. Delete this file to forget it."
 }

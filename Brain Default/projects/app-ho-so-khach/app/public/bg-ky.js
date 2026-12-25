@@ -1,3 +1,11 @@
+// tệp không phải ảnh (video, ghi âm, PDF...): phát ngay hoặc tải về
+function tepKhac(o, ten) {
+  const i = o.src.indexOf(','), mime = o.src.slice(5, o.src.indexOf(';')) || 'application/octet-stream', b = atob(o.src.slice(i + 1)), u = new Uint8Array(b.length);
+  for (let j = 0; j < b.length; j++) u[j] = b.charCodeAt(j);
+  const url = URL.createObjectURL(new Blob([u], {type: mime})), loai = mime.startsWith('video/') ? 'video' : mime.startsWith('audio/') ? 'audio' : null;
+  return h('div', {style: 'margin:4px 0'}, loai ? h(loai, {src: url, controls: true, preload: 'metadata', playsinline: true, style: 'max-width:100%;max-height:360px'}) : null,
+    h('div', {}, h('a', {href: url, download: o.ten || ten || 'tep', text: (loai === 'video' ? 'Video' : loai === 'audio' ? 'Ghi âm' : 'Tệp ' + (o.ten || '')) + ' · tải về'})));
+}
 // Phiếu khách ký: mỗi bộ phận chụp ảnh các phiếu khách đã ký, gắn vào lần khách đến (goc_id).
 // Ảnh niêm phong cho chủ + 1 bản mã bằng khoá bàn giao để LỄ TÂN kiểm lại trước khi đóng hồ sơ.
 // Máy chủ chỉ biết phiếu nào đã có ảnh. Lễ tân chụp được mọi phiếu, tư vấn/điều dưỡng chụp phiếu của mình.
@@ -7,7 +15,7 @@ const TEN_VAI = {le_tan: 'Lễ tân', dv: 'Tư vấn', dd: 'Điều dưỡng'};
 export function khoiKy(x, daCo = []) {
   const {h, dl} = x;
   const ds = (dl.phieu_ky || []).filter(p => dl.vai === 'le_tan' || p.vai === dl.vai);
-  const o = ds.map(p => ({p, el: h('input', {type: 'file', multiple: true, accept: 'image/*'})}));
+  const o = ds.map(p => ({p, el: h('input', {type: 'file', multiple: true, accept: 'image/*,video/*,audio/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx'})}));
   const tt = h('div', {});
   const el = ds.length ? h('div', {class: 'bg-tele'},
     h('label', {class: 'o'}, 'Ảnh hồ sơ (phiếu khách ký)'),
@@ -113,7 +121,7 @@ export function khoiHoSo(x, khach, layTen) {
       const the = [];
       for (const d of r.ds) {
         const anh = [];
-        for (const e of d.anh) { const o = await giaiK(e); if (o?.src) anh.push(h('a', {href: '#', onclick: ev => { ev.preventDefault(); const w = open(); if (w) { w.document.title = d.ten; const im = w.document.createElement('img'); im.src = o.src; im.style.maxWidth = '100%'; w.document.body.append(im); } }}, h('img', {src: o.src, alt: d.ten, class: 'ky-anh'}))); }
+        for (const e of d.anh) { const o = await giaiK(e); if (o?.src && !String(o.src).startsWith('data:image/')) anh.push(tepKhac(o, d.ten)); else if (o?.src) anh.push(h('a', {href: '#', onclick: ev => { ev.preventDefault(); const w = open(); if (w) { w.document.title = d.ten; const im = w.document.createElement('img'); im.src = o.src; im.style.maxWidth = '100%'; w.document.body.append(im); } }}, h('img', {src: o.src, alt: d.ten, class: 'ky-anh'}))); }
         const nutTra = d.tra ? null : h('button', {type: 'button', class: 'btn phu', text: 'Trả lại ảnh này'});
         if (nutTra) nutTra.onclick = async () => {
           const ly = prompt(`Lý do trả lại "${d.ten}" (vd: thiếu chữ ký bác sĩ, ảnh mờ, chụp thiếu trang):`);
