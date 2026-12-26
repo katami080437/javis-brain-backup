@@ -386,6 +386,7 @@ try {
     t('mã lạ giữ nguyên', GT.chuanMa('ABC-1') === 'ABC-1');
     t('tách mã trong chú thích', JSON.stringify(GT.tachMa('Nguyen Van A kh 41099 ck 800k')) === '["KH41099"]' && GT.tachMa('mã: 39437').includes('KH39437'));
     t('không lấy số tiền làm mã', GT.tachMa('800000 ck 0912345678').length === 0);
+    t('mã CTV kiểu KHTR2115', JSON.stringify(GT.tachMa('Tạo(KHTR2115) - CTV')) === '["KHTR2115"]' && GT.tachMa('khtr 2115')[0] === 'KHTR2115' && GT.tachMa('khach 123 kho 15 khoa 12').length === 0 && GT.tenTheoMa('Phạm Văn Tạo(KHTR2115)')[0]?.ma === 'KHTR2115');
     const b = L.bienTen('Thu Thủy Vũ Thị (trĩ 2)');
     t('bỏ đuôi page', b.includes('THU THUY VU THI') && !b.some(x => x.endsWith('TRI')));
     t('bỏ xưng hô, giữ tên trong ngoặc fb', L.bienTen('Anh Bừng (FB Đại gia chân đất trĩ)').includes('DAI GIA CHAN DAT') && L.bienTen('Chị Kim Thông').includes('KIM THONG'));
@@ -1338,6 +1339,20 @@ try {
       t('kt: danh sách có env cho chủ', ktD.ds.length === 1 && !!ktD.ds[0].env && Array.isArray(ktD.nhac));
       t('kt: huỷ có lý do', (await chu2.post(`/api/ns/kt/${kt1.id}/huy`, {ly_do: 'Lập nhầm người'})).j?.ok);
       t('kt: lễ tân không xem', (await ltCb.get('/api/ns/kt')).code === 403);
+      // Xin gia hạn giấy tờ 1-7 ngày, quản lý duyệt
+      t('gia hạn: quá 7 ngày bị chặn', (await chu2.post('/api/ns/hen', {nv_id: nvNs.id, loai: 'Khám sức khoẻ', ngay: 8, ly_do: 'Chờ kết quả'})).code === 400);
+      t('gia hạn: thiếu lý do bị chặn', (await chu2.post('/api/ns/hen', {nv_id: nvNs.id, loai: 'Khám sức khoẻ', ngay: 3, ly_do: ''})).code === 400);
+      const hen1 = (await chu2.post('/api/ns/hen', {nv_id: nvNs.id, loai: 'Khám sức khoẻ', ngay: 3, ly_do: 'Chờ kết quả khám'})).j;
+      t('gia hạn: gửi đơn', hen1?.id > 0);
+      t('gia hạn: trùng đơn chờ bị chặn', (await chu2.post('/api/ns/hen', {nv_id: nvNs.id, loai: 'Khám sức khoẻ', ngay: 2, ly_do: 'Gửi lại lần nữa'})).code === 409);
+      let nsD = (await chu2.get('/api/ns')).j;
+      t('gia hạn: đơn chờ hiện trong danh sách', nsD.hen_xin.some(x => x.id === hen1.id && x.trang_thai === 'cho') && nsD.duyet_hen === true);
+      t('gia hạn: lễ tân không duyệt được', (await ltCb.post(`/api/ns/hen/${hen1.id}/duyet`, {dong: true})).code === 403);
+      t('gia hạn: từ chối phải có lý do', (await chu2.post(`/api/ns/hen/${hen1.id}/duyet`, {dong: false})).code === 400);
+      const dHen = (await chu2.post(`/api/ns/hen/${hen1.id}/duyet`, {dong: true})).j;
+      nsD = (await chu2.get('/api/ns')).j;
+      t('gia hạn: duyệt thì có ngày hẹn', !!dHen?.han && nsD.hen.some(x => x.nv_id === nvNs.id && x.loai === 'Khám sức khoẻ' && x.han === dHen.han));
+      t('gia hạn: đơn đã duyệt không duyệt lại', (await chu2.post(`/api/ns/hen/${hen1.id}/duyet`, {dong: true})).code === 409);
       t('chủ xoá hẳn nhân sự', (await chu2.post(`/api/ns/nv/${nvNs.id}/xoa`)).j?.ok && !(await chu2.get('/api/ns')).j.giay.length);
     }
   }

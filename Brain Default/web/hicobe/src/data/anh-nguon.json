@@ -1071,5 +1071,27 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 640
+  },
+  "bia-chon-do-lot-tot-cho-vung-kin": {
+    "title": "Textile Texture",
+    "tac_gia": "Seacoast Sage",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/textile-texture-JXLLDMKHEE",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 641
+  },
+  "quan-ao-phoi-ngoai-nang": {
+    "title": "Fabric Party",
+    "tac_gia": "Fabrice Climence",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/fabric-party-TSXSCGU4DT",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 643
   }
 }

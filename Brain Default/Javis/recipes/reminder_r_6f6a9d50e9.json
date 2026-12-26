@@ -3,14 +3,14 @@
  "job": "reminder:r_6f6a9d50e9",
  "task_sha": "0693fb4b191cc2f2eb09a348",
  "mode": "full",
- "skeleton": "[{\"args\": {\"range\": \"TRĨ!A1:AD200\", \"spreadsheet_id\": \"12HGF2JI8rkqDdIsw4EONgXRePjMBCbh5iz5u1Pfhag0\"}, \"tool\": \"google-workspace-official__sheets_get_values\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT * FROM records LIMIT 2\"}, \"tool\": \"javis_query\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT _row, c2 b, c3 kq, c4 ma, substr(c9,1,60) link, substr(replace(c16,char(10),' | '),1,160) p, c17 q, c28 ab FROM records WHERE _row>1\"}, \"tool\": \"javis_query\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT _row, c2 b, c3 kq, c4 ma, substr(c9,1,60) link, substr(replace(c16,char(10),' | '),1,200) p, c17 q, c28 ab FROM records WHERE _row>30\"}, \"tool\": \"javis_query\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT _row, c4 ma, c9 link, c8 dinhdang, c16 p FROM records WHERE _row IN (42,43,44,45,46)\"}, \"tool\": \"javis_query\"}]",
+ "skeleton": "[{\"args\": {\"range\": \"TRĨ!A1:AD200\", \"spreadsheet_id\": \"12HGF2JI8rkqDdIsw4EONgXRePjMBCbh5iz5u1Pfhag0\"}, \"tool\": \"google-workspace-official__sheets_get_values\"}, {\"args\": {\"fields\": [\"0\", \"1\", \"2\", \"3\", \"7\", \"8\", \"15\", \"16\", \"27\"], \"limit\": 60, \"offset\": 0, \"ref\": \"{{ref0}}\"}, \"tool\": \"javis_query\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT * FROM records LIMIT 2\"}, \"tool\": \"javis_query\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT _row, c2, c3, c4, c9, substr(c16,1,110), c17, c28 FROM records WHERE _row>1 AND (c28 IS NULL OR c28='') ORDER BY _row\"}, \"tool\": \"javis_query\"}, {\"args\": {\"ref\": \"{{ref0}}\", \"sql\": \"SELECT _row, c2, c3, c4, substr(c16,1,140), c17, c28 FROM records WHERE _row>1 AND (c28 IS NOT NULL AND c28<>'') ORDER BY _row\"}, \"tool\": \"javis_query\"}]",
  "slots": [],
  "days": [
-  "2026-12-25"
+  "2026-12-26"
  ],
  "observations": 1,
  "replays": 0,
  "fails": 0,
- "recorded_at": 1798163051,
+ "recorded_at": 1798248846,
  "note": "Read calls Javis repeats for this recurring job before the model starts. Delete this file to forget it."
 }

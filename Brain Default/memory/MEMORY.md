@@ -445,3 +445,8 @@
 - [App hồ sơ nhân sự: giấy tờ theo luật, nghỉ việc và bảo hiểm công ty đóng](facts/app-ho-so-nhan-su-giay-to-nghi-viec-bao-hiem.md) - Chủ muốn hồ sơ nhân sự trong app có bộ giấy tờ theo luật, quy trình nghỉ việc và mục bảo hiểm công ty đóng
 - [Nhắc việc phải chặt: đếm lần nhắc và lỗi, báo nhóm chung](facts/nhac-viec-dem-lan-nhac-va-loi-bao-nhom-chung.md) - Chủ muốn đếm số lần bị nhắc và số lỗi theo tuần, tháng của mọi bộ phận rồi báo lên nhóm chung.
 - [Tách HCNS thành tab Hành chính và tab Nhân sự riêng](facts/tach-tab-hanh-chinh-va-nhan-su.md) - Chủ muốn mảng nhân sự và mảng hành chính nằm ở hai tab riêng; nhân sự đã có, hành chính làm trước.
+- [Chủ chọn làm trước chấm công, lương và khen thưởng-kỷ luật](facts/hcns-uu-tien-cham-cong-luong-khen-thuong.md) - Chủ chọn mục 1 và 2 của HCNS làm trước, máy chấm công chọn sau
+- [Ô xin gia hạn giấy tờ HCNS: 1 đến 7 ngày, quản lý duyệt](facts/xin-gia-han-giay-to-hcns.md) - Chủ yêu cầu xin gia hạn giấy tờ chọn 1-7 ngày, bot báo nhóm HCNS và nhắn riêng quản lý duyệt
+- [Chủ đồng ý làm bot cảnh báo truy cập bất thường cho app hồ sơ](facts/bot-canh-bao-truy-cap-bat-thuong.md) - Tab Cảnh báo trong app hồ sơ, bot nhắn chủ khi có truy cập lạ
+- [Diễn tập khôi phục app hồ sơ từ bản sao lưu ngày 25/12](facts/dien-tap-khoi-phuc-app-ho-so-25-12.md) - Dựng lại app từ bản sao lưu 2h30 25/12 đạt, số liệu khớp
+- [Tệp khoá pepper.bin chỉ nằm trên máy chủ, cần bản ngoại tuyến](facts/tep-khoa-pepper-can-ban-ngoai-tuyen.md) - Mất pepper.bin thì khôi phục xong vẫn không tra khách theo SĐT được

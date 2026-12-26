@@ -1084,5 +1084,27 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 640
+  },
+  "bia-meo-dan-gian-chua-tri-co-co-so-khong": {
+    "title": "Herbs Spices",
+    "tac_gia": "Patrycja Tomaszczyk",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/herbs-spices-6ASMNGB3YI",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 641
+  },
+  "la-nha-dam-can-canh": {
+    "title": "Green Plant",
+    "tac_gia": "Joe deSousa",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/green-plant-VZGMASNPEV",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 1438
   }
 }

@@ -3,14 +3,14 @@
  "job": "reminder:r_ba2cc56076",
  "task_sha": "e8a119873cff4ed3f3f599e6",
  "mode": "suggest",
- "skeleton": "[{\"args\": {\"range\": \"DS_tele!A1:F20\", \"spreadsheetId\": \"1rMJzvbXJKS4t8L5Wwahn8Uc7Jt68KCMksprvJexlNRU\"}, \"tool\": \"google-workspace-official__sheets_get_values\"}, {\"args\": {\"range\": \"Bao_cao!A1:Z80\", \"spreadsheetId\": \"1rMJzvbXJKS4t8L5Wwahn8Uc7Jt68KCMksprvJexlNRU\"}, \"tool\": \"google-workspace-official__sheets_get_values\"}, {\"args\": {\"range\": \"KPI_thang!A1:Z60\", \"spreadsheetId\": \"1rMJzvbXJKS4t8L5Wwahn8Uc7Jt68KCMksprvJexlNRU\"}, \"tool\": \"google-workspace-official__sheets_get_values\"}, {\"args\": {\"range\": \"Nhap_tu_tele!A1:Z60\", \"spreadsheetId\": \"1rMJzvbXJKS4t8L5Wwahn8Uc7Jt68KCMksprvJexlNRU\"}, \"tool\": \"google-workspace-official__sheets_get_values\"}, {\"args\": {\"range\": \"Bao_cao_KT!A1:Z80\", \"spreadsheetId\": \"1tmRBbVZbaEoWQeJbJQs0JQB9nT-m66WRIP9UXPHpa3Y\"}, \"tool\": \"google-workspace-official__sheets_get_values\"}]",
+ "skeleton": "[{\"args\": {\"range\": \"DS_tele!A1:H20\", \"spreadsheetId\": \"1rMJzvbXJKS4t8L5Wwahn8Uc7Jt68KCMksprvJexlNRU\"}, \"tool\": \"google-workspace-official__sheets_get_values\"}, {\"args\": {\"fields\": [\"properties.title\", \"sheets.properties.title\", \"sheets.properties.gridProperties\"], \"spreadsheetId\": \"1rMJzvbXJKS4t8L5Wwahn8Uc7Jt68KCMksprvJexlNRU\"}, \"tool\": \"google-workspace-official__sheets_get_spreadsheet\"}, {\"args\": {\"fields\": [\"properties.title\", \"sheets.properties.title\", \"sheets.properties.gridProperties\"], \"spreadsheetId\": \"1tmRBbVZbaEoWQeJbJQs0JQB9nT-m66WRIP9UXPHpa3Y\"}, \"tool\": \"google-workspace-official__sheets_get_spreadsheet\"}, {\"args\": {\"fields\": [\"properties.title\", \"sheets.properties.title\", \"sheets.properties.gridProperties\"], \"spreadsheetId\": \"1byVyrl7f_sEepD3BWnlOQ0pzHZjipvMRyJ2XffFHFMc\"}, \"tool\": \"google-workspace-official__sheets_get_spreadsheet\"}, {\"args\": {\"fields\": [\"properties.title\", \"sheets.properties.title\", \"sheets.properties.gridProperties\"], \"spreadsheetId\": \"1vMONVGC7rD2ix8NdR1tYHtqEmmRglsr_Zfssoi0RElE\"}, \"tool\": \"google-workspace-official__sheets_get_spreadsheet\"}, {\"args\": {\"fields\": [\"sheets.data.rowData.values.hyperlink\", \"sheets.data.rowData.values.userEnteredValue\"], \"includeGridData\": true, \"ranges\": [\"Mo_bang_team!B4:B6\"], \"spreadsheetId\": \"1tmRBbVZbaEoWQeJbJQs0JQB9nT-m66WRIP9UXPHpa3Y\"}, \"tool\": \"google-workspace-official__sheets_get_spreadsheet\"}, {\"args\": {\"fields\": [\"properties.title\", \"sheets.properties.title\", \"sheets.properties.gridProperties\"], \"spreadsheetId\": \"14lA5Xj7OOLlQ1SuZrYtbJb_EqWu_wYPz0G3-EYubvcc\"}, \"tool\": \"google-workspace-official__sheets_get_spreadsheet\"}, {\"args\": {\"fields\": [\"properties.title\", \"sheets.properties.title\", \"sheets.properties.gridProperties\"], \"spreadsheetId\": \"1fTAp5995SrJLHLSw3MMXH7UJCj50H2dFx2cBXb41yYg\"}, \"tool\": \"google-workspace-official__sheets_get_spreadsheet\"}]",
  "slots": [],
  "days": [
-  "2026-12-25"
+  "2026-12-26"
  ],
  "observations": 1,
  "replays": 0,
  "fails": 0,
- "recorded_at": 1798160692,
+ "recorded_at": 1798246969,
  "note": "Read calls Javis repeats for this recurring job before the model starts. Delete this file to forget it."
 }

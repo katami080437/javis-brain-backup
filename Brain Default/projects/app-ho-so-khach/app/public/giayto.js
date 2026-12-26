@@ -14,14 +14,18 @@ export const PHIEN_BAN = 'gom-2026-12-22b';
 export function chuanMa(s) {
   const m = String(s ?? '').trim().toUpperCase().replace(/\s+/g, '');
   const c = m.match(/^CTV[-:.#]?(\d{1,9})$/); if (c) return 'CTV' + c[1]; // khách cộng tác viên: giữ nguyên số
+  const k = m.match(/^KH([A-Z]{1,3})[-:.#]?(\d{2,7})$/); if (k && !BO_CHU.has(k[1])) return 'KH' + k[1] + k[2]; // CTV đặt mã kiểu KHTR2115: giữ nguyên
   const d = m.match(/^(?:KH|K)?0*(\d{1,9})$/);
   return d ? 'KH' + d[1] : m;
 }
 // Mã KH ghi trong chú thích/tin: "KH12345", "kh 12345", "mã 12345", "mã kh: 12345"
-export const maHopLe = m => /^KH[1-9]\d{2,4}$/.test(m) || /^CTV\d{1,9}$/.test(m);
+// Chữ sau KH không phải mã CTV (khach, kham, kho...)
+const BO_CHU = new Set(['A', 'AC', 'ACH', 'AM', 'AN', 'ANG', 'O', 'OA', 'ONG', 'I', 'U', 'UC']);
+export const maHopLe = m => /^KH[1-9]\d{2,4}$/.test(m) || /^CTV\d{1,9}$/.test(m) || (/^KH([A-Z]{1,3})\d{2,7}$/.test(m) && !BO_CHU.has(m.match(/^KH([A-Z]+)/)[1]));
 export function tachMa(s) {
   const t = String(s ?? ''), out = new Set();
   for (const m of t.matchAll(/(?:^|[^A-Za-z0-9])K\s?H\s?[-:.#]?\s?(\d{2,7})(?!\d)/gi)) out.add(chuanMa(m[1]));
+  for (const m of t.matchAll(/(?:^|[^A-Za-z0-9])[Kk]\s?[Hh]([A-Za-z]{1,3})\s?[-:.#]?\s?(\d{2,7})(?!\d)/g)) out.add(chuanMa('KH' + m[1].toUpperCase() + m[2]));
   for (const m of t.matchAll(/(?:^|[^A-Za-z0-9])C\s?T\s?V\s?[-:.#]?\s?(\d{1,7})(?!\d)/gi)) out.add('CTV' + m[1]);
   for (const m of t.matchAll(/(?:^|[^A-Za-z0-9])m[aãà]\s*(?:kh|khách|khach)?\s*[:.#]?\s*(\d{3,7})(?!\d)/gi)) out.add(chuanMa(m[1]));
   // Mã KH thật có 3-5 chữ số (KH147 ... KH46585); KH0, KH31 (tuổi, phút), KH446600 (số tiền) là đọc nhầm
@@ -39,9 +43,9 @@ function tenHop(w) {
 export function tenTheoMa(s) {
   const out = new Map();
   for (const dong of String(s ?? '').split('\n')) {
-    for (const m of dong.matchAll(/(?:^|[^A-Za-z0-9])(K\s?H|C\s?T\s?V)\s?[-:.#]?\s?(\d{1,7})(?!\d)/gi)) {
-      const laCtv = /c/i.test(m[1]); if (!laCtv && m[2].length < 2) continue;
-      const ma = laCtv ? 'CTV' + m[2] : chuanMa(m[2]); if (out.has(ma) || !maHopLe(ma)) continue;
+    for (const m of dong.matchAll(/(?:^|[^A-Za-z0-9])(K\s?H(?:[A-Za-z]{1,3})?|C\s?T\s?V)\s?[-:.#]?\s?(\d{1,7})(?!\d)/gi)) {
+      const laCtv = /^c/i.test(m[1]), dau = m[1].replace(/\s+/g, '').toUpperCase(); if (!laCtv && m[2].length < 2) continue;
+      const ma = laCtv ? 'CTV' + m[2] : dau.length > 2 ? chuanMa(dau + m[2]) : chuanMa(m[2]); if (out.has(ma) || !maHopLe(ma)) continue;
       const truoc = dong.slice(0, m.index + m[0].search(/[kc]/i)).replace(/[\s(\[{:\-–|,.]+$/, '');
       const wt = (truoc.match(/(?:\p{L}+\s+){0,6}\p{L}+$/u) || [''])[0].split(/\s+/);
       // bỏ chữ thường dẫn đầu kiểu "khách", lấy tối đa 5 chữ cuối

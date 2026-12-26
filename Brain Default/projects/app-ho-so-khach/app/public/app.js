@@ -3182,7 +3182,7 @@ function manNs() {
   const demHan = () => {
     if (!dl) return 0;
     const lam = new Set(dl.nv.filter(n => n.trang_thai !== 'nghi').map(n => n.id));
-    return dl.giay.filter(x => lam.has(x.nv_id) && x.het_han && nsCach(x.het_han, dl.hom_nay) <= 30).length;
+    return dl.giay.filter(x => lam.has(x.nv_id) && x.het_han && nsCach(x.het_han, dl.hom_nay) <= 30).length + (dl.duyet_hen ? (dl.hen_xin || []).filter(x => x.trang_thai === 'cho').length : 0);
   };
   const veNav = () => nav.replaceChildren(...TABS().map(([k, t]) => {
     const n = k === 'han' ? demHan() : k === 'phep' ? (dl?.phep || []).filter(p => p.trang_thai === 'cho_duyet').length : k === 'nghi' ? (dl?.nv || []).filter(x => x.trang_thai === 'nghi' && dl.viec_nghi.some(v => !x.viec_nghi?.[v.k])).length : 0;
@@ -3717,6 +3717,43 @@ function manNs() {
     catch (e) { alert('Đã lưu hồ sơ nhưng chưa ghi được biến động bảo hiểm: ' + e.message); }
   }
 
+  // ----- Xin gia hạn giấy thiếu / hết hạn: chọn 1-7 ngày, quản lý duyệt -----
+  function nutHen(nv, loai) {
+    const xin = (dl.hen_xin || []).find(x => x.nv_id === nv.id && x.loai === loai && x.trang_thai === 'cho');
+    const hen = (dl.hen || []).find(x => x.nv_id === nv.id && x.loai === loai);
+    const o = h('span', {class: 'kho-nav hen-o', onclick: e => e.stopPropagation()});
+    if (xin) { o.append(h('span', {class: 'tag-thieu', text: `⏳ Chờ duyệt gia hạn ${xin.ngay} ngày`})); return o; }
+    if (hen) o.append(h('span', {class: hen.han >= dl.hom_nay ? 'tag-ok' : 'tag-thieu', text: hen.han >= dl.hom_nay ? `Hẹn đến ${nsNgay(hen.han)}${hen.so_lan > 1 ? ' (lần ' + hen.so_lan + ')' : ''}` : `Quá hẹn ${nsNgay(hen.han)}`}));
+    if (!sua()) return o;
+    const s = h('select', {class: 'hen-chon'}, ...[1, 2, 3, 4, 5, 6, 7].map(n => h('option', {value: n, text: n + ' ngày'}))); s.value = '3';
+    o.append(s, h('button', {type: 'button', class: 'btn sec small', text: 'Xin gia hạn', onclick: async () => {
+      const ly = prompt(`Lý do xin gia hạn ${s.value} ngày cho ${loai} của ${nv.ho_ten}:`); if (ly == null) return;
+      try { await api('POST', '/api/ns/hen', {nv_id: nv.id, loai, ngay: +s.value, ly_do: ly}); dl = await api('GET', '/api/ns'); mo(false); alert('Đã gửi, bot báo nhóm HCNS và quản lý để duyệt.'); }
+      catch (e) { alert(e.message); }
+    }}));
+    return o;
+  }
+  // thẻ đơn gia hạn: quản lý/chủ duyệt, HCNS xem trạng thái
+  function theHen() {
+    const ds = dl.hen_xin || []; if (!ds.length) return null;
+    const cho = ds.filter(x => x.trang_thai === 'cho');
+    const xuLy = async (x, dong) => {
+      let ly = null; if (!dong) { ly = prompt('Lý do không duyệt:'); if (ly == null) return; }
+      try { await api('POST', `/api/ns/hen/${x.id}/duyet`, {dong, ly_do: ly}); dl = await api('GET', '/api/ns'); veNav(); mo(false); } catch (e) { alert(e.message); }
+    };
+    const TT = {cho: ['tag-thieu', 'Chờ duyệt'], duyet: ['tag-ok', 'Đã duyệt'], tu_choi: ['muted', 'Không duyệt']};
+    return card(h('h3', {text: `⏳ Đơn xin gia hạn giấy tờ${cho.length ? ` (${cho.length} chờ duyệt)` : ''}`}),
+      h('p', {class: 'muted', text: dl.duyet_hen ? 'HCNS xin thêm 1-7 ngày cho giấy còn thiếu / hết hạn. Duyệt thì bot ngừng nhắc tới hết ngày hẹn; quá hẹn chưa có giấy thì nhắc lại và tính lỗi HCNS.' : 'Đơn gia hạn chờ quản lý duyệt. Duyệt rồi bot ngừng nhắc tới hết ngày hẹn.'}),
+      h('div', {class: 'bang-cuon'}, h('table', {class: 'kho-bang'}, h('thead', {}, h('tr', {}, ...['Ngày xin', 'Nhân sự', 'Giấy tờ', 'Xin thêm', 'Lý do', 'Người xin', 'Trạng thái', ''].map(t => h('th', {text: t})))),
+        h('tbody', {}, ...ds.map(x => h('tr', {},
+          h('td', {text: gio(x.luc)}), h('td', {}, h('b', {text: x.ho_ten}), h('div', {class: 'muted', text: x.bo_phan || ''})), h('td', {text: x.loai}),
+          h('td', {class: 'so', text: x.ngay + ' ngày'}), h('td', {text: x.ly_do || ''}), h('td', {text: x.nguoi || ''}),
+          h('td', {}, h('span', {class: TT[x.trang_thai][0], text: TT[x.trang_thai][1]}), x.duyet_nguoi ? h('div', {class: 'muted', text: x.duyet_nguoi + (x.ly_do_tc ? ': ' + x.ly_do_tc : '')}) : null),
+          h('td', {}, dl.duyet_hen && x.trang_thai === 'cho' ? h('div', {class: 'kho-nav'},
+            h('button', {type: 'button', class: 'btn small', text: 'Duyệt', onclick: () => xuLy(x, true)}),
+            h('button', {type: 'button', class: 'btn sec small', text: 'Không', onclick: () => xuLy(x, false)})) : null)))))));
+  }
+
   // ----- Bộ hồ sơ theo luật: tích đã có / còn thiếu, bấm Up là mở form đúng loại -----
   function nsBoHoSo(nv, giay) {
     const nghi = nv.trang_thai === 'nghi', ds = (nghi ? dl.ho_so_nghi : dl.ho_so?.[nv.bo_phan]) || []; if (!ds.length) return null;
@@ -3726,7 +3763,7 @@ function manNs() {
       h('td', {}, h('span', {class: n ? 'tag-ok' : x.muc === 'luat' ? 'tag-thieu' : 'muted', text: n ? '✓' : x.muc === 'luat' ? '✗' : '○'})),
       h('td', {}, h('b', {text: x.loai}), h('div', {class: 'muted', text: x.ly})),
       h('td', {}, h('span', {class: x.muc === 'luat' ? 'tag-thieu' : 'muted', text: x.muc === 'luat' ? 'Bắt buộc' : 'Nên có'})),
-      h('td', {}, n ? h('span', {class: 'muted', text: n > 1 ? n + ' bản' : 'Đã có'}) : sua() ? h('button', {type: 'button', class: 'btn small', text: '⬆ Up', onclick: () => veGiay(nv, null, x.loai)}) : null)); };
+      h('td', {}, n ? h('span', {class: 'muted', text: n > 1 ? n + ' bản' : 'Đã có'}) : h('div', {class: 'kho-nav'}, sua() ? h('button', {type: 'button', class: 'btn small', text: '⬆ Up', onclick: () => veGiay(nv, null, x.loai)}) : null, !nghi && x.muc === 'luat' ? nutHen(nv, x.loai) : null))); };
     return card(h('h3', {text: `✅ ${nghi ? 'Giấy tờ nghỉ việc' : 'Bộ hồ sơ theo luật'} (${du}/${luat.length} bắt buộc)`}),
       h('p', {class: 'muted', text: 'Bắt buộc: thiếu là sai luật lao động / hành nghề. Nên có: giữ cho đủ hồ sơ. File Lark đã đổi đúng loại cũng được tính là có.'}),
       h('div', {class: 'bang-cuon'}, h('table', {class: 'kho-bang'}, h('thead', {}, h('tr', {}, ...['', 'Giấy tờ', 'Mức', ''].map(t => h('th', {text: t})))),
@@ -3817,12 +3854,13 @@ function manNs() {
     const bang = (cot, dong) => h('div', {class: 'bang-cuon'}, h('table', {class: 'kho-bang'}, h('thead', {}, h('tr', {}, ...cot.map(t => h('th', {text: t})))), h('tbody', {}, ...dong)));
     const moNv = id => () => veChiTiet(dl.nv.find(n => n.id === id));
     return [
+      ...[theHen()].filter(Boolean),
       ...nhomH.map(([t, l]) => card(h('h3', {text: `${t} (${l.length})`}), l.length ? bang(['Nhân sự', 'Bộ phận', 'Giấy tờ', 'Hết hạn'], l.map(x => {
         const n = dl.nv.find(v => v.id === x.nv_id);
-        return h('tr', {class: 'kho-dong', onclick: moNv(x.nv_id)}, h('td', {}, h('b', {text: n.ho_ten})), h('td', {text: n.bo_phan || ''}), h('td', {text: x.loai}), h('td', {}, nsHan(x.het_han, dl.hom_nay)));
+        return h('tr', {class: 'kho-dong', onclick: moNv(x.nv_id)}, h('td', {}, h('b', {text: n.ho_ten})), h('td', {text: n.bo_phan || ''}), h('td', {text: x.loai}), h('td', {}, nsHan(x.het_han, dl.hom_nay), x.c < 0 ? nutHen(n, x.loai) : null));
       })) : h('p', {class: 'muted', text: 'Không có'}))),
       card(h('h3', {text: `Thiếu giấy tờ bắt buộc (${thieu.length} người)`}), h('p', {class: 'muted', text: 'Ai cũng cần HĐLĐ, CCCD, Khám sức khoẻ; Bác sĩ và Điều dưỡng cần thêm Chứng chỉ hành nghề.'}),
-        thieu.length ? bang(['Nhân sự', 'Bộ phận', 'Còn thiếu'], thieu.map(({n, t}) => h('tr', {class: 'kho-dong', onclick: moNv(n.id)}, h('td', {}, h('b', {text: n.ho_ten})), h('td', {text: n.bo_phan || ''}), h('td', {}, h('span', {class: 'tag-thieu', text: t.join(', ')}))))) : h('p', {class: 'tag-ok', text: 'Mọi người đủ giấy tờ bắt buộc'}))];
+        thieu.length ? bang(['Nhân sự', 'Bộ phận', 'Còn thiếu'], thieu.map(({n, t}) => h('tr', {class: 'kho-dong', onclick: moNv(n.id)}, h('td', {}, h('b', {text: n.ho_ten})), h('td', {text: n.bo_phan || ''}), h('td', {}, ...t.map(l => h('div', {class: 'kho-nav'}, h('span', {class: 'tag-thieu', text: l}), nutHen(n, l))))))) : h('p', {class: 'tag-ok', text: 'Mọi người đủ giấy tờ bắt buộc'}))];
   }
 
   // ----- Nghỉ phép -----

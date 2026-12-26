@@ -10,7 +10,7 @@ import {spawn, execFile} from 'node:child_process';
 import * as totp from './lib/totp.mjs';
 import * as PK from './lib/passkey.mjs';
 import * as C from './public/crypto.js';
-import {tenTheoMa} from './public/giayto.js';
+import {tenTheoMa, maHopLe} from './public/giayto.js';
 import {tachTinKho, chuanTenVt} from './lib/kho.mjs';
 import {tachChuThich, chuanTen, chayBot, tachSdt, cuaSoTen, PHIEN_BAN, chuanMa, tachMa, bienTen, tachTienDs} from './lib/giayto.mjs';
 
@@ -1957,7 +1957,7 @@ R('POST', '/api/bg-ql/ky-chuyen', ({req, body}) => {
 });
 // Cùng dạng với tra cứu: "KH006789", "kh 6789" -> KH6789 (trước đây giữ số 0 nên tra cứu không thấy)
 const chuanMaBg = v => { const m = String(v || '').toUpperCase().replace(/\s+/g, '').replace(/^MÃ/, ''), d = m.match(/^KH0*(\d{1,9})$/); return d ? 'KH' + d[1] : m; };
-const kiemMaBg = v => { const m = chuanMaBg(v); if (!/^(KH|CTV)\d{3,8}$/.test(m)) throw new Loi(400, 'Mã khách phải dạng KH12345 hoặc CTV12345'); return m; };
+const kiemMaBg = v => { const m = chuanMaBg(v); if (!/^(KH|CTV)\d{3,8}$/.test(m) && !/^KH[A-Z]{1,3}\d{2,7}$/.test(m)) throw new Loi(400, 'Mã khách phải dạng KH12345, CTV12345 hoặc KHTR2115'); return m; };
 // ảnh hồ sơ mã bằng K: như kiemEnvK nhưng cho phép gói lớn (ảnh)
 function kiemEnvAnhK(e, kid) {
   if (!e || typeof e !== 'object' || typeof e.iv !== 'string' || typeof e.ct !== 'string' || e.iv.length > 40 || e.ct.length > 8e6) throw new Loi(400, 'Ảnh hồ sơ không hợp lệ');
@@ -3184,7 +3184,9 @@ R('GET', '/api/ns', ({req}) => {
   const giay = q('SELECT id, nv_id, loai, ngay_cap, het_han, co_anh, luc, nguoi, ma_tep IS NOT NULL AS tep, nhan FROM ns_giay ORDER BY het_han IS NULL, het_han, id');
   const phep = q("SELECT id, so, luc, phong, nguoi, tieu_de, trang_thai, duyet_nguoi, ly_do, np_tu, np_den, np_loai FROM dx_phieu WHERE nhom='nghi_phep' AND luc>? ORDER BY COALESCE(np_tu, ngay) DESC LIMIT 300", now() - 400 * 864e5)
     .map(x => ({...x, so_ngay: npSoNgay(x), tt_ten: DX_TT[x.trang_thai] || x.trang_thai, phong_ten: DX_PHONG[x.phong] || x.phong}));
-  return {nv, giay, phep, hom_nay: ngayVN(), bo_phan: NS_BO_PHAN, loai_giay: NS_GIAY, tt: NS_TT, viec_nghi: NS_VIEC_NGHI,
+  return {nv, giay, phep, hen: q('SELECT nv_id, loai, han, so_lan, ly_do, nguoi, luc FROM ns_hen'),
+    hen_xin: q("SELECT x.*, n.ho_ten, n.bo_phan FROM ns_hen_xin x JOIN ns_nv n ON n.id=x.nv_id WHERE x.trang_thai='cho' OR x.luc>? ORDER BY x.trang_thai<>'cho', x.id DESC LIMIT 200", now() - 30 * 864e5),
+    duyet_hen: ['chu', 'quanly'].includes(p.u.role), hom_nay: ngayVN(), bo_phan: NS_BO_PHAN, loai_giay: NS_GIAY, tt: NS_TT, viec_nghi: NS_VIEC_NGHI,
     giay_can: Object.fromEntries(NS_BO_PHAN.map(b => [b, nsGiayCan(b)])), ho_so: Object.fromEntries(NS_BO_PHAN.map(b => [b, nsHoSo(b)])), ho_so_nghi: NS_HO_SO_NGHI, sua: p.u.role !== 'quanly',
     pub: keyGet('pub_ns') ? JSON.parse(keyGet('pub_ns')) : null,
     ...(p.u.role === 'chu' ? {nhom: keyGet('ns_nhom') || '', nhom_ds: nhomBot()} : {})};
@@ -3335,6 +3337,60 @@ R('POST', '/api/ns/nhom', ({req, body}) => {
   if (id && !nhomBot().some(n => n.id === id)) throw new Loi(400, 'Nhóm này chưa có bot');
   keySet('ns_nhom', id); audit(req, p.u.id, 'ns_nhom', id); return {ok: true};
 });
+// Xin gia hạn giấy tờ thiếu / hết hạn (chủ 26/12): 1-7 ngày, trong hạn hẹn thì bot không nhắc; quá hẹn nhắc lại và tính lỗi HCNS
+db.exec(`CREATE TABLE IF NOT EXISTS ns_hen(nv_id INTEGER NOT NULL, loai TEXT NOT NULL, han TEXT NOT NULL, so_lan INTEGER NOT NULL DEFAULT 1, ly_do TEXT, nguoi TEXT, luc INTEGER, PRIMARY KEY(nv_id, loai));`);
+const NS_HEN_TU = '2026-12-26';  // giấy thiếu bắt đầu bị nhắc sau 7 ngày kể từ ngày vào (hoặc từ ngày có tính năng)
+db.exec(`CREATE TABLE IF NOT EXISTS ns_hen_xin(id INTEGER PRIMARY KEY, nv_id INTEGER NOT NULL, loai TEXT NOT NULL, ngay INTEGER NOT NULL, ly_do TEXT, nguoi TEXT, luc INTEGER,
+  trang_thai TEXT NOT NULL DEFAULT 'cho', duyet_nguoi TEXT, duyet_luc INTEGER, ly_do_tc TEXT);`);
+// HCNS xin gia hạn -> bot báo nhóm HCNS + nhắn riêng quản lý -> quản lý (hoặc chủ) duyệt / từ chối trong app
+R('POST', '/api/ns/hen', ({req, body}) => {
+  const p = NS_SUA(req), ai = p.u.ten_hien || p.u.username;
+  const nv = q1('SELECT id, ho_ten, bo_phan FROM ns_nv WHERE id=?', Number(body.nv_id)); if (!nv) throw new Loi(404, 'Không có nhân sự này');
+  const loai = str(body.loai, 80)?.trim(); if (!loai) throw new Loi(400, 'Chọn giấy tờ');
+  const ngay = Number(body.ngay); if (!Number.isInteger(ngay) || ngay < 1 || ngay > 7) throw new Loi(400, 'Gia hạn từ 1 đến 7 ngày');
+  const ly = str(body.ly_do, 200)?.trim(); if (!ly || ly.length < 3) throw new Loi(400, 'Ghi lý do xin gia hạn');
+  if (q1("SELECT 1 FROM ns_hen_xin WHERE nv_id=? AND loai=? AND trang_thai='cho'", nv.id, loai)) throw new Loi(409, 'Giấy này đang có đơn gia hạn chờ duyệt');
+  const lan = (q1("SELECT COUNT(*) n FROM ns_hen_xin WHERE nv_id=? AND loai=? AND trang_thai='duyet'", nv.id, loai).n || 0) + 1;
+  const id = run('INSERT INTO ns_hen_xin(nv_id,loai,ngay,ly_do,nguoi,luc) VALUES(?,?,?,?,?,?)', nv.id, loai, ngay, ly, ai, now()).lastInsertRowid;
+  audit(req, p.u.id, 'ns_xin_gia_han', `${loai} ${ngay} ngày`);
+  const t = `⏳ ${ai} xin gia hạn${lan > 1 ? ' lần ' + lan : ''} ${ngay} ngày: ${loai} của ${nsTen(nv)}.\nLý do: ${ly}`;
+  nsBaoNhom(t + '\nĐang chờ quản lý duyệt.');
+  dxBaoQl(t + '\nQuản lý vào app, tab Nhân sự > Hạn giấy tờ để duyệt.');
+  return {ok: true, id: Number(id)};
+});
+R('POST', '/api/ns/hen/:id/duyet', ({req, params, body}) => {
+  const p = canDangNhap(req, {roles: ['chu', 'quanly']}), ai = p.u.ten_hien || p.u.username;
+  const x = q1("SELECT x.*, n.ho_ten, n.bo_phan FROM ns_hen_xin x JOIN ns_nv n ON n.id=x.nv_id WHERE x.id=?", +params.id); if (!x) throw new Loi(404, 'Không có đơn này');
+  if (x.trang_thai !== 'cho') throw new Loi(409, 'Đơn này đã được xử lý');
+  const dong = body.dong !== false;
+  const lyTc = str(body.ly_do, 200)?.trim() || null; if (!dong && (!lyTc || lyTc.length < 3)) throw new Loi(400, 'Ghi lý do từ chối');
+  run('UPDATE ns_hen_xin SET trang_thai=?, duyet_nguoi=?, duyet_luc=?, ly_do_tc=? WHERE id=?', dong ? 'duyet' : 'tu_choi', ai, now(), lyTc, x.id);
+  let han = null;
+  if (dong) {  // tính từ lúc xin, không cộng dồn thời gian chờ duyệt
+    han = ngayVN(x.luc + x.ngay * 864e5);
+    const cu = q1('SELECT so_lan FROM ns_hen WHERE nv_id=? AND loai=?', x.nv_id, x.loai);
+    run('INSERT INTO ns_hen(nv_id,loai,han,so_lan,ly_do,nguoi,luc) VALUES(?,?,?,?,?,?,?) ON CONFLICT(nv_id,loai) DO UPDATE SET han=excluded.han, so_lan=excluded.so_lan, ly_do=excluded.ly_do, nguoi=excluded.nguoi, luc=excluded.luc',
+      x.nv_id, x.loai, han, (cu?.so_lan || 0) + 1, x.ly_do, ai, now());
+  }
+  audit(req, p.u.id, dong ? 'ns_duyet_gia_han' : 'ns_tu_choi_gia_han', x.loai);
+  nsBaoNhom(dong ? `✅ ${ai} duyệt gia hạn ${x.loai} của ${nsTen(x)} đến hết ${ngayVi(han)}.` : `❌ ${ai} không duyệt gia hạn ${x.loai} của ${nsTen(x)}. Lý do: ${lyTc}`);
+  return {ok: true, han};
+});
+// Giấy bắt buộc còn thiếu của người đang làm, đã quá 7 ngày kể từ ngày vào và không trong hạn hẹn
+function nsThieuQuaHan() {
+  const hom = ngayVN(), hen = new Map(q('SELECT * FROM ns_hen').map(x => [x.nv_id + '|' + x.loai, x]));
+  const co = new Set(q('SELECT nv_id||\'|\'||loai k FROM ns_giay').map(x => x.k)), kq = [];
+  for (const n of q("SELECT id, ho_ten, bo_phan, ngay_vao FROM ns_nv WHERE trang_thai<>'nghi'")) {
+    const moc = ngayVN(Date.parse((n.ngay_vao && n.ngay_vao > NS_HEN_TU ? n.ngay_vao : NS_HEN_TU) + 'T00:00:00+07:00') + 7 * 864e5);
+    if (hom < moc) continue;
+    for (const loai of nsGiayCan(n.bo_phan)) {
+      if (co.has(n.id + '|' + loai)) continue;
+      const h = hen.get(n.id + '|' + loai); if (h && h.han >= hom) continue;
+      kq.push({...n, loai, hen: h || null});
+    }
+  }
+  return kq;
+}
 // Mỗi sáng (sau 8h) nhắc giấy tờ sắp hết hạn: mốc 30, 15, 7, 3, 1, 0 ngày; đã quá hạn thì nhắc mỗi tuần
 function nsNhacHan(ep = false) {
   const hom = ngayVN();
@@ -3345,7 +3401,9 @@ function nsNhacHan(ep = false) {
   // giấy cùng loại của 1 người đã có bản mới còn hạn thì bỏ bản cũ
   const conHan = new Set(q("SELECT g.nv_id||'|'||g.loai k FROM ns_giay g WHERE g.het_han IS NULL OR g.het_han>?", ngayVN(now() + 30 * 864e5)).map(x => x.k));
   const ds2 = ds.filter(x => !conHan.has(x.nv_id + '|' + x.loai));
-  for (const x of ds2) if (x.d < 0) nhacGhi({bo_phan: 'HCNS', nguoi: 'HCNS', loai: 'giay', ma: `giay:${x.nv_id}:${x.loai}`, noi_dung: `${x.loai} của ${x.ho_ten} hết hạn ${-x.d} ngày`});
+  const henCon = new Set(q('SELECT nv_id||\'|\'||loai k FROM ns_hen WHERE han>=?', hom).map(x => x.k));
+  for (const x of ds2) if (x.d < 0 && !henCon.has(x.nv_id + '|' + x.loai)) nhacGhi({bo_phan: 'HCNS', nguoi: 'HCNS', loai: 'giay', ma: `giay:${x.nv_id}:${x.loai}`, noi_dung: `${x.loai} của ${x.ho_ten} hết hạn ${-x.d} ngày`});
+  for (const x of nsThieuQuaHan()) nhacGhi({bo_phan: 'HCNS', nguoi: 'HCNS', loai: 'giay', ma: `thieu:${x.id}:${x.loai}`, noi_dung: `Thiếu ${x.loai} của ${x.ho_ten}${x.hen ? ` (đã quá hẹn ${ngayVi(x.hen.han)})` : ''}`});
   if (!ds2.some(x => [30, 15, 7, 3, 1, 0].includes(x.d) || (x.d < 0 && -x.d % 7 === 0))) return null;
   const dong = x => `- ${nsTen(x)}: ${x.loai} ${x.d < 0 ? `ĐÃ HẾT HẠN ${-x.d} ngày` : x.d === 0 ? 'HẾT HẠN HÔM NAY' : `còn ${x.d} ngày`} (${ngayVi(x.het_han)}/${x.het_han.slice(0, 4)})`;
   const t = `📋 Giấy tờ nhân sự cần gia hạn:\n${ds2.map(dong).join('\n')}\nHCNS vào app, tab HCNS > Hạn giấy tờ để cập nhật.`;
@@ -3672,7 +3730,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS nhac_log(id INTEGER PRIMARY KEY, luc INTEGER
   huy INTEGER NOT NULL DEFAULT 0, huy_ly_do TEXT, huy_nguoi TEXT, UNIQUE(ngay, loai, ma, nguoi));
 CREATE INDEX IF NOT EXISTS nhac_log_ngay ON nhac_log(ngay);`);
 const NHAC_LOAI = {thieu_ma: 'Gửi ảnh/tin thiếu mã KH', thieu_ky: 'Thiếu ảnh phiếu khách ký', thieu_dv: 'Tư vấn chưa bàn giao dịch vụ', chua_bill: 'Thu tiền chưa có bill',
-  hc: 'Việc hành chính quá hạn', giay: 'Giấy tờ nhân sự hết hạn', bh: 'Bảo hiểm chưa xử lý', td: 'Tuyển dụng tồn', dx: 'Đề xuất chờ duyệt quá 24h', kho: 'Phiếu kho chờ duyệt quá 24h'};
+  hc: 'Việc hành chính quá hạn', giay: 'Giấy tờ nhân sự thiếu / hết hạn', bh: 'Bảo hiểm chưa xử lý', td: 'Tuyển dụng tồn', dx: 'Đề xuất chờ duyệt quá 24h', kho: 'Phiếu kho chờ duyệt quá 24h'};
 NHAC_LOAI.cong = 'Chấm công, lương chưa chốt';
 // loại tính lỗi ngay từ lần đầu (đã vi phạm quy trình), còn lại tính lỗi khi bị nhắc tới ngưỡng
 const NHAC_LOI_NGAY = new Set(['thieu_ma']);
@@ -4384,7 +4442,7 @@ async function napTenMa(req, rowsIn, tenAudit) {
   try {
     for (const r of rows) {
       const ma = chuanMa(r.ma_kh);
-      if (!/^(KH|CTV)\d{1,9}$/.test(ma) || !/^\d{4}-\d{2}-\d{2}$/.test(r.ngay || '')) { bo++; continue; }
+      if (!(/^(KH|CTV)\d{1,9}$/.test(ma) || maHopLe(ma)) || !/^\d{4}-\d{2}-\d{2}$/.test(r.ngay || '')) { bo++; continue; }
       for (const v of bienTen(r.ten)) them += Number(run('INSERT INTO ten_khach(khoa_tra,ten_tra,ma_kh,ngay,so_tien) VALUES(?,?,?,?,NULL) ON CONFLICT(khoa_tra) DO NOTHING',
         hmac(`tm:${ma}|${r.ngay}|${v}`), hmac('ten:' + v), ma, r.ngay).changes);
     }
@@ -4402,7 +4460,7 @@ async function napHoTen(req, rowsIn, tenAudit) {
   const pubs = await pubChu(); let n = 0, bo = 0;
   for (const r of rows) {
     const ma = chuanMa(r.ma_kh), ten = String(r.ten || '').trim().slice(0, 120);
-    if (!/^(KH|CTV)\d{1,9}$/.test(ma) || !ten) { bo++; continue; }
+    if (!(/^(KH|CTV)\d{1,9}$/.test(ma) || maHopLe(ma)) || !ten) { bo++; continue; }
     const env = JSON.stringify(await C.niemPhong({ma_kh: ma, ho_ten: ten}, pubs));
     run('INSERT INTO ten_hien(ma_tra,env,luc) VALUES(?,?,?) ON CONFLICT(ma_tra) DO UPDATE SET env=excluded.env, luc=excluded.luc', hmac('ma:' + ma), env, Date.now());
     n++;
@@ -4681,7 +4739,7 @@ setTimeout(chayCham, 15e3).unref?.();
 R('POST', '/api/chu/ten-hien', ({req, body}) => {
   XEM(req); let n = 0;
   for (const x of (Array.isArray(body.ds) ? body.ds : []).slice(0, 500)) {
-    const ma = chuanMa(x.ma_kh); if (!/^(KH|CTV)\d{1,9}$/.test(ma) || !x.env || typeof x.env !== 'object') continue;
+    const ma = chuanMa(x.ma_kh); if (!(/^(KH|CTV)\d{1,9}$/.test(ma) || maHopLe(ma)) || !x.env || typeof x.env !== 'object') continue;
     n += Number(run('INSERT INTO ten_hien(ma_tra,env,luc) VALUES(?,?,?) ON CONFLICT(ma_tra) DO NOTHING', hmac('ma:' + ma), JSON.stringify(x.env), Date.now()).changes);
   }
   audit(req, null, 'ten_tu_tin', `${n} tên`);

@@ -525,3 +525,18 @@
 - TRĨ 2: còn 0 video, 0 bài ảnh.
 - TRĨ 3: đã đăng xong toàn bộ hàng đợi.
 - TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-26 06:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-26 08:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
+[2026-12-26 10:20] Clone Trĩ (script):
+- TRĨ 2: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 2: còn 0 video, 0 bài ảnh.
+- TRĨ 3: đã đăng xong toàn bộ hàng đợi.
+- TRĨ 3: còn 0 video, 0 bài ảnh.
