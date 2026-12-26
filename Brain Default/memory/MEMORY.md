@@ -459,3 +459,7 @@
 - [Lương trả 2 đợt: ngày 10 (trừ thưởng) + ngày 15 (phần thưởng)](facts/luong-tra-2-dot-ngay-10-va-15.md) - Chuyển khoản 2 đợt: thực lĩnh (10/tháng) + phần thưởng (15/tháng)
 - [Thêm nút Nhà cung cấp và Bảo hành vào Hồ sơ khách](facts/nha-cung-cap-bao-hanh-tren-ho-so-khach.md) - Thêm hai nút điều hướng mới lên thanh trên cùng của Hồ sơ khách
 - [Ghi âm: tên lấy theo ghi chú, bot chỉ ghép khi có mã KH](facts/ghi-am-ghep-theo-ghi-chu-khong-doan.md) - Bot chỉ ghép ghi âm vào khách khi ghi chú có mã KH; tên ghi âm lấy từ dòng đầu ghi chú gửi kèm, không đoán theo tên hay SĐT
+- [Quỹ 5 triệu của lễ tân có tab riêng trên form](facts/le-tan-quy-5tr-tab-rieng-tren-form.md) - Quỹ 5 triệu lễ tân là tab riêng 'Quỹ 5 triệu' trên form lễ tân, đặt giữa tab Kho mini và tab Đề xuất
+- [Kho có 10 tủ, mỗi món vật tư nằm trong một tủ](facts/kho-10-tu-cat-vat-tu.md) - Chủ có 10 tủ đựng vật tư; app ghi món nào ở tủ số mấy (cột Tủ, chọn 1-10)
+- [Hướng dẫn nhân sự: gom một tab trong app và một PDF tổng](facts/huong-dan-nhan-su-mot-tab-va-pdf.md) - Hướng dẫn cho nhân sự phải phủ mọi form và tài khoản, gom trong một tab app và có bản PDF để giao
+- [App hồ sơ đọc chi phí ads bằng system user chỉ xem](facts/app-ho-so-doc-chi-phi-ads-system-user.md) - Tab Báo cáo app hồ sơ dùng mã Meta chỉ đọc ads_read của system user hoso-baocao (chủ đang tạo, 26/12/2026)

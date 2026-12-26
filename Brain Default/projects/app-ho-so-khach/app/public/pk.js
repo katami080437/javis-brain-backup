@@ -10,6 +10,7 @@ for (const fn of ['append', 'prepend', 'replaceChildren']) {
 }
 const $ = document.getElementById('pk');
 const token = location.pathname.split('/').pop();
+import * as HDN from './hd.js';
 const h = (tag, props, ...kids) => {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -222,3 +223,4 @@ async function guiCong(dl, mau, {oTen, oMa, oGhi, bao, gui}) {
   } catch (e) { bao.replaceChildren(h('div', {class: 'loi', text: e.message})); gui.disabled = false; gui.textContent = 'Gửi phiếu'; }
 }
 mo();
+HDN.nutNoi(h, ['pk']);

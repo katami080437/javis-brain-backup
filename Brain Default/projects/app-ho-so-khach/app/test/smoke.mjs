@@ -37,9 +37,59 @@ let tgUid = 1;
 const tgTin = (chat, from, mid, extra) => TG.q.push({update_id: tgUid++, message: {message_id: mid, chat: {id: chat}, from: {id: from}, date: Math.floor(Date.now() / 1000), ...extra}});
 const tgAnh = (chat, from, mid, caption) => { TG.files['f' + mid] = Buffer.from('FAKEJPEG-' + mid); tgTin(chat, from, mid, {photo: [{file_id: 'nho'}, {file_id: 'f' + mid}], caption}); };
 
+
+// Meta + CRM giả cho tab Báo cáo
+const HOM = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Ho_Chi_Minh'}).format(Date.now());
+const META_MA = 'EAAT' + 'x'.repeat(60), META_MA2 = 'EAAT' + 'z'.repeat(60), FK = {challenge: '', phien: 0, goi: []};
+const metaSrv = http.createServer((req, res) => {
+  const u = new URL(req.url, 'http://x'), gui = (c, o) => { res.writeHead(c, {'content-type': 'application/json'}); res.end(JSON.stringify(o)); };
+  if (u.searchParams.get('access_token') === META_MA2) {
+    if (u.pathname === '/me/adaccounts') return gui(200, {data: [{id: 'act_3', name: 'TK BM2', account_status: 1}]});
+    if (u.pathname === '/act_3/insights') return gui(200, {data: [{date_start: HOM, spend: '200000', actions: [{action_type: 'onsite_conversion.messaging_conversation_started_7d', value: '5'}]}]});
+  }
+  if (u.searchParams.get('access_token') !== META_MA) return gui(400, {error: {message: 'Invalid OAuth access token', code: 190}});
+  if (u.pathname === '/me/adaccounts') return gui(200, {data: [{id: 'act_1', name: 'TK Trĩ 1', account_status: 1}, {id: 'act_2', name: 'TK Cũ', account_status: 2}]});
+  const m = /^\/(act_\d)\/insights$/.exec(u.pathname);
+  if (m) return gui(200, {data: [{date_start: HOM, spend: m[1] === 'act_1' ? '500000' : '100000', actions: [{action_type: 'onsite_conversion.messaging_conversation_started_7d', value: m[1] === 'act_1' ? '10' : '4'}, {action_type: 'link_click', value: '99'}]}]});
+  gui(404, {error: {message: 'no'}});
+});
+await new Promise(r => metaSrv.listen(0, '127.0.0.1', r));
+const crmSrv = http.createServer(async (req, res) => {
+  let b = ''; for await (const c of req) b += c;
+  const u = new URL(req.url, 'http://x'), gui = (c, o, h = {}) => { res.writeHead(c, {'content-type': 'application/json', ...h}); res.end(JSON.stringify(o)); };
+  if (u.pathname === '/oauth/register') return gui(201, {client_id: 'cid-test'});
+  if (u.pathname === '/oauth/token') {
+    const f = new URLSearchParams(b);
+    if (f.get('grant_type') === 'authorization_code') {
+      const ok = f.get('code') === 'code-ok' && nodeCrypto.createHash('sha256').update(f.get('code_verifier') || '').digest('base64url') === FK.challenge;
+      return ok ? gui(200, {access_token: 'at-1', refresh_token: 'rt-1', expires_in: 3600, scope: 'customers.read reports.read'}) : gui(400, {error: 'invalid_grant'});
+    }
+    return gui(200, {access_token: 'at-2', refresh_token: 'rt-2', expires_in: 3600});
+  }
+  if (u.pathname === '/mcp') {
+    if (!/^Bearer at-/.test(req.headers.authorization || '')) return gui(401, {error: 'unauthorized'});
+    const j = JSON.parse(b);
+    if (j.method === 'initialize') return gui(200, {jsonrpc: '2.0', id: j.id, result: {protocolVersion: '2025-06-18', capabilities: {}}}, {'mcp-session-id': 'ss-' + (++FK.phien)});
+    if (!j.id) { res.writeHead(202); return res.end(); }
+    if (j.method === 'tools/call') {
+      const a = j.params.arguments; FK.goi.push(a);
+      if (a.department_id) {
+        res.writeHead(200, {'content-type': 'text/event-stream'});
+        return res.end(`event: message\ndata: ${JSON.stringify({jsonrpc: '2.0', id: j.id, result: {content: [{type: 'text', text: JSON.stringify({by_staff: [{user_id: 5, name: 'Nguyễn Thị Lan', leads: 6}, {user_id: 6, name: 'Đào Thị Thơm', leads: 4}, {user_id: 100, name: 'default', leads: 1}]})}]}})}\n\n`);
+      }
+      const rows = a.group_by === 'day' ? [{key: HOM, label: HOM, count: 20}] : a.group_by === 'source' ? [{key: 229, label: 'Toàn 1', count: 15}, {key: 230, label: 'Toàn 2', count: 5}]
+        : [{key: 198, label: 'Trịnh Thị Hoa', count: 20}, {key: 5, label: 'Nguyễn Thị Lan', count: 6}, {key: 6, label: 'Đào Thị Thơm', count: 4}];
+      res.writeHead(200, {'content-type': 'text/event-stream'});
+      return res.end(`event: message\ndata: ${JSON.stringify({jsonrpc: '2.0', id: j.id, result: {content: [{type: 'text', text: JSON.stringify({total: 20, rows})}]}})}\n\n`);
+    }
+  }
+  gui(404, {});
+});
+await new Promise(r => crmSrv.listen(0, '127.0.0.1', r));
+
 const srv = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 'server.mjs'], {cwd: ROOT,
   env: {...process.env, PORT, DATA_DIR: DATA, COOKIE_SECURE: '0', SETUP_CODE: 'TEST123', JAVIS_TOKEN: JT, SHEET_TOKEN: 'S'.repeat(32), TRA_GIOI_HAN: '2', TELE_LICH_HEN: '1',
-    TELEGRAM_BOT_TOKEN: 'tok', TELEGRAM_CHAT_ID: '1', NHOM_ANH: '-1009876543210', NHOM_KHO_XUAT: '-1005555', NHOM_KHO_NHAP: '-1006666', TELEGRAM_API: TG_API, BOT_DONG_SAU_MS: '1500'}, stdio: ['ignore', 'pipe', 'inherit']});
+    TELEGRAM_BOT_TOKEN: 'tok', TELEGRAM_CHAT_ID: '1', NHOM_ANH: '-1009876543210', NHOM_KHO_XUAT: '-1005555', NHOM_KHO_NHAP: '-1006666', TELEGRAM_API: TG_API, BOT_DONG_SAU_MS: '1500', META_API: 'http://127.0.0.1:' + metaSrv.address().port, CRM_BASE: 'http://127.0.0.1:' + crmSrv.address().port, CRM_NHIP_MS: '0'}, stdio: ['ignore', 'pipe', 'inherit']});
 await new Promise(r => srv.stdout.on('data', d => { if (String(d).includes('chạy tại')) r(); }));
 
 function phien() {
@@ -528,6 +578,79 @@ try {
     t('máy đã duyệt: lần sau chỉ cần mật khẩu', (await dangNhap(ql, 'quanly1', 'QuanLy#2026xx')).r.j?.ok && (await ql.get('/api/me')).j.trang_thai === 'ok');
     const lay = phien(); lay.hu.set('hstb', ql.hu.get('hstb'));
     t('cookie máy không dùng cho người khác', (await dangNhap(lay, 'quanly2x', 'abc')).r.code === 401);
+
+    console.log('12b. Báo cáo: Meta + CRM giả');
+    {
+      t('báo cáo: tele không xem được', (await tele.get('/api/bao-cao')).code >= 401);
+      t('báo cáo: quản lý xem được khi chưa nối nguồn', (await ql.get(`/api/bao-cao?tu=${HOM}&den=${HOM}`)).j?.nguon_tt?.meta === null);
+      t('meta: quản lý không lưu được mã', (await ql.post('/api/chu/meta', {token: META_MA})).code >= 401);
+      t('meta: mã sai bị chặn', (await chu2.post('/api/chu/meta', {token: 'EAAT' + 'y'.repeat(60)})).code === 400);
+      const rm = (await chu2.post('/api/chu/meta', {token: META_MA})).j;
+      t('meta: lưu mã, thấy 2 TK', rm?.ok && rm.tk.length === 2);
+      const gm = (await chu2.get('/api/chu/meta')).j;
+      t('meta: không trả mã về trình duyệt', gm.co && !JSON.stringify(gm).includes(META_MA));
+      await chu2.post('/api/chu/meta', {tk: {act_2: {bo: true}, act_1: {nhom: 'Trĩ'}}});
+      await new Promise(r => setTimeout(r, 300));
+      const db1 = await chu2.post('/api/chu/meta/dong-bo', {});
+      t('meta: đồng bộ chạy', db1.j?.ok || db1.j?.bo_qua);
+      const rm2 = (await chu2.post('/api/chu/meta', {token: META_MA2, ten: 'BM Hai'})).j;
+      t('meta: thêm BM thứ 2, giữ TK BM 1', rm2?.ok && rm2.tk.length === 3 && rm2.tk.find(x => x.id === 'act_1')?.nhom === 'Trĩ');
+      await new Promise(r => setTimeout(r, 300)); await chu2.post('/api/chu/meta/dong-bo', {});
+      const gm2 = (await chu2.get('/api/chu/meta')).j;
+      t('meta: 2 BM, không lộ mã', gm2.ma?.length === 2 && gm2.ma[1].ten === 'BM Hai' && !JSON.stringify(gm2).includes(META_MA2));
+      const bc2 = (await chu2.get(`/api/bao-cao?tu=${HOM}&den=${HOM}`)).j;
+      t('báo cáo: cộng chi phí 2 BM, bỏ TK tắt', bc2?.tong?.chi_phi === 700000 && bc2.tong.mess === 15);
+      await chu2.post('/api/chu/meta/xoa', {ma: gm2.ma[1].id});
+      const bc3 = (await chu2.get(`/api/bao-cao?tu=${HOM}&den=${HOM}`)).j;
+      t('meta: xoá BM 2 thì bỏ chi phí của nó', bc3?.tong?.chi_phi === 500000 && (await chu2.get('/api/chu/meta')).j.ma.length === 1);
+      const fsM = fs.statSync(path.join(DATA, 'meta.json'));
+      t('meta: file mã chỉ chủ máy đọc (600)', (fsM.mode & 0o777) === 0o600);
+      // CRM
+      t('crm: quản lý không kết nối được', (await ql.post('/api/chu/crm/ket-noi', {})).code >= 401);
+      const kn = (await chu2.post('/api/chu/crm/ket-noi', {})).j;
+      const au = new URL(kn.url);
+      FK.challenge = au.searchParams.get('code_challenge');
+      t('crm: link cho phép đúng client, PKCE, chỉ quyền đọc', au.searchParams.get('client_id') === 'cid-test' && au.searchParams.get('code_challenge_method') === 'S256' && au.searchParams.get('scope') === 'customers.read reports.read');
+      const cbSai = await fetch(`${BASE}/api/crm/callback?code=code-ok&state=gia-mao`);
+      t('crm: state giả bị từ chối', (await cbSai.text()).includes('crm=het-han'));
+      const cb = await fetch(`${BASE}/api/crm/callback?code=code-ok&state=${au.searchParams.get('state')}`);
+      t('crm: callback không cần cookie, đổi mã thành công', cb.status === 200 && (await cb.text()).includes('crm=ok'));
+      const cb2 = await fetch(`${BASE}/api/crm/callback?code=code-ok&state=${au.searchParams.get('state')}`);
+      t('crm: state chỉ dùng 1 lần', (await cb2.text()).includes('crm=het-han'));
+      const gc = (await chu2.get('/api/chu/crm')).j;
+      t('crm: đã kết nối, không lộ token', gc.co && !JSON.stringify(gc).includes('at-1') && !JSON.stringify(gc).includes('rt-1'));
+      let bc;
+      for (let i = 0; i < 40; i++) { bc = (await ql.get(`/api/bao-cao?tu=${HOM}&den=${HOM}`)).j; if (bc.tong.sdt && bc.tong.chi_phi) break; await new Promise(r => setTimeout(r, 250)); }
+      t('báo cáo: SĐT từ CRM', bc.tong.sdt === 20);
+      t('báo cáo: chi phí chỉ tính TK được chọn', bc.tong.chi_phi === 500000 && bc.tong.mess === 10);
+      t('báo cáo: theo TK có nhóm', bc.tk.length === 1 && bc.tk[0].nhom === 'Trĩ');
+      for (let i = 0; i < 40 && !bc.tele.length; i++) { await new Promise(r => setTimeout(r, 250)); bc = (await ql.get(`/api/bao-cao?tu=${HOM}&den=${HOM}`)).j; }
+      t('báo cáo: SĐT tele theo CRM chia, bỏ default', bc.tele.find(x => x.ten === 'Nguyễn Thị Lan')?.sdt === 6 && !bc.tele.some(x => x.ten === 'default'));
+      const TH = HOM.slice(0, 7);
+      const bt = (await ql.get(`/api/bao-cao/thang?thang=${TH}`)).j;
+      t('báo cáo tháng: có KPI, tele, dịch vụ', bt?.kpi?.length === 5 && bt.tele.find(x => x.ten === 'Đào Thị Thơm')?.sdt === 4 && Array.isArray(bt.dv));
+      t('báo cáo tháng: tháng sai bị chặn', (await ql.get('/api/bao-cao/thang?thang=2026-13')).code === 400);
+      t('KPI: quản lý không sửa được', (await ql.post('/api/chu/bc-kpi', {thang: TH, kpi: {}})).code >= 401);
+      const kp = (await chu2.get(`/api/chu/bc-kpi?thang=${TH}`)).j.kpi;
+      kp.muc_tieu.sdt = 999; kp.tele = [...kp.tele, {ten: 'Nguyễn Thị Lan', dv: 'Trĩ', team: 'Lan', ds: 100e6, sdt: 50, khach: 10}];
+      t('KPI: chủ lưu tháng', (await chu2.post('/api/chu/bc-kpi', {thang: TH, kpi: kp})).j?.ok);
+      const bt2 = (await chu2.get(`/api/bao-cao/thang?thang=${TH}`)).j;
+      t('KPI: báo cáo dùng KPI mới', bt2.kpi_luu && bt2.kpi[0].muc === 999 && bt2.tele.find(x => x.ten === 'Nguyễn Thị Lan')?.team === 'Lan');
+      { const cs = C.taoCsalt(), d = await C.dauXuatMatKhau('tamLead1234', cs);
+        t('tạo tài khoản lead có team', (await chu2.post('/api/chu/users', {username: 'lead1', role: 'lead', ten_hien: 'Lead Thơm', team: 'Thơm', csalt: cs, auth: d.auth})).j?.ok);
+        const ld = phien();
+        t('lead đăng nhập không cần 2FA', (await dangNhap(ld, 'lead1', 'tamLead1234')).r.j?.ok);
+        await doiMk(ld, 'tamLead1234', 'leadMoi12345', (await ld.get('/api/me')).j);
+        const bl = (await ld.get(`/api/bao-cao/thang?thang=${TH}`)).j;
+        t('lead chỉ thấy team mình', bl?.team === 'Thơm' && bl.tele.length > 0 && bl.tele.every(x => x.team === 'Thơm') && !bl.tele.some(x => x.ten === 'Nguyễn Thị Lan'));
+        t('lead không thấy mục dịch vụ / chi phí tổng', bl.dv === null);
+        t('lead không xem báo cáo ngày, khách, cài đặt', (await ld.get(`/api/bao-cao?tu=${HOM}&den=${HOM}`)).code >= 401 && (await ld.get('/api/chu/meta')).code >= 401 && (await ld.get('/api/khach?q=a')).code >= 400);
+      }
+      t('báo cáo: có kỳ trước để so', !!bc.truoc?.tong && bc.ngay.length === 1);
+      t('crm: chỉ gọi đếm số, có lọc cơ sở', FK.goi.length && FK.goi.every(a => Array.isArray(a.branch_ids) && a.branch_ids[0] === 230));
+      t('crm: ngắt kết nối', (await chu2.post('/api/chu/crm/ngat', {})).j?.ok && (await chu2.get('/api/chu/crm')).j.co === false);
+      t('báo cáo: khoảng ngày ngược bị chặn', (await chu2.get(`/api/bao-cao?tu=${HOM}&den=2020-01-01`)).code === 400);
+    }
     const k = (await ql.get('/api/me/khoa')).j;
     const priv = await C.moBocKhoa(k.boc, moi.wrap);
     t('quản lý không nhận khoá lâm sàng', !k.lamsang_cho_chu && !k.chu_priv_boc);
@@ -774,6 +897,21 @@ try {
       t('tele trùng mã trong ngày bị báo lỗi kèm tên người trước', tr.code === 409 && /Tele Hà/.test(tr.j.loi));
       t('khoá cũ bị chặn', (await nv.post('/api/bg/' + lt2.token, {nguoi: 'Hà', ma_kh: 'KH77009', env: await C.niemPhong({}, {chu: pubs.chu}), env_k: await maK({}, 'cu123456')})).code === 409);
       const fd = (await nv.get('/api/bg/' + ldv.token)).j;
+      { const TL = HOM.slice(0, 7);
+        t('link thường: không phải lead, không xem báo cáo', ft.lead === 0 && (await nv.get(`/api/bg/${lt2.token}/bao-cao?thang=${TL}`)).code === 403);
+        t('lead tele thiếu team bị chặn', (await chu2.post('/api/bg-ql/link/lead', {token: lt2.token, lead: 1})).code === 400);
+        t('lễ tân không đặt lead được', (await lt.post('/api/bg-ql/link/lead', {token: lt2.token, lead: 1, team: 'Thơm'})).code === 403);
+        t('đặt lead tele có team', (await chu2.post('/api/bg-ql/link/lead', {token: lt2.token, lead: 1, team: 'Thơm'})).j?.ok);
+        const f2 = (await nv.get('/api/bg/' + lt2.token)).j;
+        t('link tele trả cờ lead + team', f2.lead === 1 && f2.team === 'Thơm');
+        const bl2 = (await nv.get(`/api/bg/${lt2.token}/bao-cao?thang=${TL}`)).j;
+        t('lead tele chỉ thấy team mình qua form', bl2?.team === 'Thơm' && bl2.tele.every(x => x.team === 'Thơm') && bl2.dv === null);
+        t('báo cáo form: tháng sai bị chặn', (await nv.get(`/api/bg/${lt2.token}/bao-cao?thang=2026-13`)).code === 400);
+        t('đặt lead tư vấn', (await chu2.post('/api/bg-ql/link/lead', {token: ldv.token, lead: 1})).j?.ok && (await nv.get('/api/bg/' + ldv.token)).j.lead === 1);
+        t('lead tư vấn không xem báo cáo tele', (await nv.get(`/api/bg/${ldv.token}/bao-cao?thang=${TL}`)).code === 403);
+        t('danh sách link có cờ lead', (await chu2.get('/api/bg-ql')).j.link.some(x => x.token === lt2.token && x.lead === 1 && x.team === 'Thơm'));
+        t('bỏ lead', (await chu2.post('/api/bg-ql/link/lead', {token: lt2.token, lead: 0})).j?.ok && (await nv.get(`/api/bg/${lt2.token}/bao-cao?thang=${TL}`)).code === 403);
+      }
       t('tư vấn thấy khách tele của ngày, giải mã đủ thông tin', fd.tele.length === 1 && (await giaiK(fd.tele[0].env_k)).truong[0][1] === TEN && !fd.tele[0].dv);
       t('link tele chỉ thấy khách của chính link', (await nv.get('/api/bg/' + lt2.token)).j.tele.length === 1);
       {
@@ -1402,7 +1540,7 @@ try {
 } catch (e) {
   fail++; console.error(e);
 } finally {
-  srv.kill(); tgSrv.close();
+  srv.kill(); tgSrv.close(); metaSrv.close(); crmSrv.close();
   fs.rmSync(DATA, {recursive: true, force: true});
   console.log(`\nKết quả: ${ok} đạt, ${fail} lỗi`);
   process.exit(fail ? 1 : 0);

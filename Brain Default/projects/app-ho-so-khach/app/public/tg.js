@@ -12,6 +12,7 @@ for (const fn of ['append', 'prepend', 'replaceChildren']) {
   moi.__loc = true; Element.prototype[fn] = moi;
 }
 const $ = document.getElementById('tg');
+import * as HDN from './hd.js';
 const h = (tag, props, ...kids) => {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -83,3 +84,4 @@ async function chay() {
   } catch { formKhai(may, r.ten, 'Máy này không mở được khoá (có thể đã xoá dữ liệu Telegram). Gửi lại để quản lý duyệt.'); }
 }
 chay();
+HDN.nutNoi(h, ['tg']);

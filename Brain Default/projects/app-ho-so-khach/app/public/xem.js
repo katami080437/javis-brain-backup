@@ -1,6 +1,7 @@
 // Trang xem hồ sơ qua link: tải bản mã, giải mã bằng khoá sau dấu # (không gửi lên máy chủ), hiển thị chỉ đọc.
 // Chặn chọn chữ, copy, chuột phải, kéo thả, lưu, in; ảnh vẽ lên canvas, ghi âm/video không có nút tải; dấu chìm tên người nhận.
 const $ = document.getElementById('xem');
+import * as HDN from './hd.js';
 const h = (tag, props, ...kids) => {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -73,3 +74,4 @@ const media = (loai, src) => {
     setTimeout(() => loi('Link đã hết hạn.'), Math.max(0, Math.min(het - Date.now(), 2 ** 31 - 1)));
   } catch (e) { loi('Không mở được hồ sơ: ' + e.message); }
 })();
+HDN.nutNoi(h, ['xem']);

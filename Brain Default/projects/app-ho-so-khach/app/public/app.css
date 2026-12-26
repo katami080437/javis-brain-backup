@@ -314,3 +314,23 @@ body.rong main{max-width:1480px}
 @media (min-width:1024px){
   main{max-width:1100px;padding:22px 24px 48px}
 }
+.kho-vitri{width:auto;min-width:52px;padding:2px 4px;font-size:.95em}
+/* Tab Hướng dẫn */
+.hd-ml{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hd-ml-nut{background:#eef4ff;border:1px solid #c9dafb;color:#0b3d91;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.hd-muc{scroll-margin-top:150px}
+.hd-muc h3{margin:0 0 8px;color:#0b3d91}
+.hd-buoc{margin:0 0 10px;padding-left:22px;line-height:1.6}
+.hd-buoc li{margin:4px 0}
+.hd-luu{background:#fff7e6;border-left:4px solid #f59e0b;border-radius:8px;padding:8px 12px;margin:10px 0;font-size:14px}
+.hd-luu ul{margin:4px 0 0;padding-left:20px}
+.hd-anh{margin:12px 0 0}
+.hd-anh img{display:block;max-width:100%;height:auto;border:1px solid #d6dde8;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.hd-chon{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hd-ml-nut.on{background:#1e63d6;color:#fff;border-color:#1e63d6}
+
+.bc-tbl table{font-size:13px;white-space:nowrap}.bc-tbl td.n{text-align:right}.bc-tbl th{position:sticky;top:0;background:#eef2f5}
+.bc-tbl tr.bc-tong td{font-weight:700;background:#f4f6f8}
+.dg{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.dg-xanh{background:#dff3e4;color:#1e7b34}.dg-vang{background:#fff3cd;color:#8a6100}.dg-do{background:#fde2e1;color:#b42318}.dg-xam{background:#eceff1;color:#555}
+.tot small{display:block;font-size:12px}

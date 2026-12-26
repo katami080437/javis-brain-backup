@@ -2,7 +2,7 @@
 // Tệp đính kèm mã hoá bằng khoá bàn giao K (sau dấu # của link), quản lý/chủ mở được, máy chủ không đọc được.
 import * as C from './crypto.js';
 
-export function moDeXuat({el, h, api, K, KID, dl}) {
+export function moDeXuat({el, h, api, K, KID, dl, che}) {
   const te = new TextEncoder(), td = new TextDecoder();
   async function maTep(obj) {
     const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -77,8 +77,8 @@ export function moDeXuat({el, h, api, K, KID, dl}) {
     el.replaceChildren(h('p', {class: 'm', text: 'Đang tải đề xuất...'}));
     let d;
     try { d = await api('GET', '/dx'); } catch (e) { el.replaceChildren(h('div', {class: 'the'}, h('div', {class: 'loi', text: e.message}))); return; }
-    const lt = dl.vai === 'le_tan';
-    let nhom = 'thu_chi', loai = lt ? 'quy_chi' : 'de_xuat', tp = 'thuong';
+    const lt = dl.vai === 'le_tan', laQuy = lt && che === 'quy';
+    let nhom = 'thu_chi', loai = laQuy ? 'quy_chi' : 'de_xuat', tp = 'thuong';
     const iTen = h('input', {type: 'text', placeholder: 'Họ tên người gửi', value: dl.nguoi || localStorage.getItem(KHOA_TEN) || ''});
     if (coTen) iTen.disabled = true;
     const iTieu = h('input', {type: 'text', maxlength: 200}), iTien = oTien(), iNd = h('textarea', {maxlength: 2000, placeholder: 'Chi tiết (số lượng, lý do, thời hạn...)'});
@@ -101,8 +101,8 @@ export function moDeXuat({el, h, api, K, KID, dl}) {
       chonNhom.replaceChildren([['thu_chi', '💰 Thu chi'], ['thuong_phat', '🏅 Thưởng phạt'], ['cong_viec', '🛠 Công việc'], ['nghi_phep', '🌴 Nghỉ phép']].map(([k, t]) => h('button', {type: 'button', class: k === nhom ? 'on' : '', text: t, onclick: () => { nhom = k; ve(); }})));
       chonLoai.replaceChildren([['quy_chi', 'Ghi khoản đã chi từ quỹ'], ['de_xuat', 'Đề xuất chi cần duyệt']].map(([k, t]) => h('button', {type: 'button', class: k === loai ? 'on' : '', text: t, onclick: () => { loai = k; ve(); }})));
       chonTp.replaceChildren([['thuong', 'Thưởng'], ['phat', 'Phạt']].map(([k, t]) => h('button', {type: 'button', class: k === tp ? 'on' : '', text: t, onclick: () => { tp = k; ve(); }})));
-      const quy = lt && nhom === 'thu_chi' && loai === 'quy_chi';
-      chonLoai.hidden = !(lt && nhom === 'thu_chi');
+      const quy = laQuy;
+      chonLoai.hidden = true; chonNhom.hidden = laQuy;
       khoiDm.hidden = !quy; khoiTp.hidden = nhom !== 'thuong_phat'; khoiTien.hidden = nhom === 'cong_viec' || nhom === 'nghi_phep'; khoiNp.hidden = nhom !== 'nghi_phep';
       lTien.replaceChildren(nhom === 'thuong_phat' ? 'Số tiền (nếu có)' : 'Số tiền', nhom === 'thu_chi' ? h('span', {class: 'bat', text: ' *'}) : '');
       lTieu.replaceChildren(quy ? 'Nội dung chi' : nhom === 'thuong_phat' ? 'Lý do thưởng / phạt' : nhom === 'cong_viec' ? 'Đề xuất công việc gì' : nhom === 'nghi_phep' ? 'Lý do nghỉ' : 'Cần đề xuất chi gì', h('span', {class: 'bat', text: ' *'}));
@@ -118,14 +118,14 @@ export function moDeXuat({el, h, api, K, KID, dl}) {
         if (nhom === 'thuong_phat' && iDoi.value.trim().length < 2) throw new Error('Ghi tên người được đề xuất thưởng / phạt');
         if (nhom === 'nghi_phep' && (!iTu.value || !iDen.value || iDen.value < iTu.value)) throw new Error('Chọn ngày nghỉ (đến ngày phải sau hoặc bằng từ ngày)');
         if (!coTen) localStorage.setItem(KHOA_TEN, ten);
-        const quy = lt && nhom === 'thu_chi' && loai === 'quy_chi';
+        const quy = laQuy;
         const kq = await api('POST', '/dx', {nguoi: ten, nhom, loai: nhom === 'thu_chi' ? loai : 'de_xuat', tp, doi_tuong: iDoi.value.trim(), tieu_de: iTieu.value.trim(), noi_dung: iNd.value.trim(),
           tien: nhom === 'cong_viec' || nhom === 'nghi_phep' ? 0 : soTien(iTien.value), np_tu: nhom === 'nghi_phep' ? iTu.value : null, np_den: nhom === 'nghi_phep' ? iDen.value : null, np_loai: nhom === 'nghi_phep' ? iNpLoai.value : null, danh_muc: quy ? iDm.value : null, tep: await goiTep(iTep.files)});
         alert(quy ? `Đã ghi ${kq.so}` : `Đã gửi ${kq.so}, bot đã báo quản lý duyệt`); mo();
       } catch (e) { loi.textContent = e.message; nut.disabled = false; }
     };
     let theQuy = null;
-    if (lt && d.quy) {
+    if (laQuy && d.quy) {
       const q = d.quy, thap = q.so_du < q.nhac;
       const nutBu = h('button', {class: 'btn' + (thap ? '' : ' phu'), type: 'button', text: `Xin bù quỹ (${vnd(Math.max(0, q.muc - q.so_du))})`});
       const loiBu = h('div', {class: 'loi'});
@@ -145,13 +145,13 @@ export function moDeXuat({el, h, api, K, KID, dl}) {
         q.dang_xin ? h('div', {class: 'pg-tt cho', text: `Đang xin bù ${q.dang_xin.so} (${vnd(q.dang_xin.tien)}): ${q.dang_xin.trang_thai === 'cho_duyet' ? 'chờ quản lý duyệt' : 'đã duyệt, chờ chi'}`}) : h('p', {}, nutBu),
         loiBu);
     }
-    const ds = d.ds;
+    const ds = d.ds.filter(x => laQuy ? ['quy_chi', 'bu_quy'].includes(x.loai) : !['quy_chi', 'bu_quy'].includes(x.loai));
     const cho = ds.filter(x => ['cho_duyet', 'cho_hang', 'cho_chi'].includes(x.trang_thai)), xong = ds.filter(x => !cho.includes(x));
     el.replaceChildren(
       theQuy,
       h('div', {class: 'the'},
-        h('h2', {text: 'Gửi đề xuất'}),
-        h('p', {class: 'm', text: 'Gửi xong bot báo quản lý. Quản lý duyệt hay từ chối đều hiện ở danh sách bên dưới' + (dl.tg ? ' và bot nhắn riêng cho bạn.' : '.')}),
+        h('h2', {text: laQuy ? 'Ghi khoản đã chi từ quỹ' : 'Gửi đề xuất'}),
+        h('p', {class: 'm', text: laQuy ? 'Chi tiền từ quỹ xong thì ghi ở đây, kèm ảnh bill nếu có. Số dư quỹ trừ ngay.' : 'Gửi xong bot báo quản lý. Quản lý duyệt hay từ chối đều hiện ở danh sách bên dưới' + (dl.tg ? ' và bot nhắn riêng cho bạn.' : '.') + (lt ? ' Chi từ quỹ 5 triệu thì ghi ở tab Quỹ 5 triệu.' : '')}),
         chonNhom, chonLoai,
         h('label', {class: 'o'}, 'Người gửi', h('span', {class: 'bat', text: ' *'})), iTen,
         khoiTp, khoiDm, lTieu, iTieu, khoiNp, khoiTien,
@@ -160,7 +160,7 @@ export function moDeXuat({el, h, api, K, KID, dl}) {
         h('p', {class: 'm', text: 'Không ghi SĐT khách vào nội dung.'}),
         loi, h('p', {}, nut)),
       cho.length ? h('div', {class: 'the'}, h('h2', {text: `Đang chờ xử lý (${cho.length})`}), cho.map(x => vePhieu(x, mo))) : '',
-      xong.length ? h('div', {class: 'the'}, h('h2', {text: 'Đã xử lý (90 ngày)'}), xong.slice(0, 60).map(x => vePhieu(x, mo))) : '');
+      xong.length ? h('div', {class: 'the'}, h('h2', {text: laQuy ? 'Sổ quỹ (90 ngày)' : 'Đã xử lý (90 ngày)'}), xong.slice(0, 60).map(x => vePhieu(x, mo))) : '');
   }
   return mo();
 }

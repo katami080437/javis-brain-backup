@@ -9,6 +9,7 @@ for (const fn of ['append', 'prepend', 'replaceChildren']) {
 }
 const $ = document.getElementById('dx');
 const token = location.pathname.split('/').pop();
+import * as HDN from './hd.js';
 const h = (tag, props, ...kids) => {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -168,3 +169,4 @@ async function mo() {
     xong.length ? h('div', {class: 'the'}, h('h2', {text: 'Đã xử lý / đã ghi (90 ngày)'}), xong.slice(0, 60).map(x => vePhieu(x, d.phong, mo))) : '');
 }
 mo();
+HDN.nutNoi(h, ['dx']);

@@ -15,15 +15,20 @@ export function chuanMa(s) {
   const m = String(s ?? '').trim().toUpperCase().replace(/\s+/g, '');
   const c = m.match(/^CTV[-:.#]?(\d{1,9})$/); if (c) return 'CTV' + c[1]; // khách cộng tác viên: giữ nguyên số
   const k = m.match(/^KH([A-Z]{1,3})[-:.#]?(\d{2,7})$/); if (k && !BO_CHU.has(k[1])) return 'KH' + k[1] + k[2]; // CTV đặt mã kiểu KHTR2115: giữ nguyên
-  const d = m.match(/^(?:KH|K)?0*(\d{1,9})$/);
-  return d ? 'KH' + d[1] : m;
+  const d = m.match(/^(?:KH|K)?0*(\d{1,9})$/); if (d) return 'KH' + d[1];
+  const t = m.match(/^(?:CTV[-:.#]?)?([A-Z]{1,3})[-:.#]?(\d{2,7})$/); // CTV đặt mã kiểu TR2115 / CTV-TR2115 = KHTR2115
+  return t && !BO_CHU.has(t[1]) && !/^(KH|CTV|K)$/.test(t[1]) && (t[1] === 'TR' || m.startsWith('CTV')) ? 'KH' + t[1] + t[2] : m;
 }
 // Mã KH ghi trong chú thích/tin: "KH12345", "kh 12345", "mã 12345", "mã kh: 12345"
 // Chữ sau KH không phải mã CTV (khach, kham, kho...)
 const BO_CHU = new Set(['A', 'AC', 'ACH', 'AM', 'AN', 'ANG', 'O', 'OA', 'ONG', 'I', 'U', 'UC']);
 export const maHopLe = m => /^KH[1-9]\d{2,4}$/.test(m) || /^CTV\d{1,9}$/.test(m) || (/^KH([A-Z]{1,3})\d{2,7}$/.test(m) && !BO_CHU.has(m.match(/^KH([A-Z]+)/)[1]));
+// "CTV- TR2115", "CTV TR2115", "TR2115" (CTV bỏ chữ KH) -> "KHTR2115" cho mọi bước nhận mã phía sau
+export const doiMaCtvChu = s => String(s ?? '')
+  .replace(/(^|[^A-Za-z0-9])[Cc]\s?[Tt]\s?[Vv]\s?[-:.#]?\s?(?![Kk]\s?[Hh])([A-Z]{1,3}|[Tt][Rr])\s?[-:.#]?\s?(\d{2,7})(?!\d)/g, (a, b, c, d) => BO_CHU.has(c.toUpperCase()) ? a : `${b}KH${c.toUpperCase()}${d}`)
+  .replace(/(^|[^A-Za-z0-9])TR[-:.#]?(\d{4,6})(?![\d.,])/g, '$1KHTR$2'); // TR liền số 4-6 chữ số; "3 TR 500" (triệu) không phải mã
 export function tachMa(s) {
-  const t = String(s ?? ''), out = new Set();
+  const t = doiMaCtvChu(s), out = new Set();
   for (const m of t.matchAll(/(?:^|[^A-Za-z0-9])K\s?H\s?[-:.#]?\s?(\d{2,7})(?!\d)/gi)) out.add(chuanMa(m[1]));
   for (const m of t.matchAll(/(?:^|[^A-Za-z0-9])[Kk]\s?[Hh]([A-Za-z]{1,3})\s?[-:.#]?\s?(\d{2,7})(?!\d)/g)) out.add(chuanMa('KH' + m[1].toUpperCase() + m[2]));
   for (const m of t.matchAll(/(?:^|[^A-Za-z0-9])C\s?T\s?V\s?[-:.#]?\s?(\d{1,7})(?!\d)/gi)) out.add('CTV' + m[1]);
@@ -42,7 +47,7 @@ function tenHop(w) {
 }
 export function tenTheoMa(s) {
   const out = new Map();
-  for (const dong of String(s ?? '').split('\n')) {
+  for (const dong of doiMaCtvChu(s).split('\n')) {
     for (const m of dong.matchAll(/(?:^|[^A-Za-z0-9])(K\s?H(?:[A-Za-z]{1,3})?|C\s?T\s?V)\s?[-:.#]?\s?(\d{1,7})(?!\d)/gi)) {
       const laCtv = /^c/i.test(m[1]), dau = m[1].replace(/\s+/g, '').toUpperCase(); if (!laCtv && m[2].length < 2) continue;
       const ma = laCtv ? 'CTV' + m[2] : dau.length > 2 ? chuanMa(dau + m[2]) : chuanMa(m[2]); if (out.has(ma) || !maHopLe(ma)) continue;

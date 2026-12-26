@@ -397,7 +397,7 @@
       "id": "r_9512709a58",
       "text": "chạy script fb_clone_tri.py",
       "mode": "script",
-      "due_at": 1798284000.0,
+      "due_at": 1798327200.0,
       "chat_id": "web:61e4be667ed14f3bad67ab7dfc277bba",
       "repeat_min": 0,
       "cron": "20 6-22/2 * * *",
@@ -410,10 +410,10 @@
       "call": false,
       "created_by": "javis_schedule",
       "created_at": 1797324981.2889917,
-      "fired_at": 1798276819.6133916,
+      "fired_at": 1798298417.7519286,
       "result": "Clone Trĩ (script):\n- TRĨ 2: đã đăng xong toàn bộ hàng đợi.\n- TRĨ 2: còn 0 video, 0 bài ảnh.\n- TRĨ 3: đã đăng xong toàn bộ hàng đợi.\n- TRĨ 3: còn 0 video, 0 bài ảnh.\n",
       "error": "",
-      "last_slot": 1798276800.0
+      "last_slot": 1798298400.0
     },
     {
       "id": "r_e3f9bcc581",
@@ -441,7 +441,7 @@
       "id": "r_6f6a9d50e9",
       "text": "Đọc file /brains/Brain Default/bao-cao/media-sheet/QUY-TRINH-DANG-CLIP-TRI.md rồi làm ĐÚNG đủ 3 bước trong đó: (1) đọc ads trên Meta và ghi lịch test vào cột P, trạng thái cột B của tab TRĨ; (2) tự đăng clip Trĩ mới trong bảng media lên page, không cần chủ duyệt caption, trừ clip có hình lâm sàng thật hoặc cần cắt thì KHÔNG đăng mà báo chủ; (3) xếp lịch test cho clip vừa đăng và gửi lệnh. Meta Ads chỉ đọc, không bật, tắt, sửa. Lỗi nào báo rõ là lỗi, không đoán số, không bịa post ID. Báo cáo theo mục Báo cáo trong file.",
       "mode": "task",
-      "due_at": 1798281000.0,
+      "due_at": 1798335000.0,
       "chat_id": "web:1751b5ec4d7b4403aa0efb268a661e8e",
       "repeat_min": 0,
       "cron": "30 8,17 * * *",
@@ -454,11 +454,11 @@
       "call": false,
       "created_by": "javis_schedule",
       "created_at": 1797762719.6157303,
-      "fired_at": 1798248846.4147236,
-      "result": "Hôm nay không có clip Trĩ nào được đăng. Clip mới duy nhất là TKT047, em đã xem hết và nó dễ VPCS nên giao media sửa. Ads trên Meta em chỉ đọc, không bật, tắt hay sửa gì.\n\n**Clip chờ media sửa, không đăng**\n- **TKT047** (clip 1:43, hàng 48, tab TRĨ): gần như cả clip bác sĩ ngồi giữa tư thế sản khoa, phía trước là khăn phủ chân bệnh nhân gác cao.\n- Đoạn 0:22-0:26 là cảnh phòng mổ, hai bác sĩ cúi vào vùng chân bệnh nhân, đã làm mờ ô vuông nhưng theo checklist làm mờ không cứu được, nên phải cắt.\n- Đoạn 0:44-0:50 tay đeo găng thao tác sát vùng kín, phải cắt hoặc thay bằng hình 2D.\n- Cột P đã ghi chi tiết từng lỗi và cách sửa. Dòng đã tô đỏ, ô tích cột Q thêm vào ở mức FALSE chờ media tích. Em không tải lại file hay tự cắt.\n- Em đã so md5 với các file trong media-tri, TKT047 không trùng file nào.\n\nVì không đăng clip nào nên Bước 3 (xếp lệnh test) không có gì để làm.\n\n**Bước 1: lịch test cột P**\n- **TTC023** (Via 2026 3, Trĩ 2) đang chạy từ 26/12, 800k/ngày. Em đã đổi P sang \"Đang test từ 26/12\".\n- **TCA043** (NHA, Trĩ 2) đang chạy từ 26/12, 800k/ngày. P đã đổi tương tự.\n- **TKT012** (Via 2026 3) vẫn ACTIVE, ngân sách trên Meta hiện 800k/ngày nên em sửa P từ \"1tr\" thành \"800k\".\n- Không có ad nào bị từ chối hay có mã lỗi lạ trong lượt đọc này.\n- Các ad Via 2026 6, 8, 9 vẫn hiện ACTIVE nhưng 3 tài khoản này đã bị Meta vô hiệu hoá (Via 6 và 9 ngày 24/12, Via 8 ngày 23/12). Ghi chú cột P của các dòng đó đã có sẵn, em giữ nguyên.\n- Script `lich_test_tri.py` không đọc tài khoản Hoài Nam 09. Ba dòng test trên đó (TKT004, TKT035, TCA028) em chưa kiểm được trạng thái, cột P vẫn là kế hoạch cũ, anh xem giúp em nếu cần.\n\n**13 clip khác vẫn đang \"CẦN SỬA\"**\n- Các dòng TCA002, TTK008, TCA014, TCA019, TCA022, TKT037, TCA038, TCA039, TTK040, TCA041, TKT042, TKT044, TFB045 đều có ô Q là FALSE, nên em bỏ qua.\n\n**Việc cần anh làm**\n- Nhắc media sửa clip TKT047 theo ghi chú cột P.",
+      "fired_at": 1798281329.9037476,
+      "result": "Lượt này em không đăng được clip nào. Cả 3 clip cần xem đều còn lỗi hình, nên em trả về cho media sửa.\n\n**Clip chờ media sửa (không đăng)**\n- **TKT048** (clip mới, dài 1:07): khăn phủ chân bệnh nhân gác cao chiếm nửa dưới khung gần cả clip (0:06-1:07). Đoạn 0:54-1:07 có 2 BS khác cúi sát vùng chân bệnh nhân. Đoạn 0:22-0:28 tay BS chạm xuống khăn. Em đã ghi chi tiết vào cột P, tô đỏ dòng, thêm ô tích cột Q.\n- **TKT047** (media đã tích sửa): bản mới đã crop tốt, nhưng 0:22-0:26 vẫn còn cảnh 2 BS cúi vào vùng chân bệnh nhân, tay thao tác chỉ làm mờ. Cần cắt đoạn này. Em bỏ tích ô Q.\n- **TCA039** (media đã tích sửa): bản mới đã hết màn đen và hết icon. Nhưng cả clip 0:00-1:46 tay BS vẫn cầm vật mờ màu hồng, bệnh nhân vẫn nằm ở đáy khung. Cần crop hoặc che kín. Em bỏ tích ô Q.\n\nEm đã lưu bản mới của 3 clip này vào `media-tri/`, để lần sau so md5 với đúng file hiện tại. Vì không có clip đăng, Bước 3 (lệnh test mới) bỏ qua. TKT046 vẫn giữ kế hoạch test 27-28/12 trên Via 2026 3.\n\n**Lịch test (Bước 1)**\n- Script `lich_test_tri.py` không đọc tài khoản Hoài Nam 09, nên em tự đọc Meta (chỉ đọc). Có 3 ad test đang ACTIVE từ 25/12: TKT004, TCA028, TKT035, mỗi ad 800k/ngày. Em đã đổi cột P của 3 mã này từ \"Kế hoạch test\" sang \"Đang test từ 25/12, Hoài Nam 09\".\n- Cả 3 ad chưa đặt giờ kết thúc. Anh cần tắt tay đúng 00:00 27/12, nếu không sẽ chạy quá 2 ngày.\n- TTC023 (Via 2026 3) và TCA043 (NHA) đang chạy từ sáng 26/12, ô P đã đúng nên em giữ nguyên.\n\n**Cần anh xem**\n- TKT012 trên Via 2026 3 vẫn ACTIVE từ 20/12, chi 6,22 triệu. Quá 2 ngày test nhưng em không đụng vì Meta chỉ đọc.\n- TCA029 trên NHA cũng vẫn ACTIVE từ 23/12.\n- Các ô P TCA011, TCA020, TKT025, TFB031 vẫn ghi kế hoạch test trên Via 2026 8 và 9, mà hai tài khoản này đã bị vô hiệu hoá. Em chưa sửa vì chưa có ad ở đó. Cần xếp lại tài khoản khác.\n- Không có ad nào bị từ chối.",
       "error": "",
       "origin_chat": "web:1751b5ec4d7b4403aa0efb268a661e8e",
-      "last_slot": 1798248600.0
+      "last_slot": 1798281000.0
     },
     {
       "id": "r_e261191ae0",
@@ -509,7 +509,7 @@
       "id": "r_db87c26fad",
       "text": "Đẩy danh sách khách (mã KH + tên) và tiền kế toán lên app hồ sơ https://hs.byetri.vn để app tự ghép tin/ảnh nhóm Telegram vào đúng khách. BẢO MẬT: tuyệt đối không in, không ghi ra báo cáo tên khách, SĐT hay nội dung dòng nào; chỉ báo SỐ ĐẾM.\n\nBước 1. Đọc bằng Google Sheets connector (mcp__claude_ai_Google_Sheets__get_values). Chỉ lấy dòng có ngày trong 10 ngày gần nhất tính tới hôm nay (giờ Việt Nam), năm theo tháng của tab:\n- 3 bảng team, tab tháng hiện tại (tên tab dạng 'Tháng 12'; nếu hôm nay là ngày 1-10 thì đọc thêm tab tháng trước), range 'Tháng N'!B2:F2500. Cột B = ngày (d/m), D = mã KH, F = tên khách. Spreadsheet: 14lA5Xj7OOLlQ1SuZrYtbJb_EqWu_wYPz0G3-EYubvcc, 1fTAp5995SrJLHLSw3MMXH7UJCj50H2dFx2cBXb41yYg, 1IAKgQ3HcEM3zjam2RQTfm76sVlxzL58eflbDVEZ7Eag. Bỏ dòng thiếu mã hoặc tên. Mỗi dòng -> {\"ma_kh\":..., \"ngay\":\"YYYY-MM-DD\", \"ten\":...}.\n- Sheet KẾ TOÁN 1tmRBbVZbaEoWQeJbJQs0JQB9nT-m66WRIP9UXPHpa3Y, range Tong_hop!A3:L3000 (tháng hiện tại, 3 team). Cột: A Team, B Ngày hẹn, C Giờ hẹn, D Mã KH, E Tên KH, F Dịch vụ, G TELE, H Trạng thái, I Cọc, J Doanh thu, K XN + GĐVC. Bỏ dòng thiếu mã KH hoặc ngày. Mỗi dòng -> {\"ma_kh\",\"ngay_hen\":\"YYYY-MM-DD\",\"gio\",\"ten\",\"dich_vu\",\"tele\",\"trang_thai\",\"coc\",\"doanh_thu\",\"xn_gdvc\"} (giữ nguyên chuỗi số tiền như trên sheet).\n\nBước 2. Ghi một file JSON {\"ten_ma\":[...],\"tien\":[...]} vào /tmp/hs-day.json (quyền 600) rồi chạy:\nnode \"/brains/Brain Default/projects/app-ho-so-khach/app/scripts/day-lich.mjs\" /tmp/hs-day.json\nScript tự đẩy lên app, tự xoá file và chỉ in số đếm. Không gọi API app bằng cách khác, không đọc token ra màn hình.\n\nBước 3. Báo lại ngắn bằng tiếng Việt, xưng em gọi anh, không dùng ký tự gạch dài: số dòng tên-mã đã đẩy (thêm mới bao nhiêu), số dòng tiền (mới / sửa / giữ / ghép thêm / lỗi). Nếu Google Sheets báo lỗi quyền hoặc script lỗi (HTTP khác 200, loi_chay) thì nêu đúng lỗi đó.",
       "mode": "task",
-      "due_at": 1798293600.0,
+      "due_at": 1798347600.0,
       "chat_id": "web:b543ed5485cd42008d11c9cdb0bcdb13",
       "repeat_min": 0,
       "cron": "0 12,21 * * *",
@@ -522,12 +522,12 @@
       "call": false,
       "created_by": "javis_schedule",
       "created_at": 1797905617.9534118,
-      "fired_at": 1798261265.6063795,
-      "result": "Em đã đẩy xong lên app hồ sơ, không có lỗi nào (HTTP 200).\n\n- **Tên và mã KH:** 58 dòng đã đẩy, trong đó 7 dòng thêm mới. Có 56 dòng tên đã cập nhật, không dòng nào bị bỏ.\n- **Tiền kế toán:** 58 dòng, gồm 4 mới, 0 sửa, 54 giữ nguyên, 0 ghép thêm, 0 lỗi.\n\nEm lấy các dòng từ 16/12 đến 26/12 và bỏ các dòng hẹn ngày 27 và 28/12 vì chưa tới ngày. Hai bảng team đầu có dữ liệu. Bảng team thứ ba đọc về rỗng ở tab 'Tháng 12', nên không có dòng nào từ bảng đó. File tạm đã được script tự xoá.",
+      "fired_at": 1798293669.6952455,
+      "result": "Anh ơi, em đã đẩy xong lên app hồ sơ. Cả hai phần đều trả HTTP 200, không có lỗi.\n\n- **Tên và mã khách:** 56 dòng, thêm mới 2, bỏ 0, ghép thêm 0. Em lấy các dòng từ 17/12 đến 26/12 ở 2 bảng team. Bảng team thứ 3 tab Tháng 12 đang trống nên không có dòng nào. App cũng cập nhật họ tên cho 54 dòng, bỏ 0.\n- **Tiền kế toán:** 56 dòng, mới 1, sửa 5, giữ nguyên 50, ghép thêm 0, lỗi 0.\n\nEm không lấy các lịch hẹn ngày 27/12 và 28/12 vì chưa tới hôm nay. File tạm đã được script tự xoá.",
       "error": "",
       "origin_chat": "web:b543ed5485cd42008d11c9cdb0bcdb13",
-      "last_slot": 1798261200.0
+      "last_slot": 1798293600.0
     }
   ],
-  "updated": 1798276819.6143203
+  "updated": 1798298417.7529562
 }

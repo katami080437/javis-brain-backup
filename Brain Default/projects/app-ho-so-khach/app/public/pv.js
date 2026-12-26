@@ -4,6 +4,7 @@ datIcon('PV', '#1d4ed8');
 const $ = document.getElementById('pk');
 const token = location.pathname.split('/').pop();
 const khoa = location.hash.slice(1);
+import * as HDN from './hd.js';
 const h = (tag, props, ...kids) => {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -76,3 +77,4 @@ async function ve() {
   $.replaceChildren(...khoi);
 }
 ve();
+HDN.nutNoi(h, ['pv']);

@@ -4,6 +4,7 @@
 import * as C from './crypto.js';
 import {khoiKy, theBoSung, khoiHoSo} from './bg-ky.js';
 import {iconVai} from './fav.js';
+import * as HDN from './hd.js';
 // append/replaceChildren gốc biến null thành chữ "null": lọc bỏ giá trị rỗng
 for (const fn of ['append', 'prepend', 'replaceChildren']) {
   const goc = Element.prototype[fn];
@@ -13,9 +14,9 @@ for (const fn of ['append', 'prepend', 'replaceChildren']) {
 }
 // khung form: thanh tab (Bàn giao | Đề xuất), vùng bàn giao ($) và vùng đề xuất
 const GOC = document.getElementById('bg');
-const $ = document.createElement('div'), $dx = document.createElement('div'), $km = document.createElement('div'), thanhTab = document.createElement('div');
-thanhTab.className = 'bg-tab'; thanhTab.setAttribute('role', 'tablist'); thanhTab.hidden = true; $dx.hidden = true; $km.hidden = true;
-$.append(...GOC.childNodes); GOC.replaceChildren(thanhTab, $, $dx, $km);
+const $ = document.createElement('div'), $dx = document.createElement('div'), $km = document.createElement('div'), $quy = document.createElement('div'), $ld = document.createElement('div'), thanhTab = document.createElement('div');
+thanhTab.className = 'bg-tab'; thanhTab.setAttribute('role', 'tablist'); thanhTab.hidden = true; $dx.hidden = true; $km.hidden = true; $quy.hidden = true; $ld.hidden = true;
+$.append(...GOC.childNodes); GOC.replaceChildren(thanhTab, $, $dx, $km, $quy, $ld);
 const token = location.pathname.split('/').pop();
 const h = (tag, props, ...kids) => {
   const el = document.createElement(tag);
@@ -331,6 +332,7 @@ async function mo() {
   try {
     dl = await api('GET');
     iconVai(dl.vai, dl.nguoi || dl.ten);
+    HDN.nutNoi(h, [{le_tan: 'bg_letan', dv: 'tuvan', dd: 'dieuduong', cskh: 'cskh'}[dl.vai], 'bg'].filter(Boolean));
     DV_DM = dl.dv_dm || [];
     // CSKH: khoá lấy từ tài khoản; tải lại trang thì quay về đăng nhập để mở khoá lại
     if (dl.vai === 'cskh' && !location.hash) return location.replace('/');
@@ -343,15 +345,17 @@ async function mo() {
     if (e.code === 401) return location.replace('/'); return $.replaceChildren(h('div', {class: 'the dau'}, h('h1', {text: 'Bàn giao khách'}), h('div', {class: 'loi', text: e.message}))); }
   if (dl.kid !== KID) return $.replaceChildren(h('div', {class: 'the dau'}, h('h1', {text: 'Bàn giao khách'}), h('div', {class: 'loi', text: 'Link này dùng khoá cũ (quản lý đã đổi khoá). Xin quản lý gửi link mới.'})));
   // tab Đề xuất (thu chi, thưởng phạt, công việc). Kho, HCNS chỉ có tab này.
-  let dxMo = false;
-  let veKm = () => {};
+  let dxMo = false, quyMo = false;
+  let veKm = () => {}, veLd = () => {};
   const moTabDx = async t => {
     if (t === true) t = 'dx'; else if (!t) t = 'bg';
     const coDx = t === 'dx';
-    $.hidden = t !== 'bg'; $dx.hidden = !coDx; $km.hidden = t !== 'km';
+    $.hidden = t !== 'bg'; $dx.hidden = !coDx; $km.hidden = t !== 'km'; $quy.hidden = t !== 'quy'; $ld.hidden = t !== 'ld';
+    if (t === 'ld') veLd();
     for (const b of thanhTab.children) { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }
     if (t === 'km') veKm();
     if (coDx && !dxMo) { dxMo = true; try { await (await import('./bg-dx.js')).moDeXuat({el: $dx, h, api, K, KID, dl}); } catch (e) { dxMo = false; $dx.replaceChildren(h('div', {class: 'loi', text: e.message})); } }
+    if (t === 'quy' && !quyMo) { quyMo = true; try { await (await import('./bg-dx.js')).moDeXuat({el: $quy, h, api, K, KID, dl, che: 'quy'}); } catch (e) { quyMo = false; $quy.replaceChildren(h('div', {class: 'loi', text: e.message})); } }
   };
   if (dl.chi_dx) {
     $.replaceChildren(); $.hidden = true;
@@ -361,12 +365,14 @@ async function mo() {
   const ICON = {
     bg: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6v2.5H9zM8.5 12l2.2 2.2 4.8-4.7"/></svg>',
     dx: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
-    km: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>'};
+    quy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16.5 14.5h1.5"/></svg>',
+    km: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>',
+    ld: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'};
   const nutTab = (t, ten, phu, on) => {
     const ic = h('span', {class: 'ic'}); ic.innerHTML = ICON[t];
     return h('button', {type: 'button', role: 'tab', class: on ? 'on' : '', 'data-t': t, onclick: () => moTabDx(t)}, ic, h('span', {class: 'tx'}, h('b', {text: ten}), h('small', {text: phu})));
   };
-  thanhTab.replaceChildren(...[nutTab('bg', 'Bàn giao', 'Hồ sơ khách', true), dl.vai === 'le_tan' ? nutTab('km', 'Kho mini', 'Hàng đang cầm, giao bù', false) : null, nutTab('dx', 'Đề xuất', 'Gửi quản lý duyệt', false)].filter(Boolean));
+  thanhTab.replaceChildren(...[nutTab('bg', 'Bàn giao', 'Hồ sơ khách', true), dl.vai === 'le_tan' ? nutTab('km', 'Kho mini', 'Hàng đang cầm, giao bù', false) : null, dl.vai === 'le_tan' ? nutTab('quy', 'Quỹ 5 triệu', 'Ghi chi, xin bù quỹ', false) : null, dl.lead && dl.vai === 'tele' ? nutTab('ld', 'Báo cáo', 'Team ' + (dl.team || ''), false) : null, dl.lead && dl.vai === 'dv' ? nutTab('ld', 'Khách hôm nay', 'Tổng hợp trong ngày', false) : null, nutTab('dx', 'Đề xuất', 'Gửi quản lý duyệt', false)].filter(Boolean));
   thanhTab.hidden = false;
   PUB_KT = dl.pub_kt ? {kt: await C.nhapCongKhai(dl.pub_kt)} : null;
   const pub = {chu: await C.nhapCongKhai(dl.pub_chu)}, pubGoi = dl.pub_goi ? {goi: await C.nhapCongKhai(dl.pub_goi)} : null;
@@ -379,6 +385,9 @@ async function mo() {
   if (dl.vai === 'cskh') for (const x of dl.tele) for (const d of [x.lt, x.dv, x.dv2, ...(x.dd || [])]) if (d) d.ten_dv = await giaiK(d.dv_k);
   for (const x of dl.cho_thu || []) { x.nd = await giaiK(x.env_k); x.thu = await giaiK(x.da_thu_k); x.cha = await giaiK(x.cha_env); }
   for (const x of dl.dv_rieng) x.nd = await giaiK(x.env_k);
+  // lead: tele xem báo cáo tháng của team, tư vấn xem tổng hợp khách trong ngày (chủ 26/12)
+  if (dl.lead && dl.vai === 'tele') veLd = () => import('./bg-lead.js').then(m => m.moBaoCao({el: $ld, h, api})).catch(e => $ld.replaceChildren(h('div', {class: 'loi', text: e.message})));
+  if (dl.lead && dl.vai === 'dv') veLd = () => import('./bg-lead.js').then(m => m.khachHomNay({el: $ld, h, dl, lay, soNo, soTien, gioVN, ngayDep, ddTom})).catch(e => $ld.replaceChildren(h('div', {class: 'loi', text: e.message})));
   for (const x of dl.hoan || []) { x.nd = await giaiK(x.env_k); x.duyet = await giaiK(x.duyet_k); x.chi = await giaiK(x.chi_k); }
   // điều dưỡng: form riêng (upsale, bán sản phẩm, tái khám)
   if (dl.vai === 'dd') {
@@ -390,7 +399,7 @@ async function mo() {
   if (dl.nguoi) { oTen.value = dl.nguoi; oTen.readOnly = true; oTen.title = 'Link riêng của bạn, tên đã điền sẵn'; }
   document.getElementById('bg-ns')?.remove();
   document.body.append(h('datalist', {id: 'bg-ns'}, dl.nhan_su.map(n => h('option', {value: n.ten}))));
-  const oMa = h('input', {type: 'text', placeholder: 'vd KH46057 hoặc CTV12345', autocapitalize: 'characters'});
+  const oMa = h('input', {type: 'text', placeholder: 'vd KH46057, CTV12345 hoặc TR2115', autocapitalize: 'characters'});
   const oTep = h('input', {type: 'file', multiple: true, accept: 'image/*,video/*,audio/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx'});
   const oBillGui = h('input', {type: 'file', multiple: true, accept: 'image/*,video/*,audio/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx'});
   // ô tích "Đã thu tiền" ngay dưới Hình thức thu: tích thì bắt buộc gửi ảnh bill, không tích = chưa thu
@@ -832,8 +841,8 @@ async function mo() {
     let timDung = '';
     const oKh = h('div', {}), nutTimH = h('button', {type: 'button', class: 'btn phu', text: 'Tìm khách'});
     const timH = async () => {
-      const ma = oMaH.value.toUpperCase().replace(/\s+/g, ''); timDung = '';
-      if (!/^(KH|CTV)\d{3,8}$/.test(ma)) return oKh.replaceChildren(h('div', {class: 'loi', text: 'Gõ đúng mã dạng KH12345 hoặc CTV12345 rồi bấm Tìm khách'}));
+      const ma = oMaH.value.toUpperCase().replace(/\s+/g, '').replace(/^(?:CTV[-:.#]?)?TR[-:.#]?(\d{2,7})$/, 'KHTR$1'); timDung = '';
+      if (!/^(KH|CTV)\d{3,8}$|^KH[A-Z]{1,3}\d{2,7}$/.test(ma)) return oKh.replaceChildren(h('div', {class: 'loi', text: 'Gõ đúng mã dạng KH12345, CTV12345 hoặc TR2115 rồi bấm Tìm khách'}));
       oKh.replaceChildren(h('div', {class: 'm', text: 'Đang tìm...'}));
       try {
         const r = await api('POST', '/tim', {ma, hoan: true});
@@ -872,9 +881,9 @@ async function mo() {
     const khoiHoan = h('div', {class: 'bg-tele'}, h('label', {class: 'o', for: 'h_da_hoan'}, oDaHoan, ' Đã hoàn tiền cho khách (tích khi đã trả tiền, phải gửi bill)'),
       oHtH.khoi, h('label', {class: 'o'}, 'Ảnh bill trả tiền / phiếu chi có chữ ký khách', h('span', {class: 'bat', text: ' (bắt buộc khi tích Đã hoàn)'})), oBillH);
     n.onclick = async () => {
-      const nguoi = oTen.value.trim(), ma = oMaH.value.toUpperCase().replace(/\s+/g, ''), thieu = [];
+      const nguoi = oTen.value.trim(), ma = oMaH.value.toUpperCase().replace(/\s+/g, '').replace(/^(?:CTV[-:.#]?)?TR[-:.#]?(\d{2,7})$/, 'KHTR$1'), thieu = [];
       if (nguoi.length < 2) thieu.push('Tên người gửi (ô trên cùng)');
-      if (!/^(KH|CTV)\d{3,8}$/.test(ma)) thieu.push('Mã KH (dạng KH12345 hoặc CTV12345)');
+      if (!/^(KH|CTV)\d{3,8}$|^KH[A-Z]{1,3}\d{2,7}$/.test(ma)) thieu.push('Mã KH (dạng KH12345, CTV12345 hoặc TR2115)');
       else if (oCu.checked) { if (oTenCu.value.trim().length < 2) thieu.push('Tên khách (khách cũ nhập tay)'); if (!oNgayCu.value) thieu.push('Ngày khách đến / ngày cọc (khách cũ nhập tay)'); }
       else if (timDung !== ma) thieu.push(`Chưa tìm thấy khách ${ma}: bấm Tìm khách, thấy đúng tên và ngày đến mới gửi được`);
       if (!oBao.value) thieu.push('Người nhận thông tin hoàn từ khách (tư vấn hoặc telesale)');
@@ -934,10 +943,10 @@ async function mo() {
   const tenNut = laLt ? 'Gửi tiếp nhận' : 'Gửi bàn giao', nut = h('button', {class: 'btn', type: 'button', text: tenNut});
   nut.onclick = async () => {
     bao.replaceChildren();
-    const nguoi = oTen.value.trim(), ma = oMa.value.toUpperCase().replace(/\s+/g, '');
+    const nguoi = oTen.value.trim(), ma = oMa.value.toUpperCase().replace(/\s+/g, '').replace(/^(?:CTV[-:.#]?)?TR[-:.#]?(\d{2,7})$/, 'KHTR$1');
     const thieu = [];
     if (nguoi.length < 2) thieu.push('Người bàn giao');
-    if (!/^(KH|CTV)\d{3,8}$/.test(ma)) thieu.push('Mã KH (dạng KH12345 hoặc CTV12345)');
+    if (!/^(KH|CTV)\d{3,8}$|^KH[A-Z]{1,3}\d{2,7}$/.test(ma)) thieu.push('Mã KH (dạng KH12345, CTV12345 hoặc TR2115)');
     for (const o of cacO) if (o.f.bat && !o.khoi.hidden && !giaTri(o)) thieu.push(o.f.nhan);
     const vong = laDv && oVong.value === '2' ? 2 : 1;
     const oKq = cacO.find(o => khongDau(o.f.nhan).includes('ket qua')), oCoc = cacO.find(o => o.tien && khongDau(o.f.nhan).includes('coc') && !khongDau(o.f.nhan).includes('da coc'));

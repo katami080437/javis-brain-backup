@@ -3,6 +3,7 @@ datIcon('DP', '#b45309');
 // Trang duyệt phiếu cho trưởng bộ phận (link riêng, không đăng nhập). Chỉ thấy phiếu của link mình phụ trách.
 const $ = document.getElementById('pk');
 const token = location.pathname.split('/').pop();
+import * as HDN from './hd.js';
 const h = (tag, props, ...kids) => {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -70,3 +71,4 @@ async function mo() {
     h('button', {type: 'button', class: 'btn phu', text: 'Tải lại', onclick: () => mo()}));
 }
 mo();
+HDN.nutNoi(h, ['pd']);

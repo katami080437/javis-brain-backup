@@ -1,6 +1,6 @@
 // Form điều dưỡng qua link: upsale dịch vụ (tính vào doanh thu tele), bán sản phẩm (trừ kho ngay, doanh thu riêng), tái khám (ảnh)
 // Nội dung, tên khách, số tiền mã hoá trên máy như form bàn giao; máy chủ chỉ biết mã vật tư + số lượng để trừ kho.
-import {khoiKy, theBoSung} from './bg-ky.js';
+import {khoiKy, theBoSung, nutHoanThien} from './bg-ky.js';
 export async function moDd(c) {
   const {$, h, anhVt, api, C, pub, niemKt, dl, giaiK, maHoaK, oTruong, giaTri, lay, soTien, vnd, ketQuaDv, trangThaiThu, tepThanhSrc, gioVN, ngayDep, ngayNgan, khongDau, veTruong, ddTom} = c;
   const MUC = {upsale: 'Bán dịch vụ', san_pham: 'Bán sản phẩm', tai_kham: 'Tái khám', ...(dl.cong ? {cong: 'Phiếu công mổ / dịch vụ'} : {})};
@@ -9,10 +9,10 @@ export async function moDd(c) {
   // ô liên quan tiền: điều dưỡng không được thấy
   const tenKh = x => (x && (lay(x.nd, 'ho ten', 'ten khach') || (x.lt?.nd && lay(x.lt.nd, 'ho ten', 'ten khach')))) || '';
   const laTienO = n => /tien|\bthu\b|\bno\b|coc|\bgia\b|bill|thanh toan|chiet khau|giam gia|uu dai/.test(khongDau(n));
-  const chuanMa = v => { const m = String(v || '').toUpperCase().replace(/\s+/g, ''), d = m.match(/^KH0*(\d{1,9})$/); return d ? 'KH' + d[1] : m; };
+  const chuanMa = v => { const m = String(v || '').toUpperCase().replace(/\s+/g, ''), d = m.match(/^KH0*(\d{1,9})$/), t = m.match(/^(?:CTV[-:.#]?)?TR[-:.#]?(\d{2,7})$/); return d ? 'KH' + d[1] : t ? 'KHTR' + t[1] : m; };
   const oTen = h('input', {type: 'text', value: dl.nguoi || localStorage.getItem('bg_ten') || '', placeholder: 'Họ và tên'});
   if (dl.nguoi) oTen.readOnly = true;
-  const oMa = h('input', {type: 'text', placeholder: 'vd KH46057 hoặc CTV12345', autocapitalize: 'characters'});
+  const oMa = h('input', {type: 'text', placeholder: 'vd KH46057, CTV12345 hoặc TR2115', autocapitalize: 'characters'});
   const bao = h('div', {}), vungKh = h('div', {}), vungDs = h('div', {}), vungCho = h('div', {});
   let cha = null;
   const kyX = {h, dl, C, pub, tepThanhSrc, api, giaiK, gioVN, maHoaK}, ky = khoiKy(kyX);
@@ -253,7 +253,7 @@ export async function moDd(c) {
     bao.replaceChildren();
     const nguoi = oTen.value.trim(), ma = chuanMa(oMa.value), m = oMuc.value, thieu = [];
     if (nguoi.length < 2) thieu.push('Tên điều dưỡng');
-    if (!/^(KH|CTV)\d{3,8}$/.test(ma)) thieu.push('Mã KH (dạng KH12345 hoặc CTV12345): tích chọn khách hoặc gõ mã rồi bấm Tìm');
+    if (!/^(KH|CTV)\d{3,8}$|^KH[A-Z]{1,3}\d{2,7}$/.test(ma)) thieu.push('Mã KH (dạng KH12345, CTV12345 hoặc TR2115): tích chọn khách hoặc gõ mã rồi bấm Tìm');
     const sp = [], chot = !laBan(m) || chotB();
     if (laBan(m) && !giaTri(oKqB)) thieu.push('Kết quả (chốt, không chốt hay hẹn lại)');
     if (m === 'upsale' && !giaTri(oDv)) thieu.push(chot ? 'Dịch vụ bán' : 'Dịch vụ đã tư vấn');
