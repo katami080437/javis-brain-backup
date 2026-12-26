@@ -450,3 +450,12 @@
 - [Chủ đồng ý làm bot cảnh báo truy cập bất thường cho app hồ sơ](facts/bot-canh-bao-truy-cap-bat-thuong.md) - Tab Cảnh báo trong app hồ sơ, bot nhắn chủ khi có truy cập lạ
 - [Diễn tập khôi phục app hồ sơ từ bản sao lưu ngày 25/12](facts/dien-tap-khoi-phuc-app-ho-so-25-12.md) - Dựng lại app từ bản sao lưu 2h30 25/12 đạt, số liệu khớp
 - [Tệp khoá pepper.bin chỉ nằm trên máy chủ, cần bản ngoại tuyến](facts/tep-khoa-pepper-can-ban-ngoai-tuyen.md) - Mất pepper.bin thì khôi phục xong vẫn không tra khách theo SĐT được
+- [Mã CTV dạng KH + chữ + số (KHTR2115)](facts/ma-ctv-dang-kh-chu-so.md) - CTV cũng dùng mã dạng KH+chữ+số (KHTR2115), ngoài loại CTV+số
+- [Các bộ phận tính lương văn phòng (26 công)](facts/cac-bo-phan-van-phong-26-cong.md) - Marketing, Tele, Kế toán, Quay dựng, Quản lý tính 26 công chuẩn
+- [Nhân sự cơ sở được cộng 2 công nếu đủ 30 công](facts/nhan-su-co-so-duoc-cong-2-cong-tren-30-cong.md) - Bộ phận cơ sở >= 30 công/tháng được máy cộng +2 công tính lương
+- [Tính BHXH: >= 14 công/tháng mới trừ, lấy lương đóng BH trong hồ sơ](facts/tinh-bhxh-tuy-theo-14-cong-va-luong-dong-bh.md) - Luật BHXH: công < 14 ngày không đóng; lấy lương hồ sơ × 10,5%
+- [Bot kho nhắc bảo hành lúc 9h sáng](facts/bot-kho-nhac-bao-hanh-9h-sang.md) - Nhóm kho nhận tin nhắc khi máy sắp hết bảo hành (30/7/1 ngày)
+- [Nhóm nhà cung cấp 7 loại trong app kho](facts/nha-cung-cap-7-nhom-trong-app-kho.md) - Trang thiết bị, Vật tư tiêu hao, Thuốc, Sản phẩm bán, Văn phòng phẩm, Sửa chữa, Khác
+- [Lương trả 2 đợt: ngày 10 (trừ thưởng) + ngày 15 (phần thưởng)](facts/luong-tra-2-dot-ngay-10-va-15.md) - Chuyển khoản 2 đợt: thực lĩnh (10/tháng) + phần thưởng (15/tháng)
+- [Thêm nút Nhà cung cấp và Bảo hành vào Hồ sơ khách](facts/nha-cung-cap-bao-hanh-tren-ho-so-khach.md) - Thêm hai nút điều hướng mới lên thanh trên cùng của Hồ sơ khách
+- [Ghi âm: tên lấy theo ghi chú, bot chỉ ghép khi có mã KH](facts/ghi-am-ghep-theo-ghi-chu-khong-doan.md) - Bot chỉ ghép ghi âm vào khách khi ghi chú có mã KH; tên ghi âm lấy từ dòng đầu ghi chú gửi kèm, không đoán theo tên hay SĐT

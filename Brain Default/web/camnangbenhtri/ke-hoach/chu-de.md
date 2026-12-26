@@ -49,7 +49,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, NID
 - [x] Đi ngoài sau mổ trĩ: làm sao bớt đau -> di-ngoai-sau-mo-tri-lam-sao-bot-dau
 - [x] Trĩ có tái phát sau điều trị không -> tri-co-tai-phat-sau-dieu-tri-khong
 - [x] Mẹo dân gian chữa trĩ: cái nào có cơ sở, cái nào nên tránh -> meo-dan-gian-chua-tri-co-co-so-khong
-- [ ] Câu hỏi nên hỏi bác sĩ trước khi điều trị trĩ
+- [x] Câu hỏi nên hỏi bác sĩ trước khi điều trị trĩ -> cau-hoi-nen-hoi-bac-si-truoc-khi-dieu-tri-tri
 
 ## Ăn uống và sinh hoạt (an-uong-sinh-hoat)
 - [x] Bị trĩ nên ăn gì kiêng gì -> bi-tri-nen-an-gi-kieng-gi

@@ -127,7 +127,8 @@ export function chayBot({token, nhom, chu = '', api = 'https://api.telegram.org'
     }
     const laChu = tuChu(msg);
     if (!laChu && !nhom.includes(String(msg.chat?.id))) { if (/group/.test(msg.chat?.type || '')) laNhom?.(String(msg.chat.id), msg.chat.title || ''); return; }
-    if (laChu && !msg.forward_origin && !msg.forward_date) return; // chủ chỉ chuyển tiếp tin, không nhắn lệnh
+    // chủ chỉ chuyển tiếp tin, không nhắn lệnh; riêng ghi âm thì gửi thẳng cũng nhận (để chấm)
+    if (laChu && !msg.forward_origin && !msg.forward_date && !/^audio\//.test(tepTin(msg)?.mime || '')) return;
     const goc = msg.forward_origin;
     const tenGui = goc ? (goc.sender_user ? [goc.sender_user.first_name, goc.sender_user.last_name].filter(Boolean).join(' ') : goc.sender_user_name || goc.sender_chat?.title || goc.chat?.title || '')
       : [msg.from?.first_name, msg.from?.last_name].filter(Boolean).join(' ');

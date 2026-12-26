@@ -52,7 +52,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, CDC
 - [x] Dung dịch vệ sinh phụ nữ: có cần dùng hằng ngày không -> dung-dich-ve-sinh-phu-nu-co-can-dung-hang-ngay
 - [x] Thụt rửa âm đạo: vì sao nên tránh -> thut-rua-am-dao-vi-sao-nen-tranh
 - [x] Chọn đồ lót tốt cho vùng kín -> chon-do-lot-tot-cho-vung-kin
-- [ ] Băng vệ sinh, tampon, cốc nguyệt san: ưu nhược điểm
+- [x] Băng vệ sinh, tampon, cốc nguyệt san: ưu nhược điểm -> bang-ve-sinh-tampon-coc-nguyet-san-uu-nhuoc-diem
 - [ ] Vệ sinh trong kỳ kinh nguyệt
 - [ ] Vệ sinh trước và sau quan hệ
 - [ ] Tẩy lông vùng kín an toàn

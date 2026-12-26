@@ -82,3 +82,9 @@ Khi job phát hiện clip cần sửa (tô đỏ dòng)
 - [[Lịch làm việc app: sau 19h chuyển sang ngày hôm sau]] - App lệnh tân định ngày làm việc theo quy tắc: **trước 19h = hôm đó, từ 19h = ngà
 - [[Quy trình tuyển dụng qua form và link phỏng vấn]] - Quy trình tuyển dụng chủ mô tả cho HCNS [[conversations/2026-12-26]]:
 1. Ứng viê
+- [[Quy trình tính lương hàng tháng]] - ## Công chuẩn
+Cơ sở tính 27 công, văn phòng tính 26 công. Nhân viên cơ sở nếu là
+- [[Quản lý bảo hành thiết bị]] - ## Thông tin lưu
+Tên, model, serial, vị trí đặt, nhà cung cấp, hóa đơn, ngày mua
+- [[Quản lý nhà cung cấp]] - ## Thông tin lưu
+Tên, nhóm, mặt hàng, liên hệ, SĐT, email, mã số thuế, địa chỉ,

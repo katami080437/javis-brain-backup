@@ -1093,5 +1093,71 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 643
+  },
+  "bia-bang-ve-sinh-tampon-coc-nguyet-san": {
+    "title": "File:Tampon and cup 4.jpg",
+    "tac_gia": "Jamin Mahmood of Vulvani",
+    "giay_phep": "CC BY-SA 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Tampon_and_cup_4.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 1198
+  },
+  "bang-ve-sinh-khong-su-dung": {
+    "title": "File:Sanitary towel 1.jpg",
+    "tac_gia": "Không rõ",
+    "giay_phep": "CC BY-SA 3.0",
+    "link_giay_phep": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Sanitary_towel_1.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 400,
+    "cao": 300
+  },
+  "tampon-co-que-day-vo-hop": {
+    "title": "File:Tampon with plastic applicator.jpg",
+    "tac_gia": "Kaldari",
+    "giay_phep": "CC0",
+    "link_giay_phep": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Tampon_with_plastic_applicator.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 900
+  },
+  "coc-nguyet-san-silicone-tren-tay": {
+    "title": "File:Coupe-menstruelle.jpg",
+    "tac_gia": "Detienne MC",
+    "giay_phep": "Public domain",
+    "link_giay_phep": "",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Coupe-menstruelle.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 591,
+    "cao": 713
+  },
+  "mri-coc-nguyet-san-trong-am-dao": {
+    "title": "File:MRI with menstrual cup Frph-05-1162746-g005.jpg",
+    "tac_gia": "(2023). \"Development of in vitro methods to model the impact of vaginal lactobacilli on Staphylococcus aureus biofilm formation on menstrual cups as well as validation of recommended cleaning directions.\". Frontiers in Reproductive Health 5: 1162746. DOI:10.3389/frph.2023.1162746. PMID 37671283. PMC: 10475951.",
+    "giay_phep": "CC BY 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:MRI_with_menstrual_cup_Frph-05-1162746-g005.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": true,
+    "rong": 600,
+    "cao": 602
+  },
+  "tu-cau-vang-hien-vi-dien-tu": {
+    "title": "File:Staphylococcus aureus VISA 2.jpg",
+    "tac_gia": "Content Providers(s): CDC/ Matthew J. Arduino, DRPH Photo Credit: Janice Haney Carr",
+    "giay_phep": "Public domain",
+    "link_giay_phep": "",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Staphylococcus_aureus_VISA_2.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": true,
+    "rong": 1200,
+    "cao": 922
   }
 }

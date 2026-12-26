@@ -281,3 +281,18 @@ Nhật ký thời gian (append-only). Mỗi entry: `## [YYYY-MM-DD] loại | ti�
 
 Đã tạo:
 - [[Quy trình tuyển dụng qua form và link phỏng vấn]]
+
+## [2026-12-26] ingest | tự học từ chat
+
+Đã tạo:
+- [[Quy trình tính lương hàng tháng]]
+
+## [2026-12-26] ingest | tự học từ chat
+
+Đã tạo:
+- [[Quản lý bảo hành thiết bị]]
+
+## [2026-12-26] ingest | tự học từ chat
+
+Đã tạo:
+- [[Quản lý nhà cung cấp]]

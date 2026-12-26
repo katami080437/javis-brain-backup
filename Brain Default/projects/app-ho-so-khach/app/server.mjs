@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS kt_dong(khoa_tra TEXT PRIMARY KEY, record_id INTEGER 
 CREATE TABLE IF NOT EXISTS tra_log(id INTEGER PRIMARY KEY, luc INTEGER, user_id INTEGER, ma_kh TEXT, so_phieu INTEGER, vuot INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, luc INTEGER, user_id INTEGER, ip TEXT, hanh_dong TEXT, chi_tiet TEXT);`);
 try { db.exec('ALTER TABLE records ADD COLUMN env_phu TEXT'); } catch {}
+try { db.exec('ALTER TABLE giay_to_cho ADD COLUMN chi_ma INTEGER'); } catch {} // ghi âm: chỉ ghép theo mã trong ghi chú
 for (const c of ['sdt_tra TEXT', 'cs_tra TEXT', 'khoa TEXT', 'cha TEXT', 'bien_tra TEXT', 'ma_tin TEXT', 'tien_ds TEXT', 'nhac TEXT']) { try { db.exec('ALTER TABLE giay_to_cho ADD COLUMN ' + c); } catch {} }
 // ocr=1: ảnh của mục đã được đọc chữ (lượt 21/12 đã đọc hết các mục có tien_ds), lần sau khỏi đọc lại
 try { db.exec('ALTER TABLE giay_to_cho ADD COLUMN ocr INTEGER'); db.exec('UPDATE giay_to_cho SET ocr=1 WHERE tien_ds IS NOT NULL AND EXISTS(SELECT 1 FROM anh_cho WHERE cho_id=giay_to_cho.id)'); } catch {}
@@ -1138,6 +1139,79 @@ async function khoKiemCanh() {
   finally { khoCanhChay = false; }
 }
 setInterval(() => { khoKiemCanh(); }, 3 * 60e3).unref?.();
+
+// ---------- Nhà cung cấp và bảo hành (chủ 26/12): trang thiết bị, vật tư, thuốc, dịch vụ sửa chữa ----------
+db.exec(`CREATE TABLE IF NOT EXISTS kho_ncc(id INTEGER PRIMARY KEY, ten TEXT NOT NULL, nhom TEXT, data TEXT, trang_thai TEXT NOT NULL DEFAULT 'dang', luc INTEGER, nguoi TEXT);
+CREATE TABLE IF NOT EXISTS kho_bh(id INTEGER PRIMARY KEY, ncc_id INTEGER, ten TEXT NOT NULL, het_bh TEXT, data TEXT, trang_thai TEXT NOT NULL DEFAULT 'con', luc INTEGER, nguoi TEXT);
+CREATE TABLE IF NOT EXISTS kho_bh_nk(id INTEGER PRIMARY KEY, bh_id INTEGER NOT NULL, ngay TEXT, noi_dung TEXT, luc INTEGER, nguoi TEXT);
+CREATE INDEX IF NOT EXISTS kho_bh_nk_bh ON kho_bh_nk(bh_id);`);
+const NCC_NHOM = ['Trang thiết bị', 'Vật tư tiêu hao', 'Thuốc', 'Sản phẩm bán', 'Văn phòng phẩm', 'Sửa chữa, bảo trì', 'Khác'];
+const NCC_TRUONG = ['mat_hang', 'lien_he', 'sdt', 'email', 'dia_chi', 'mst', 'stk', 'thanh_toan', 'ghi_chu'];
+const BH_TRUONG = ['loai', 'serial', 'vi_tri', 'ngay_mua', 'so_hd', 'gia', 'thoi_han', 'lh_bh', 'dieu_kien', 'ghi_chu'];
+const BH_TT = {con: 'Đang dùng', dang_sua: 'Đang bảo hành / sửa', thanh_ly: 'Đã thanh lý'};
+const docData = (body, keys) => { const o = {}; for (const k of keys) { const v = body?.[k]; if (v != null && v !== '') o[k] = str(String(v), 1000).trim(); } return JSON.stringify(o); };
+const nguoiKho = p => p.u.ten_hien || p.u.username;
+R('GET', '/api/kho/ncc', ({req}) => {
+  const p = KHO_LAM(req);
+  const hd = q("SELECT lower(trim(ncc)) k, COUNT(*) so, COALESCE(SUM(tien),0) tien, MAX(ngay) cuoi FROM kho_hd WHERE huy IS NULL OR huy=0 GROUP BY k");
+  const theo = new Map(hd.map(x => [x.k, x]));
+  const ncc = q('SELECT * FROM kho_ncc ORDER BY trang_thai, nhom, ten').map(n => ({...n, data: JSON.parse(n.data || '{}'), hd: theo.get(n.ten.trim().toLowerCase()) || null}));
+  const bh = q('SELECT b.*, n.ten ncc_ten, (SELECT COUNT(*) FROM kho_bh_nk k WHERE k.bh_id=b.id) so_lan FROM kho_bh b LEFT JOIN kho_ncc n ON n.id=b.ncc_id ORDER BY b.trang_thai=\'thanh_ly\', b.het_bh IS NULL, b.het_bh')
+    .map(b => ({...b, data: JSON.parse(b.data || '{}')}));
+  const khac = hd.filter(x => x.k && !ncc.some(n => n.ten.trim().toLowerCase() === x.k)).length;
+  return {ncc, bh, nk: q('SELECT * FROM kho_bh_nk ORDER BY ngay DESC, id DESC LIMIT 2000'), nhom: NCC_NHOM, tt: BH_TT, hom_nay: ngayVN(), xoa_duoc: ['chu', 'quanly'].includes(p.u.role),
+    ncc_chua_luu: q("SELECT DISTINCT trim(ncc) ten FROM kho_hd WHERE (huy IS NULL OR huy=0) AND ncc IS NOT NULL AND trim(ncc)<>''").map(x => x.ten).filter(t => !ncc.some(n => n.ten.trim().toLowerCase() === t.toLowerCase())).slice(0, 200), khac};
+});
+R('POST', '/api/kho/ncc', ({req, body}) => {
+  const p = KHO_LAM(req), ten = str(body.ten, 150)?.trim(); if (!ten) throw new Loi(400, 'Ghi tên nhà cung cấp');
+  const nhom = NCC_NHOM.includes(body.nhom) ? body.nhom : 'Khác', tt = body.trang_thai === 'ngung' ? 'ngung' : 'dang'; let id = Number(body.id) || 0;
+  const trung = q1('SELECT id FROM kho_ncc WHERE lower(trim(ten))=lower(?) AND id<>?', ten, id); if (trung) throw new Loi(409, 'Đã có nhà cung cấp tên này');
+  const data = docData(body, NCC_TRUONG);
+  if (id) { if (!q1('SELECT 1 FROM kho_ncc WHERE id=?', id)) throw new Loi(404, 'Không có'); run('UPDATE kho_ncc SET ten=?, nhom=?, data=?, trang_thai=?, luc=?, nguoi=? WHERE id=?', ten, nhom, data, tt, now(), nguoiKho(p), id); }
+  else id = Number(run('INSERT INTO kho_ncc(ten,nhom,data,trang_thai,luc,nguoi) VALUES(?,?,?,?,?,?)', ten, nhom, data, tt, now(), nguoiKho(p)).lastInsertRowid);
+  audit(req, p.u.id, 'kho_ncc', `${id} ${ten}`.slice(0, 120)); return {ok: true, id};
+});
+R('POST', '/api/kho/bh', ({req, body}) => {
+  const p = KHO_LAM(req), ten = str(body.ten, 200)?.trim(); if (!ten) throw new Loi(400, 'Ghi tên thiết bị / hàng hoá');
+  const ncc_id = Number(body.ncc_id) || null; if (ncc_id && !q1('SELECT 1 FROM kho_ncc WHERE id=?', ncc_id)) throw new Loi(400, 'Nhà cung cấp không có');
+  const tt = BH_TT[body.trang_thai] ? body.trang_thai : 'con', het = ngayHopLe(body.het_bh), data = docData(body, BH_TRUONG); let id = Number(body.id) || 0;
+  if (id) { if (!q1('SELECT 1 FROM kho_bh WHERE id=?', id)) throw new Loi(404, 'Không có'); run('UPDATE kho_bh SET ncc_id=?, ten=?, het_bh=?, data=?, trang_thai=?, luc=?, nguoi=? WHERE id=?', ncc_id, ten, het, data, tt, now(), nguoiKho(p), id); }
+  else id = Number(run('INSERT INTO kho_bh(ncc_id,ten,het_bh,data,trang_thai,luc,nguoi) VALUES(?,?,?,?,?,?,?)', ncc_id, ten, het, data, tt, now(), nguoiKho(p)).lastInsertRowid);
+  audit(req, p.u.id, 'kho_bh', `${id} ${ten}`.slice(0, 120)); return {ok: true, id};
+});
+// Ghi 1 lần bảo hành / sửa chữa, đổi tình trạng luôn nếu chọn
+R('POST', '/api/kho/bh/:id/nk', ({req, params, body}) => {
+  const p = KHO_LAM(req), b = q1('SELECT id, ten FROM kho_bh WHERE id=?', +params.id); if (!b) throw new Loi(404, 'Không có');
+  const nd = str(body.noi_dung, 500)?.trim(); if (!nd) throw new Loi(400, 'Ghi nội dung bảo hành / sửa chữa');
+  run('INSERT INTO kho_bh_nk(bh_id,ngay,noi_dung,luc,nguoi) VALUES(?,?,?,?,?)', b.id, ngayHopLe(body.ngay) || ngayVN(), nd, now(), nguoiKho(p));
+  if (BH_TT[body.trang_thai]) run('UPDATE kho_bh SET trang_thai=?, luc=?, nguoi=? WHERE id=?', body.trang_thai, now(), nguoiKho(p), b.id);
+  audit(req, p.u.id, 'kho_bh_nk', String(b.id)); return {ok: true};
+});
+R('POST', '/api/kho/ncc/:id/xoa', ({req, params}) => {
+  const p = KHO_QL(req), n = q1('SELECT ten FROM kho_ncc WHERE id=?', +params.id); if (!n) throw new Loi(404, 'Không có');
+  run('UPDATE kho_bh SET ncc_id=NULL WHERE ncc_id=?', +params.id); run('DELETE FROM kho_ncc WHERE id=?', +params.id);
+  audit(req, p.u.id, 'kho_ncc_xoa', n.ten.slice(0, 120)); return {ok: true};
+});
+R('POST', '/api/kho/bh/:id/xoa', ({req, params}) => {
+  const p = KHO_QL(req), b = q1('SELECT ten FROM kho_bh WHERE id=?', +params.id); if (!b) throw new Loi(404, 'Không có');
+  run('DELETE FROM kho_bh_nk WHERE bh_id=?', +params.id); run('DELETE FROM kho_bh WHERE id=?', +params.id);
+  audit(req, p.u.id, 'kho_bh_xoa', b.ten.slice(0, 120)); return {ok: true};
+});
+// Nhắc hết bảo hành vào nhóm kho lúc 9h: còn 30, 7, 1 ngày và đúng ngày hết
+function khoNhacBh(ep = false) {
+  const hom = ngayVN();
+  if (!ep && (new Date(now() + 7 * 3600e3).getUTCHours() < 9 || keyGet('kho_bh_nhac_ngay') === hom)) return null;
+  keySet('kho_bh_nhac_ngay', hom);
+  const ds = q("SELECT b.ten, b.het_bh, n.ten ncc FROM kho_bh b LEFT JOIN kho_ncc n ON n.id=b.ncc_id WHERE b.trang_thai<>'thanh_ly' AND b.het_bh IS NOT NULL")
+    .map(b => ({...b, c: Math.round((Date.parse(b.het_bh) - Date.parse(hom)) / 864e5)})).filter(b => ep ? b.c >= 0 && b.c <= 30 : [30, 7, 1, 0].includes(b.c));
+  if (!ds.length) return null;
+  const tin = `🛠 Sắp hết bảo hành (${ds.length}):\n${ds.slice(0, 30).map(b => `- ${b.ten}${b.ncc ? ' · ' + b.ncc : ''} · ${b.c === 0 ? 'HẾT HÔM NAY' : `còn ${b.c} ngày`}`).join('\n')}\nKiểm tra máy trước khi hết hạn để gọi NCC bảo hành. Xem ở app, tab Kho > Bảo hành thiết bị.`;
+  const c = khoCanhCfg(), nhom = khoCanhNhom(c);
+  if (nhom && botGoi) botGoi('sendMessage', {chat_id: nhom, text: tin.slice(0, 4000)}).catch(e => console.log('[kho bh]', e.message)); else baoTelegram(tin);
+  return tin;
+}
+setInterval(() => { try { khoNhacBh(); } catch (e) { console.error('[kho bh]', e.message); } }, 600e3).unref();
+R('POST', '/api/kho/bh/nhac-thu', ({req}) => { KHO_QL(req); return {tin: khoNhacBh(true)}; });
 setTimeout(() => { khoKiemCanh(); }, 30e3).unref?.();
 R('GET', '/api/kho/canh-bao', ({req}) => {
   KHO_LAM(req);
@@ -3868,7 +3942,24 @@ function ccCfg() {
   let c = {}; try { c = JSON.parse(keyGet('ns_cc_cfg') || '{}'); } catch {}
   const ca = Array.isArray(c.ca) && c.ca.length ? c.ca : [{ten: 'Hành chính', vao: '08:00', ra: '17:30', cong: 1}];
   const so = (v, d, a, b) => typeof v === 'number' && v >= a && v <= b ? v : d;
-  return {ca, an_han: so(c.an_han, 5, 0, 60), cong_chuan: so(c.cong_chuan, 26, 20, 31), tru_tre: so(c.tru_tre, 0, 0, 1e6)};
+  return {ca, an_han: so(c.an_han, 5, 0, 60), cong_chuan: so(c.cong_chuan, 26, 20, 31), tru_tre: so(c.tru_tre, 0, 0, 1e6), luong: luongCfg(c.luong)};
+}
+// Quy chế lương (chủ 26/12, làm đúng chữ): cơ sở 27 công, văn phòng 26 công; mọi mức tiền, mốc công sửa trong Cài đặt lương
+const LUONG_MD = {cs_cong: 27, vp_cong: 26, vp_bp: ['HCNS', 'Marketing', 'Tele', 'Kế toán', 'Quay dựng', 'Quản lý'],
+  them_moc: 30, them_cong: 2, them_cs: 1, them_vp: 0, tn_nv: 200000, tn_ql: 500000, an_moc1: 15, an_tien1: 250000, an_moc2: 25, an_tien2: 500000,
+  ot_he: 1.5, gio_ngay: 8, bh_muc: 5350000, bh_tl: 10.5, muon5: 50000, muon10: 100000, muon15: 150000, muon_hon: 200000, phi_moc: 14, phi_tien: 150000,
+  truc1: 20000, truc1_nghi: 40000, truc2: 30000, truc3: 30000, tv_thang: 2, tv_cong: 3, tv_tl: 85};
+const LUONG_GIOI = {cs_cong: [20, 31], vp_cong: [20, 31], them_moc: [20, 31], them_cong: [0, 5], them_cs: [0, 1], them_vp: [0, 1], an_moc1: [0, 31], an_moc2: [0, 31],
+  ot_he: [1, 4], gio_ngay: [4, 12], bh_tl: [0, 20], phi_moc: [0, 31], tv_thang: [1, 12], tv_cong: [0, 10], tv_tl: [0, 100]};
+function luongCfg(c) {
+  c = c && typeof c === 'object' ? c : {};
+  const o = {};
+  for (const [k, d] of Object.entries(LUONG_MD)) {
+    if (k === 'vp_bp') { o.vp_bp = Array.isArray(c.vp_bp) ? c.vp_bp.filter(b => NS_BO_PHAN.includes(b)) : d; continue; }
+    const [a, b] = LUONG_GIOI[k] || [0, 1e8], v = c[k] == null || c[k] === '' ? NaN : +c[k];
+    o[k] = Number.isFinite(v) && v >= a && v <= b ? v : d;
+  }
+  return o;
 }
 const ccDaChot = t => !!q1('SELECT 1 FROM ns_cc_chot WHERE thang=?', t);
 const luongDaChot = t => q1('SELECT trang_thai FROM ns_luong WHERE thang=?', t)?.trang_thai === 'chot';
@@ -3891,7 +3982,8 @@ R('POST', '/api/ns/cc/cfg', ({req, body}) => {
   if (new Set(ca.map(c => c.ten)).size !== ca.length) throw new Loi(400, 'Tên ca bị trùng');
   const an_han = +body.an_han, cong_chuan = +body.cong_chuan, tru_tre = +body.tru_tre || 0;
   if (!(an_han >= 0 && an_han <= 60) || !(cong_chuan >= 20 && cong_chuan <= 31) || !(tru_tre >= 0 && tru_tre <= 1e6)) throw new Loi(400, 'Số cài đặt không hợp lệ');
-  keySet('ns_cc_cfg', JSON.stringify({ca, an_han, cong_chuan, tru_tre}));
+  const luong = luongCfg(body.luong ?? ccCfg().luong);
+  keySet('ns_cc_cfg', JSON.stringify({ca, an_han, cong_chuan, tru_tre, luong}));
   audit(req, p.u.id, 'cc_cfg', ca.map(c => `${c.ten} ${c.vao}-${c.ra}`).join(', ').slice(0, 200));
   return {ok: true, cfg: ccCfg()};
 });
@@ -4369,14 +4461,15 @@ async function catGiayTo(bo, anhEnv) {
   const ngay = ngayVN(bo.luc), tenTra = ten ? hmac('ten:' + ten) : null;
   const sdts = tachSdt(text), sdtTra = sdts.map(x => hmac('sdt:' + x));
   const {csTra, bienTra, maTin} = goiYTin(text, ten, anhEnv.length > 0);
-  const mas = timMaTin({cha: bo.cha, maTin, sdtTra, tenTra, bienTra, csTra, so_tien, ngay, coAnh: anhEnv.length > 0});
+  // Ghi âm: chỉ ghép theo mã ghi trong ghi chú, không tự đoán theo tên/SĐT/tin trả lời (chủ 26/12)
+  const mas = bo.chiMa ? maTin.slice(0, 5) : timMaTin({cha: bo.cha, maTin, sdtTra, tenTra, bienTra, csTra, so_tien, ngay, coAnh: anhEnv.length > 0});
   // Tin chữ không ghép được, không SĐT, ngắn (ok, đã nhận...) thì bỏ, khỏi rác hàng chờ
   if (!mas.length && !anhEnv.length && !sdts.length && text.trim().length < 40 && !(bo.cha && q1('SELECT 1 FROM giay_to_cho WHERE khoa=?', bo.cha))) {
     run('INSERT INTO tg_da(khoa,luc) VALUES(?,?) ON CONFLICT DO NOTHING', bo.khoa, bo.luc || now()); return {bo_qua: true};
   }
   const envPhu = JSON.stringify(await C.niemPhong({chu_thich: str(text, anhEnv.length ? 1000 : 4000), nguoi_gui_tg: str(bo.nguoi_gui, 80),
     luc_tg: new Date(bo.luc).toISOString(), nguon: str(bo.nguon, 120) || 'Nhóm Telegram'}, pubs));
-  const ghepBang = bo.cha && mas.length && q1('SELECT 1 FROM tg_ma WHERE khoa=?', bo.cha) ? 'Tự động (trả lời tin đã ghép)' : 'Tự động theo SĐT/tên';
+  const ghepBang = bo.chiMa && mas.length ? 'Theo mã trong ghi chú' : bo.cha && mas.length && q1('SELECT 1 FROM tg_ma WHERE khoa=?', bo.cha) ? 'Tự động (trả lời tin đã ghép)' : 'Tự động theo SĐT/tên';
   const envMas = await Promise.all(mas.map(m => envMaCho(m, ghepBang, pubs)));
   db.exec('BEGIN');
   try {
@@ -4384,8 +4477,8 @@ async function catGiayTo(bo, anhEnv) {
     run('INSERT INTO tg_da(khoa,luc) VALUES(?,?)', bo.khoa, bo.luc || now()); // lúc gửi tin trong nhóm
     if (mas.length) mas.forEach((m, i) => { luuGiayTo(m, envMas[i], envPhu, ngay, anhEnv, bo.khoa, bo.luc); hocGhep(m, sdtTra, bo.khoa); });
     else {
-      const cid = Number(run('INSERT INTO giay_to_cho(luc,ngay,ten_tra,so_tien,env,sdt_tra,cs_tra,khoa,cha,bien_tra,ma_tin) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-        bo.luc, ngay, tenTra, so_tien, envPhu, JSON.stringify(sdtTra), JSON.stringify(csTra), bo.khoa, bo.cha || null, JSON.stringify(bienTra), JSON.stringify(maTin)).lastInsertRowid);
+      const cid = Number(run('INSERT INTO giay_to_cho(luc,ngay,ten_tra,so_tien,env,sdt_tra,cs_tra,khoa,cha,bien_tra,ma_tin,chi_ma) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+        bo.luc, ngay, tenTra, so_tien, envPhu, JSON.stringify(sdtTra), JSON.stringify(csTra), bo.khoa, bo.cha || null, JSON.stringify(bienTra), JSON.stringify(maTin), bo.chiMa ? 1 : null).lastInsertRowid);
       for (const a of anhEnv) run('INSERT INTO anh_cho(id,cho_id,env) VALUES(?,?,?)', crypto.randomUUID(), cid, a);
     }
     db.exec('COMMIT');
@@ -4417,6 +4510,7 @@ async function ghepLai(ids = null) {
     // ids: chỉ thử lại các mục vừa dò (nhanh hơn quét cả nghìn mục mỗi lô)
     const ds = ids ? ids.map(i => q1('SELECT * FROM giay_to_cho WHERE id=?', i)).filter(Boolean) : q('SELECT * FROM giay_to_cho');
     for (const c of ds) {
+      if (c.chi_ma) continue;
       const mas = timMaTin({cha: c.cha, maTin: JSON.parse(c.ma_tin || '[]'), sdtTra: JSON.parse(c.sdt_tra || '[]'), tenTra: c.ten_tra,
         bienTra: JSON.parse(c.bien_tra || '[]'), csTra: JSON.parse(c.cs_tra || '[]'), tienDs: JSON.parse(c.tien_ds || '[]'), so_tien: c.so_tien, ngay: c.ngay, coAnh: !!q1('SELECT 1 FROM anh_cho WHERE cho_id=?', c.id)});
       if (!mas.length) continue;
@@ -4597,6 +4691,8 @@ const GEM_FILE = path.join(DATA_DIR, 'gemini.json');
 const GEM_API = 'https://generativelanguage.googleapis.com';
 db.exec(`CREATE TABLE IF NOT EXISTS cham(ma_tep TEXT PRIMARY KEY, luc INTEGER NOT NULL, trang_thai TEXT NOT NULL, file_id TEXT, mime TEXT, size INTEGER,
   ngu_canh TEXT, env TEXT, loi TEXT, lan INTEGER DEFAULT 0, xong INTEGER)`);
+// Dò bác sĩ được nhắc trong ghi âm đã chấm trước khi có trường bac_si (lượt riêng, không chấm lại điểm)
+for (const c of ['bs_tt TEXT', 'bs_env TEXT']) { try { db.exec('ALTER TABLE cham ADD COLUMN ' + c); } catch {} }
 db.exec("UPDATE cham SET trang_thai='cho' WHERE trang_thai='dang'");
 const gemDoc = () => { try { return JSON.parse(fs.readFileSync(GEM_FILE, 'utf8')); } catch { return null; } };
 const gemGhi = o => fs.writeFileSync(GEM_FILE, JSON.stringify(o), {mode: 0o600});
@@ -4651,6 +4747,8 @@ async function layTepTg(fileId) {
   if (!r.ok) throw new Error('Tải tệp ' + r.status); return Buffer.from(await r.arrayBuffer());
 }
 const MIME_GEM = {'audio/x-m4a': 'audio/mp4', 'audio/m4a': 'audio/mp4', 'audio/x-wav': 'audio/wav', 'audio/vnd.wave': 'audio/wav', 'audio/mpeg3': 'audio/mpeg', 'audio/x-mp3': 'audio/mpeg', 'audio/opus': 'audio/ogg'};
+const BAC_SI_SCHEMA = {type: 'ARRAY', items: {type: 'OBJECT', properties: {ten: {type: 'STRING'}, vai_tro: {type: 'STRING', enum: ['mo', 'lam', 'tu_van', 'khac']},
+  thoi_diem: {type: 'STRING'}, trich_dan: {type: 'STRING'}}, required: ['ten', 'vai_tro']}};
 const CHAM_SCHEMA = {type: 'OBJECT', properties: {
   loai: {type: 'STRING', enum: ['tele', 'tu_van', 'khong_ro']},
   nhan_vien: {type: 'STRING', description: 'Tên nhân viên nếu nghe được, không thì để trống'},
@@ -4658,14 +4756,17 @@ const CHAM_SCHEMA = {type: 'OBJECT', properties: {
   diem: {type: 'INTEGER', description: '0-10'},
   loi: {type: 'ARRAY', items: {type: 'OBJECT', properties: {quy_dinh: {type: 'STRING'}, muc_do: {type: 'STRING', enum: ['nhe', 'nang']},
     thoi_diem: {type: 'STRING', description: 'mm:ss'}, trich_dan: {type: 'STRING'}, giai_thich: {type: 'STRING'}}, required: ['quy_dinh', 'muc_do', 'giai_thich']}},
-  diem_tot: {type: 'ARRAY', items: {type: 'STRING'}}, goi_y: {type: 'ARRAY', items: {type: 'STRING'}}},
+  diem_tot: {type: 'ARRAY', items: {type: 'STRING'}}, goi_y: {type: 'ARRAY', items: {type: 'STRING'}}, bac_si: BAC_SI_SCHEMA},
   required: ['loai', 'tom_tat', 'diem', 'loi']};
+const BS_SCHEMA = {type: 'OBJECT', properties: {bac_si: BAC_SI_SCHEMA}, required: ['bac_si']};
+const NHAC_BS = `Liệt kê MỌI bác sĩ được nhắc tên trong ghi âm (vd "bác sĩ Văn", "bs Hùng"), mỗi lần nhắc với vai trò khác nhau là 1 mục: ten (chỉ tên gọi, vd "Văn"), vai_tro: "mo" nếu nói bác sĩ đó mổ/phẫu thuật/cắt, "lam" nếu nói bác sĩ đó làm/thực hiện thủ thuật/điều trị (không phải mổ), "tu_van" nếu tư vấn/khám, "khac" nếu chỉ nhắc tên. Kèm thoi_diem mm:ss và trich_dan nguyên văn ngắn. Không nghe rõ tên thì không ghi. Không có bác sĩ nào thì trả mảng rỗng.`;
 const CHUAN_CHUNG = 'Chưa có quy định riêng. Chấm theo chuẩn chung: chào hỏi lịch sự, xưng hô đúng; khai thác đủ nhu cầu, triệu chứng, tiền sử; tư vấn đúng chuyên môn, dễ hiểu; báo giá rõ ràng, không mập mờ; KHÔNG hứa khỏi 100%, không cam kết sai sự thật, không nói xấu nơi khác; xử lý từ chối khéo; chốt hẹn hoặc bước tiếp theo rõ ràng.';
 function nhacCham(g) {
   return `Bạn là người kiểm soát chất lượng của phòng khám. Nghe toàn bộ ghi âm đính kèm.
 1. Xác định loại: "tele" nếu là cuộc gọi điện thoại của nhân viên telesale với khách, "tu_van" nếu là buổi tư vấn trực tiếp tại phòng khám, không rõ thì "khong_ro".
 2. Áp đúng bộ quy định của loại đó. Chỉ ghi lỗi khi NGHE RÕ bằng chứng, kèm mốc thời gian mm:ss và trích ngắn nguyên văn. Không suy đoán, không bịa.
 3. Tóm tắt ngắn gọn diễn biến, nhu cầu khách, kết quả. Chấm điểm 0-10 theo mức tuân thủ quy định.
+4. Trường bac_si: ${NHAC_BS}
 Viết tiếng Việt, ngắn gọn.
 
 === QUY ĐỊNH TELE ===
@@ -4674,7 +4775,7 @@ ${(g.quy_tele || '').trim() || CHUAN_CHUNG}
 === QUY ĐỊNH TƯ VẤN ===
 ${(g.quy_tv || '').trim() || CHUAN_CHUNG}`;
 }
-async function chamMot(row, g) {
+async function chamMot(row, g, chiBs = false) {
   let buf = await layTepTg(row.file_id), file = null;
   const mime = MIME_GEM[row.mime] || row.mime || 'audio/ogg';
   try {
@@ -4687,8 +4788,8 @@ async function chamMot(row, g) {
     for (let i = 0; file.state === 'PROCESSING' && i < 120; i++) { await new Promise(r => setTimeout(r, 5000)); file = await (await gemFetch('/v1beta/' + file.name, {}, g.key)).json(); }
     if (file.state !== 'ACTIVE') throw new Error('Gemini không xử lý được tệp (' + file.state + ')');
     const j = await (await gemFetch(`/v1beta/models/${g.model}:generateContent`, {method: 'POST', headers: {'content-type': 'application/json'}, cho: 900e3,
-      body: JSON.stringify({contents: [{role: 'user', parts: [{file_data: {mime_type: file.mimeType || mime, file_uri: file.uri}}, {text: nhacCham(g)}]}],
-        generationConfig: {temperature: 0.2, responseMimeType: 'application/json', responseSchema: CHAM_SCHEMA}})}, g.key)).json();
+      body: JSON.stringify({contents: [{role: 'user', parts: [{file_data: {mime_type: file.mimeType || mime, file_uri: file.uri}}, {text: chiBs ? 'Nghe toàn bộ ghi âm tiếng Việt của phòng khám. ' + NHAC_BS : nhacCham(g)}]}],
+        generationConfig: {temperature: 0.2, responseMimeType: 'application/json', responseSchema: chiBs ? BS_SCHEMA : CHAM_SCHEMA}})}, g.key)).json();
     const txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
     if (!txt) throw new Error('Gemini không trả kết quả (' + (j.candidates?.[0]?.finishReason || j.promptFeedback?.blockReason || '?') + ')');
     const kq = JSON.parse(txt);
@@ -4718,7 +4819,31 @@ async function chayCham() {
       }
     }
   } finally { chamDang = false; }
+  chayDoBs();
 }
+// Lượt dò bác sĩ: chạy song song 4 bản một lúc, chỉ khi hàng chấm chính đã rảnh
+let doBsDang = false;
+async function chayDoBs() {
+  if (doBsDang || chamDang) return; doBsDang = true;
+  try {
+    const mot = async () => {
+      for (;;) {
+        const g = gemDoc(); if (!g?.key || g.bat === false || chamDang) return;
+        const row = q1("SELECT * FROM cham WHERE bs_tt='cho' AND trang_thai='xong' ORDER BY luc DESC LIMIT 1"); if (!row) return;
+        run("UPDATE cham SET bs_tt='dang' WHERE ma_tep=?", row.ma_tep);
+        try { const kq = await chamMot(row, g, true); run("UPDATE cham SET bs_tt='xong', bs_env=? WHERE ma_tep=?", JSON.stringify(await C.niemPhong({bac_si: kq.bac_si || []}, await pubChu())), row.ma_tep); }
+        catch (e) { run("UPDATE cham SET bs_tt='loi' WHERE ma_tep=?", row.ma_tep); console.log('[do-bs] lỗi', row.ma_tep, e.message); }
+      }
+    };
+    await Promise.all([mot(), mot(), mot(), mot()]);
+  } finally { doBsDang = false; }
+}
+R('POST', '/api/chu/cham/do-bs', ({req, body}) => {
+  CHU(req);
+  const tu = Number(body.tu) || 0;
+  const n = run("UPDATE cham SET bs_tt='cho' WHERE trang_thai='xong' AND luc>=? AND (bs_tt IS NULL OR bs_tt='loi')", tu).changes;
+  chayDoBs(); return {n};
+});
 R('GET', '/api/cham', ({req, url}) => {
   XEM(req);
   const ids = String(url.searchParams.get('ids') || '').split(',').filter(x => /^[\w-]{8,64}$/.test(x)).slice(0, 100);
@@ -4727,8 +4852,8 @@ R('GET', '/api/cham', ({req, url}) => {
 });
 R('GET', '/api/chu/cham', ({req}) => {
   XEM(req);
-  return {ds: q('SELECT ma_tep,luc,trang_thai,env,ngu_canh,loi,xong FROM cham ORDER BY luc DESC LIMIT 500')
-    .map(r => ({...r, env: r.env ? JSON.parse(r.env) : null, ngu_canh: r.ngu_canh ? JSON.parse(r.ngu_canh) : null}))};
+  return {ds: q('SELECT ma_tep,luc,trang_thai,env,ngu_canh,loi,xong,bs_tt,bs_env FROM cham ORDER BY luc DESC LIMIT 500')
+    .map(r => ({...r, env: r.env ? JSON.parse(r.env) : null, ngu_canh: r.ngu_canh ? JSON.parse(r.ngu_canh) : null, bs_env: r.bs_env ? JSON.parse(r.bs_env) : null}))};
 });
 R('POST', '/api/chu/cham/lai', ({req, body}) => {
   CHU(req);
@@ -4744,6 +4869,26 @@ R('POST', '/api/chu/ten-hien', ({req, body}) => {
   }
   audit(req, null, 'ten_tu_tin', `${n} tên`);
   return {n};
+});
+// Tên khách cho các mã (vd tab Chấm ghi âm): trả vài phiếu mới nhất của từng mã, trình duyệt tự mở khoá lấy họ tên
+R('POST', '/api/chu/ten-theo-ma', ({req, body}) => {
+  XEM(req);
+  const ds = [...new Set((Array.isArray(body.ds) ? body.ds : []).map(chuanMa).filter(m => /^[A-Z0-9_-]{2,20}$/.test(m)))].slice(0, 100);
+  return {ds: ds.map(ma => ({ma, phieu: q('SELECT env,env_phu FROM records WHERE ma_kh_tra=? AND thay_boi IS NULL ORDER BY luc DESC LIMIT 15', hmac('ma:' + ma))
+    .map(r => ({env: JSON.parse(r.env), env_phu: r.env_phu ? JSON.parse(r.env_phu) : null}))}))};
+});
+// Ghi âm chưa có mã: lấy ghi chú gửi kèm (mục Chờ ghép cùng thời điểm tin) để hiện tên khách
+R('POST', '/api/chu/cham-chu-thich', ({req, body}) => {
+  CHU(req);
+  const ds = [...new Set((Array.isArray(body.ds) ? body.ds : []).map(Number).filter(Number.isFinite))].slice(0, 200);
+  // Còn ở Chờ ghép: trả ghi chú; đã ghép (tự động hoặc tay): trả mã KH theo tin + ghi chú trong hồ sơ
+  return {ds: ds.flatMap(luc => {
+    const ma = [...new Set(q('SELECT m.ma_kh FROM tg_da d JOIN tg_ma m ON m.khoa=d.khoa WHERE d.luc=?', luc).map(r => r.ma_kh))].slice(0, 5);
+    const cho = q('SELECT env FROM giay_to_cho WHERE luc=? LIMIT 3', luc).map(r => r.env);
+    const hs = cho.length ? [] : q("SELECT env_phu FROM records WHERE loai='giay_to' AND env_phu IS NOT NULL AND json_extract(tong,'$.luc_tin')=? LIMIT 3", luc).map(r => r.env_phu);
+    const envs = [...cho, ...hs];
+    return envs.length ? envs.map(e => ({luc, ma, env: JSON.parse(e)})) : ma.length ? [{luc, ma, env: null}] : [];
+  })};
 });
 R('GET', '/api/chu/ten-hien', ({req}) => { XEM(req); return {ds: q('SELECT env FROM ten_hien').map(r => JSON.parse(r.env))}; });
 // Chủ dò lại hàng chờ: trình duyệt mở chú thích rồi gửi lại để máy chủ tính lại HMAC tên/mã (không lưu chữ)
@@ -5125,10 +5270,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         }
         if (boLo.length) b.chu_thich = [b.chu_thich, `[Bot chưa tải được ${boLo.length} tệp quá lớn: ${boLo.join(', ')}. Cần nạp bằng bản xuất Telegram Desktop.]`].filter(Boolean).join('\n');
         const cha = b.cha ? khoaTg(...b.cha.split(':')) : null;
-        const r = await catGiayTo({khoa, chu_thich: b.chu_thich, luc: b.luc, nguoi_gui: b.from, nguon: b.nguon, cha}, anh);
+        const r = await catGiayTo({khoa, chu_thich: b.chu_thich, luc: b.luc, nguoi_gui: b.from, nguon: b.nguon, cha, chiMa: ghiAm.length > 0}, anh);
         if (r.ghep) await ghepLai();
         if (!r.trung && !r.bo_qua) for (const [tep, maTep] of ghiAm) {
-          try { await xepCham(tep, maTep, {ma_kh: r.mas || [], nguon: b.nguon, nguoi_gui_tg: b.from, luc_tg: new Date(b.luc).toISOString(), ten: tep.ten || null}, pubs); }
+          try { await xepCham(tep, maTep, {ma_kh: r.mas || [], nguon: b.nguon, nguoi_gui_tg: b.from, luc_tg: new Date(b.luc).toISOString(), ten: tep.ten || null, chu_thich: String(b.chu_thich || '').slice(0, 500)}, pubs); }
           catch (e) { console.log('[cham] không xếp được', e.message); }
         }
         // Nhóm: ảnh/tệp không nhận ra khách -> bot trả lời ngay dưới tin nhắc thêm mã (tin cũ quá 6 giờ thì thôi)
@@ -5140,8 +5285,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
             nhacGhi({bo_phan: String(b.nguon || 'Nhóm Telegram').slice(0, 40), nguoi: b.tenTag || 'Không rõ tên', loai: 'thieu_ma', ma: khoa, noi_dung: `${loaiNhac === 'chu' ? 'tin' : 'ảnh/tệp'} ở nhóm ${b.nguon || ''}`});
           } catch (e) { console.log('[bot] không nhắc được thiếu mã', e.message); }
         }
-        if (b.laChu) baoTelegram(r.trung ? 'Tin này đã có trong app.' : r.bo_qua ? 'Tin ngắn, không có tên hay SĐT khách: bỏ qua.'
-          : r.ghep ? `Đã lưu vào lịch sử ${r.so_khach} khách.` : 'Đã lưu, chưa nhận ra khách: vào tab Giấy tờ, mục Chờ ghép tay để gắn mã KH.');
+        if (b.laChu) baoTelegram((r.trung ? 'Tin này đã có trong app.' : r.bo_qua ? 'Tin ngắn, không có tên hay SĐT khách: bỏ qua.'
+          : r.ghep ? `Đã lưu vào lịch sử ${r.so_khach} khách.` : 'Đã lưu, chưa nhận ra khách: vào tab Giấy tờ, mục Chờ ghép tay để gắn mã KH.')
+          + (ghiAm.length && !r.trung && !r.bo_qua && gemDoc()?.key && gemDoc()?.bat !== false ? ` Đã xếp ${ghiAm.length} ghi âm vào hàng chấm, vài phút sau xem tab Chấm ghi âm.` : ''));
       }});
     botGoi = bot.goi;
     console.log('[hoso] bot nhóm ảnh đang đọc', NHOM.length, 'nhóm');

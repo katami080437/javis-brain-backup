@@ -328,6 +328,14 @@ try {
   tgTin(777, 777, 51, {text: 'Người lạ nhắn bot 0912345678 cài cắm', forward_date: 1}); TG.q.at(-1).message.chat.type = 'private';
   await new Promise(r => setTimeout(r, 1200));
   t('người khác nhắn riêng bot bị bỏ qua', await soGt('KH888') === n888 + 7);
+  { const cho0 = await choN(); TG.files['am-chu-1'] = Buffer.from('FAKEMP3'); tgTin(1, 1, 52, {audio: {file_id: 'am-chu-1', mime_type: 'audio/mpeg', file_size: 1000, file_name: 'goi.mp3'}}); TG.q.at(-1).message.chat.type = 'private';
+    t('chủ gửi thẳng ghi âm (không chuyển tiếp, không mã) bot vẫn nhận', await doi(async () => await choN() === cho0 + 1));
+    tgTin(1, 1, 53, {text: 'lệnh linh tinh 0912345678'}); TG.q.at(-1).message.chat.type = 'private';
+    await new Promise(r => setTimeout(r, 1200)); t('chủ nhắn chữ thẳng (không chuyển tiếp) vẫn bỏ qua', await choN() === cho0 + 1);
+    const g888 = await soGt('KH888'); TG.files['am-chu-2'] = Buffer.from('FAKEMP3'); tgTin(1, 1, 54, {caption: 'Bùi Khắc Hùng 0912345678', audio: {file_id: 'am-chu-2', mime_type: 'audio/mpeg', file_size: 1000, file_name: 'g2.mp3'}}); TG.q.at(-1).message.chat.type = 'private';
+    t('ghi âm có tên/SĐT khách nhưng không mã: không tự ghép, nằm chờ', await doi(async () => await choN() === cho0 + 2) && await soGt('KH888') === g888);
+    TG.files['am-chu-3'] = Buffer.from('FAKEMP3'); tgTin(1, 1, 55, {caption: 'KH888 gọi lại', audio: {file_id: 'am-chu-3', mime_type: 'audio/mpeg', file_size: 1000, file_name: 'g3.mp3'}}); TG.q.at(-1).message.chat.type = 'private';
+    t('ghi âm có mã trong ghi chú: ghép đúng mã', await doi(async () => await soGt('KH888') === g888 + 1)); }
   const tim = async q => (await chu.get('/api/chu/tim?q=' + encodeURIComponent(q))).j;
   const moMa = async r => new Set(await Promise.all(r.khach.flatMap(k => k.phieu).map(async p => (await import('../public/giayto.js')).chuanMa((await C.moNiemPhong(p.env, 'chu', privChu)).ma_kh))));
   const rS = await moMa(await tim('0912 345 678')); t('chủ tra theo SĐT ra mọi khách có SĐT đó', rS.has('KH888') && rS.has('KH46550') && rS.size === 2);
@@ -437,6 +445,25 @@ try {
     const kh = phien();
     t('kho đăng nhập không cần 2FA', (await dangNhap(kh, 'kho1', 'tamKho1234')).r.j?.ok);
     t('kho đổi mật khẩu lần đầu', (await doiMk(kh, 'tamKho1234', 'khoMoi12345', (await kh.get('/api/me')).j)).j?.ok);
+    { // NCC + bảo hành
+      const n1 = (await kh.post('/api/kho/ncc', {ten: 'Công ty TB Y tế A', nhom: 'Trang thiết bị', mat_hang: 'Máy siêu âm', thanh_toan: 'Công nợ 30 ngày'})).j;
+      t('kho thêm nhà cung cấp', n1?.id > 0);
+      t('ncc: trùng tên bị chặn', (await kh.post('/api/kho/ncc', {ten: 'công ty tb y tế a '})).code === 409);
+      t('ncc: thiếu tên bị chặn', (await kh.post('/api/kho/ncc', {ten: ' '})).code === 400);
+      t('ncc: sửa ngừng hợp tác', (await kh.post('/api/kho/ncc', {id: n1.id, ten: 'Công ty TB Y tế A', nhom: 'Trang thiết bị', mat_hang: 'Máy siêu âm', trang_thai: 'ngung'})).j?.ok);
+      const het = new Date(Date.now() + 7 * 3600e3 + 7 * 864e5).toISOString().slice(0, 10);
+      const b1 = (await kh.post('/api/kho/bh', {ten: 'Máy siêu âm thử', ncc_id: n1.id, serial: 'SN123', het_bh: het})).j;
+      t('kho thêm máy vào sổ bảo hành', b1?.id > 0);
+      t('bh: ncc không có bị chặn', (await kh.post('/api/kho/bh', {ten: 'X', ncc_id: 99999})).code === 400);
+      t('bh: ghi lần sửa + đổi tình trạng', (await kh.post(`/api/kho/bh/${b1.id}/nk`, {noi_dung: 'Gửi hãng thay đầu dò', trang_thai: 'dang_sua'})).j?.ok);
+      const ds = (await kh.get('/api/kho/ncc')).j;
+      t('ncc: danh sách có NCC + máy + lịch sử', ds.ncc.some(x => x.id === n1.id && x.trang_thai === 'ngung' && x.data.mat_hang === 'Máy siêu âm') && ds.bh.some(x => x.id === b1.id && x.trang_thai === 'dang_sua' && x.so_lan === 1 && x.ncc_ten) && ds.xoa_duoc === false);
+      t('ncc: kho không xoá được', (await kh.post(`/api/kho/ncc/${n1.id}/xoa`)).code === 403);
+      const nh = (await chu2.post('/api/kho/bh/nhac-thu')).j;
+      t('bh: nhắc sắp hết bảo hành', (nh?.tin || '').includes('Máy siêu âm thử') && (nh?.tin || '').includes('còn 7 ngày'));
+      t('chủ xoá máy khỏi sổ bảo hành', (await chu2.post(`/api/kho/bh/${b1.id}/xoa`)).j?.ok);
+      t('chủ xoá nhà cung cấp', (await chu2.post(`/api/kho/ncc/${n1.id}/xoa`)).j?.ok && !(await kh.get('/api/kho/ncc')).j.ncc.some(x => x.id === n1.id));
+    }
     const vtR = await kh.post('/api/kho/vt', {ten: 'Gạc thử kho', dvt: 'gói', nhom: 'Vật tư', toi_thieu: 5}); const vt = vtR.j;
     t('kho thêm vật tư + mức tối thiểu', vt?.id > 0);
     const px = 'data:image/jpeg;base64,' + Buffer.from('anh-vat-tu').toString('base64');
@@ -1322,6 +1349,15 @@ try {
       ccD = (await chu2.get('/api/ns/cc?thang=2026-11')).j;
       t('cc: nạp lại không ghi đè ngày sửa tay', ccD.cc.find(x => x.ngay === '2026-11-03').ra === '17:30' && ccD.sua.length === 1);
       t('cc: lễ tân không xem được', (await ltCb.get('/api/ns/cc?thang=2026-11')).code === 403);
+      t('lương: cấu hình mặc định đúng quy chế', ccD.cfg.luong.cs_cong === 27 && ccD.cfg.luong.vp_cong === 26 && ccD.cfg.luong.bh_muc === 5350000 && ccD.cfg.luong.vp_bp.includes('Tele'));
+      {
+        const L2 = {...ccD.cfg.luong, cs_cong: 28, truc1: 25000, vp_bp: ['Tele', 'Bịa'], ot_he: 99};
+        const r = (await chu2.post('/api/ns/cc/cfg', {ca: ccD.cfg.ca, an_han: ccD.cfg.an_han, cong_chuan: ccD.cfg.cong_chuan, tru_tre: 0, luong: L2})).j;
+        t('lương: lưu cài đặt, chặn số và bộ phận sai', r?.cfg.luong.cs_cong === 28 && r.cfg.luong.truc1 === 25000 && r.cfg.luong.vp_bp.join() === 'Tele' && r.cfg.luong.ot_he === 1.5);
+        const r2 = (await chu2.post('/api/ns/cc/cfg', {ca: ccD.cfg.ca, an_han: ccD.cfg.an_han, cong_chuan: ccD.cfg.cong_chuan, tru_tre: 0})).j;
+        t('lương: lưu ca không làm mất cài đặt lương', r2?.cfg.luong.cs_cong === 28);
+        await chu2.post('/api/ns/cc/cfg', {ca: ccD.cfg.ca, an_han: ccD.cfg.an_han, cong_chuan: ccD.cfg.cong_chuan, tru_tre: 0, luong: ccD.cfg.luong});
+      }
       t('lương: chốt khi chưa chốt công bị chặn', (await chu2.post('/api/ns/luong', {thang: '2026-11', env: envNs, so_nguoi: 1, chot: true})).code === 409);
       t('cc: chốt tháng', (await chu2.post('/api/ns/cc/chot', {thang: '2026-11'})).j?.ok);
       t('cc: đã chốt thì không sửa', (await chu2.post('/api/ns/cc/sua', {nv_id: nvNs.id, ngay: '2026-11-04', vao: '08:00', ra: '17:30', ly_do: 'Thử sửa sau chốt'})).code === 409);
