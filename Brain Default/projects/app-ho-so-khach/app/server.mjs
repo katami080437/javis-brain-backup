@@ -109,9 +109,9 @@ try { db.exec('ALTER TABLE bg_phieu ADD COLUMN sp_thieu INTEGER DEFAULT 0'); } c
 try { db.exec('ALTER TABLE bg_phieu ADD COLUMN sp_xuat_k TEXT'); } catch {}
 try { db.exec('ALTER TABLE bg_link ADD COLUMN nguoi TEXT'); } catch {}
 // Telegram Mini App: link gắn với 1 tài khoản Telegram + 1 máy (khoá link niêm phong cho máy đó, máy chủ không đọc được)
-for (const c of ['tg_id TEXT', 'tg_pub TEXT', 'tg_kenv TEXT', 'tg_kid TEXT', 'tg_ten TEXT', 'tg_luc INTEGER']) try { db.exec('ALTER TABLE bg_link ADD COLUMN ' + c); } catch {}
+for (const c of ['tg_id TEXT', 'tg_pub TEXT', 'tg_kenv TEXT', 'tg_kid TEXT', 'tg_ten TEXT', 'tg_luc INTEGER', 'tg_may TEXT']) try { db.exec('ALTER TABLE bg_link ADD COLUMN ' + c); } catch {}
 // lead dùng link form (chủ 26/12): link tele có cờ lead thêm tab Báo cáo team, link tư vấn có cờ lead thêm tab Khách hôm nay
-for (const c of ['lead INTEGER DEFAULT 0', 'team TEXT']) try { db.exec('ALTER TABLE bg_link ADD COLUMN ' + c); } catch {}
+for (const c of ['lead INTEGER DEFAULT 0', 'team TEXT', 'ctv INTEGER DEFAULT 0']) try { db.exec('ALTER TABLE bg_link ADD COLUMN ' + c); } catch {}
 db.exec('CREATE TABLE IF NOT EXISTS tg_cho(tg_id TEXT PRIMARY KEY, ten_tg TEXT, username TEXT, ten_khai TEXT, vai_khai TEXT, pub TEXT, luc INTEGER)');
 try { db.exec('ALTER TABLE users ADD COLUMN bg_token TEXT'); } catch {}
 // CSKH nhận khách về mình chăm: mỗi mã khách (băm) thuộc 1 tài khoản CSKH
@@ -146,6 +146,12 @@ for (const c of ['so_sua INTEGER DEFAULT 0', 'sua_luc INTEGER', 'thu_sau INTEGER
 db.exec('CREATE TABLE IF NOT EXISTS kt_bill(id INTEGER PRIMARY KEY, phieu_id INTEGER NOT NULL, luc INTEGER, env TEXT NOT NULL)');
 db.exec('CREATE INDEX IF NOT EXISTS i_ktbill_phieu ON kt_bill(phieu_id)');
 db.exec('CREATE TABLE IF NOT EXISTS kt_dc(phieu_id INTEGER PRIMARY KEY, tt TEXT, ly_do TEXT, nguoi TEXT, luc INTEGER)');
+// số hiệu tin bot gửi vào nhóm, gắn theo mã khách trong tin (chủ 27/12): xoá khách test thì bot xoá luôn tin nhóm (Telegram chỉ cho xoá trong 48 giờ)
+// khách đang ở bộ phận nào (chủ 27/12): lễ tân / tư vấn / điều dưỡng tích chọn khách là ghi 'đang tiếp nhận', gửi phiếu xong thì phiếu thay thế
+db.exec('CREATE TABLE IF NOT EXISTS bg_nhan(cha_id INTEGER NOT NULL, buoc TEXT NOT NULL, token TEXT NOT NULL, nguoi TEXT, luc INTEGER NOT NULL, PRIMARY KEY(cha_id,buoc,token))');
+db.exec('CREATE TABLE IF NOT EXISTS kt_tin(phieu_id INTEGER PRIMARY KEY, chat TEXT NOT NULL, msg INTEGER NOT NULL, tra_loi INTEGER, luc INTEGER NOT NULL)');
+db.exec('CREATE TABLE IF NOT EXISTS bg_tin(chat TEXT NOT NULL, msg INTEGER NOT NULL, ma_tra TEXT NOT NULL, luc INTEGER NOT NULL, PRIMARY KEY(chat,msg,ma_tra))');
+db.exec('CREATE INDEX IF NOT EXISTS bg_tin_ma ON bg_tin(ma_tra)');
 db.exec('UPDATE giay_to_cho SET so_tien=NULL WHERE so_tien>5000000000 OR so_tien<0');
 
 const q = (sql, ...p) => db.prepare(sql).all(...p);
@@ -1408,7 +1414,7 @@ R('GET', '/api/kho/cong', ({req, url}) => {
 // ---------- Đề xuất thu chi (giống phê duyệt Lark) + quỹ chi nhanh lễ tân ----------
 // Nhân viên mở link /dx/<token>#<khoá K>. Tệp đính kèm và bill chi mã hoá bằng K trên máy (máy chủ không đọc được);
 // K niêm phong cho chủ (k_env) nên quản lý/chủ mở được. Tiêu đề, số tiền, trạng thái lưu thường để lọc, báo nhóm T-C.
-const DX_PHONG = {hcns: 'Phòng HCNS', kho: 'Kho', le_tan: 'Quầy lễ tân', tele: 'Telesale', dv: 'Tư vấn', dd: 'Điều dưỡng', cskh: 'CSKH', khac: 'Bộ phận khác'};
+const DX_PHONG = {hcns: 'Phòng HCNS', kho: 'Kho', le_tan: 'Quầy lễ tân', tele: 'Telesale', dv: 'Tư vấn', dd: 'Điều dưỡng', cskh: 'CSKH', ketoan: 'Kế toán', khac: 'Bộ phận khác'};
 const DX_NHOM = {thu_chi: 'Thu chi', thuong_phat: 'Thưởng phạt', cong_viec: 'Công việc', nghi_phep: 'Nghỉ phép'};
 const NP_LOAI = ['Phép năm', 'Nghỉ ốm', 'Việc riêng có lương', 'Nghỉ không lương', 'Khác'];
 const ngayVi = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '';
@@ -1557,7 +1563,7 @@ R('POST', '/api/dx/:token', ({req, params, body}) => {
   return r;
 });
 // Đề xuất nằm trong form bàn giao của từng nhân sự (tab Đề xuất): thu chi, thưởng phạt, công việc
-const DX_VAI_PHONG = {tele: 'tele', le_tan: 'le_tan', dv: 'dv', dd: 'dd', cskh: 'cskh', kho: 'kho', hcns: 'hcns'};
+const DX_VAI_PHONG = {tele: 'tele', le_tan: 'le_tan', dv: 'dv', dd: 'dd', cskh: 'cskh', kho: 'kho', hcns: 'hcns', ketoan: 'ketoan'};
 R('GET', '/api/bg/:token/dx', ({req, params}) => {
   const l = bgLink(params.token, req, true);
   return dxDs(l.token, DX_VAI_PHONG[l.vai] || 'khac');
@@ -1810,10 +1816,11 @@ R('POST', '/api/kho/link/thu-hoi', ({req, body}) => {
 const ngayLam = (luc = now()) => ngayVN(luc + 5 * 3600e3);
 const BG_MAU_GOC = {
   tele: [
-    {id: 'ho_ten', nhan: 'Họ tên khách', kieu: 'text', bat: 1}, {id: 'sdt', nhan: 'SĐT', kieu: 'text', bat: 1},
+    {id: 'ho_ten', nhan: 'Họ tên khách', kieu: 'text', bat: 1},
     {id: 'nam_sinh', nhan: 'Năm sinh', kieu: 'so'}, {id: 'dia_chi', nhan: 'Địa chỉ', kieu: 'text'},
     {id: 'dich_vu', nhan: 'Dịch vụ quan tâm', kieu: 'chon', ds: ['Trĩ', 'Tân trang', 'Khác'], bat: 1},
-    {id: 'tinh_trang', nhan: 'Tình trạng, triệu chứng', kieu: 'dai', bat: 1}, {id: 'gio_hen', nhan: 'Giờ hẹn đến', kieu: 'gio', bat: 1},
+    {id: 'tinh_trang', nhan: 'Tình trạng, triệu chứng', kieu: 'dai', bat: 1},
+    {id: 'ngay_hen', nhan: 'Ngày hẹn đến', kieu: 'ngay', bat: 1}, {id: 'gio_hen', nhan: 'Giờ hẹn đến', kieu: 'gio', bat: 1},
     {id: 'coc', nhan: 'Đã cọc (đồng)', kieu: 'so'}, {id: 'nguon', nhan: 'Nguồn (page, quảng cáo...)', kieu: 'text'},
     {id: 'ghi_chu', nhan: 'Ghi chú tele', kieu: 'dai'}],
   dv: [
@@ -1825,7 +1832,7 @@ const BG_MAU_GOC = {
     {id: 'ly_do', nhan: 'Lý do không chốt / hẹn lại', kieu: 'dai'}, {id: 'ghi_chu', nhan: 'Ghi chú tư vấn', kieu: 'dai'}],
   // lễ tân: khách đến cơ sở gặp lễ tân trước (lấy thông tin, chụp CCCD, thu phí), rồi mới sang tư vấn
   le_tan: [
-    {id: 'ho_ten', nhan: 'Họ tên khách', kieu: 'text', bat: 1}, {id: 'sdt', nhan: 'SĐT', kieu: 'text', bat: 1},
+    {id: 'ho_ten', nhan: 'Họ tên khách', kieu: 'text', bat: 1},
     {id: 'nam_sinh', nhan: 'Năm sinh', kieu: 'so'}, {id: 'dia_chi', nhan: 'Địa chỉ', kieu: 'text'}, {id: 'cccd', nhan: 'Số CCCD', kieu: 'text'},
     {id: 'dich_vu', nhan: 'Dịch vụ quan tâm', kieu: 'chon', ds: ['Trĩ', 'Tân trang', 'Khác'], bat: 1},
     {id: 'loai_phi', nhan: 'Loại phí thu', kieu: 'chon', ds: ['Phí khám', 'Phí cọc', 'Phí đầu vào', 'Phí combo ưu đãi', 'Không thu'], bat: 1},
@@ -1836,12 +1843,12 @@ const BG_MAU_GOC = {
 BG_MAU_GOC.dd = [];
 // CSKH: chăm sóc khách sau dịch vụ, đặt lịch tái khám. Đi chung luồng với tele (lưu bước 'tele', phân biệt bằng loại link)
 BG_MAU_GOC.cskh = [
-  {id: 'ho_ten', nhan: 'Họ tên khách', kieu: 'text', bat: 1}, {id: 'sdt', nhan: 'SĐT', kieu: 'text', bat: 1},
+  {id: 'ho_ten', nhan: 'Họ tên khách', kieu: 'text', bat: 1},
   {id: 'dich_vu', nhan: 'Dịch vụ đã làm', kieu: 'chon', ds: ['Trĩ', 'Tân trang', 'Khác'], bat: 1},
   {id: 'loai_tk', nhan: 'Hẹn tái khám', kieu: 'chon', ds: ['Tái khám cắt chỉ', 'Tái khám làm hồng', 'Tái khám triệt lông', 'Tái khám định kỳ', 'Tái khám nong hậu môn', 'Tái khám trĩ lần 1', 'Tái khám trĩ lần 2', 'Tái khám trĩ lần 3', 'Tái khám trĩ lần 4', 'Tái khám trĩ lần 5', 'Khác'], bat: 1},
   {id: 'tinh_trang', nhan: 'Tình trạng khách sau dịch vụ', kieu: 'dai', bat: 1}, {id: 'gio_hen', nhan: 'Giờ hẹn đến', kieu: 'gio', bat: 1},
   {id: 'ghi_chu', nhan: 'Ghi chú CSKH', kieu: 'dai'}];
-const BG_VAI = ['tele', 'le_tan', 'dv', 'dd', 'cskh', 'kho', 'hcns'];
+const BG_VAI = ['tele', 'ctv', 'le_tan', 'dv', 'dd', 'cskh', 'kho', 'hcns', 'ketoan'];
 const BG_CHI_DX = ['kho', 'hcns'];
 const laTeleVai = v => v === 'tele' || v === 'cskh'; // CSKH đặt lịch giống tele
 const DD_MUC = ['upsale', 'san_pham', 'tai_kham'];
@@ -1864,7 +1871,7 @@ function dvDm() { try { const m = JSON.parse(keyGet('dv_dm') || 'null'); if (Arr
 // ô "Dịch vụ chốt" của tư vấn luôn là ô tích chọn theo danh mục (kể cả mẫu chủ đã sửa trước đó)
 const dvChonHoa = ds => (ds || []).map(f => f.id === 'dich_vu_chot' || /dich vu chot/.test(khongDauKho(f.nhan)) ? {...f, kieu: 'dv_chon', ds: undefined} : f);
 // form tư vấn: Tổng tiền dịch vụ = Tiền dịch vụ + Tiền xét nghiệm + Phụ phí (form tự cộng); Ghi chú tư vấn nằm ngay dưới Tổng
-const DV_TIEN_3 = [{id: 'tien_dv', nhan: 'Tiền dịch vụ (đồng)', kieu: 'so'}, {id: 'tien_xn', nhan: 'Tiền xét nghiệm (đồng)', kieu: 'so'}, {id: 'phu_phi', nhan: 'Phụ phí (đồng)', kieu: 'so'}];
+const DV_TIEN_3 = [{id: 'tien_dv', nhan: 'Tiền dịch vụ (đồng)', kieu: 'so'}, {id: 'tien_xn', nhan: 'Tiền xét nghiệm (đồng)', kieu: 'so'}, {id: 'phu_phi', nhan: 'Phụ phí: giảm đau, bệnh truyền nhiễm, dụng cụ (đồng)', kieu: 'so'}];
 function dvTien3(ds) {
   if (!Array.isArray(ds)) return ds;
   const kd = f => String(f?.nhan || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
@@ -1878,27 +1885,44 @@ function dvTien3(ds) {
   const j = m.findIndex(laTong);
   return [...m.slice(0, j), ...DV_TIEN_3, m[j], gc, ...m.slice(j + 1)];
 }
-function bgMau() { let m = BG_MAU_GOC; try { const x = JSON.parse(keyGet('bg_mau') || 'null'); if (x?.tele && x?.dv) m = {le_tan: BG_MAU_GOC.le_tan, cskh: BG_MAU_GOC.cskh, ...x, dd: []}; } catch {} return {...m, dv: dvChonHoa(dvTien3(m.dv))}; }
+function bgMau() { let m = BG_MAU_GOC; try { const x = JSON.parse(keyGet('bg_mau') || 'null'); if (x?.tele && x?.dv) m = {le_tan: BG_MAU_GOC.le_tan, cskh: BG_MAU_GOC.cskh, ...x, dd: []}; } catch {}
+  // không form nào điền SĐT (chủ bỏ 27/12): lọc cả mẫu đã lưu
+  const boSdt = a => (a || []).filter(f => f.id !== 'sdt' && !/^(sdt|so dien thoai|dien thoai)$/.test(khongDauKho(f.nhan).trim()));
+  m = Object.fromEntries(Object.entries(m).map(([k, a]) => [k, Array.isArray(a) ? boSdt(a) : a]));
+  // tele phải ghi ngày hẹn đến (bot báo nhóm kèm ngày): mẫu đã lưu chưa có thì chèn trước ô giờ hẹn
+  if (!m.tele.some(f => f.id === 'ngay_hen' || /ngay hen/.test(khongDauKho(f.nhan)))) {
+    const i = m.tele.findIndex(f => f.id === 'gio_hen'), o = {id: 'ngay_hen', nhan: 'Ngày hẹn đến', kieu: 'ngay', bat: 1};
+    m.tele = i >= 0 ? [...m.tele.slice(0, i), o, ...m.tele.slice(i)] : [...m.tele, o];
+  }
+  return {...m, dv: dvChonHoa(dvTien3(m.dv))}; }
 function bgKhoa() { try { return JSON.parse(keyGet('bg_khoa') || 'null'); } catch { return null; } }
 function bgLink(token, req, choDx = false) {
   const l = /^[A-Za-z0-9_-]{20,64}$/.test(String(token)) ? q1('SELECT * FROM bg_link WHERE token=?', String(token)) : null;
   if (!l || l.thu_hoi) throw new Loi(404, 'Link bàn giao không tồn tại hoặc đã bị thu hồi');
   // kho, HCNS: link chỉ có tab Đề xuất, không chạm dữ liệu khách
   if (BG_CHI_DX.includes(l.vai) && !choDx) throw new Loi(403, 'Link này chỉ dùng để gửi đề xuất');
+  // kế toán (chủ 27/12: chuyển tài khoản kế toán sang form): chỉ đối chiếu, công nợ, đề xuất
+  if (l.vai === 'ketoan' && !choDx) throw new Loi(403, 'Link kế toán chỉ dùng để đối chiếu');
   // chủ / quản lý soát form của nhân viên: phải đăng nhập app, chỉ xem (chặn mọi lệnh gửi, sửa)
   if (req?.headers?.['x-soat'] === '1') {
     const p = docPhien(req);
     if (!p || !['chu', 'quanly'].includes(p.u.role) || trangThai(p) !== 'ok') throw new Loi(401, 'Soát form cần đăng nhập tài khoản chủ hoặc quản lý trên app');
-    if (l.vai === 'cskh') throw new Loi(403, 'Form CSKH soát bằng tài khoản CSKH');
+    // CSKH (chủ 27/12): soát như người đó, thấy đúng danh sách khách CSKH đó đã nhận
+    if (l.vai === 'cskh') l.uid = q1("SELECT id FROM users WHERE role='cskh' AND bg_token=?", l.token)?.id ?? null;
     const duoi = String(req.url || '').split('?')[0].split('/').slice(4).join('/');
-    if (req.method !== 'GET' && !['tim', 'ky-xem'].includes(duoi)) throw new Loi(403, 'Đang soát form: chỉ xem, không gửi hay sửa được');
+    if (req.method !== 'GET' && !['tim', 'ky-xem', 'cs-ngay', 'crm'].includes(duoi)) throw new Loi(403, 'Đang soát form: chỉ xem, không gửi hay sửa được');
     l.soat = p.u.id; return l;
   }
   // CSKH: link chỉ dùng được khi đã đăng nhập đúng tài khoản CSKH gắn với link (lộ link cũng không vào được)
+  // hoặc mở trong Telegram đã được duyệt gắn vào link CSKH đó (chủ cho 27/12: nhân viên không thấy địa chỉ app)
   if (l.vai === 'cskh') {
     const p = req && docPhien(req);
-    if (!p || p.u.role !== 'cskh' || p.u.bg_token !== l.token || trangThai(p) !== 'ok') throw new Loi(401, 'CSKH phải đăng nhập tài khoản trên hs.byetri.vn');
-    l.uid = p.u.id;
+    if (p && p.u.role === 'cskh' && p.u.bg_token === l.token && trangThai(p) === 'ok') { l.uid = p.u.id; return l; }
+    if (!l.tg_id || !req?.headers?.['x-tg']) throw new Loi(401, 'CSKH phải đăng nhập tài khoản hoặc mở form trong bot Telegram đã được duyệt');
+    const t = tgKiem(req.headers['x-tg']); if (t.id !== l.tg_id) throw new Loi(401, 'Link này chỉ mở được trong Telegram của người được duyệt');
+    const u = q1("SELECT id FROM users WHERE role='cskh' AND active=1 AND bg_token=?", l.token);
+    if (!u) throw new Loi(401, 'Link CSKH này chưa gắn tài khoản CSKH');
+    l.uid = u.id; return l;
   }
   // đã gắn Telegram: chỉ mở được trong Telegram của đúng người đó (lộ link cũng vô dụng)
   if (l.tg_id) { const t = tgKiem(req?.headers?.['x-tg']); if (t.id !== l.tg_id) throw new Loi(401, 'Link này chỉ mở được trong Telegram của người được duyệt'); }
@@ -1935,7 +1959,7 @@ const kiemPubTg = v => {
   return JSON.stringify({kty: 'RSA', n: j.n, e: j.e, alg: 'RSA-OAEP-256', ext: true});
 };
 const kiemEnvTg = e => { if (!e || typeof e !== 'object' || typeof e.iv !== 'string' || typeof e.ct !== 'string' || !e.keys?.tb || JSON.stringify(e).length > 4000) throw new Loi(400, 'Gói khoá không hợp lệ'); return JSON.stringify({v: 1, iv: e.iv, ct: e.ct, keys: {tb: String(e.keys.tb)}}); };
-const TG_VAI = ['tele', 'le_tan', 'dv', 'dd', 'kho', 'hcns'];
+const TG_VAI = ['tele', 'ctv', 'le_tan', 'dv', 'dd', 'cskh', 'kho', 'hcns', 'ketoan'];
 R('GET', '/api/chu/tg-mini', ({req}) => { CHU(req); const c = tgmDoc(); return {bat: !!c?.token, username: c?.username || '', bot_cu: !!ENV.TELEGRAM_BOT_TOKEN}; });
 R('POST', '/api/chu/tg-mini', async ({req, res, body}) => {
   const p = CHU(req);
@@ -1953,17 +1977,26 @@ R('POST', '/api/chu/tg-mini', async ({req, res, body}) => {
 // máy nhân viên mở Mini App: đã duyệt thì trả link + khoá niêm phong cho máy; chưa thì báo cần khai
 R('POST', '/api/tg/vao', ({body}) => {
   const u = tgKiem(body.init);
-  const l = q1('SELECT token,vai,nguoi,ten,tg_pub,tg_kenv,tg_kid FROM bg_link WHERE tg_id=? AND thu_hoi=0', u.id);
+  const l = q1('SELECT token,vai,nguoi,ten,tg_pub,tg_kenv,tg_kid,tg_may FROM bg_link WHERE tg_id=? AND thu_hoi=0', u.id);
   const cho = q1('SELECT ten_khai,vai_khai FROM tg_cho WHERE tg_id=?', u.id);
   if (l) {
-    const pub = body.pub ? kiemPubTg(body.pub) : '';
-    if (pub && JSON.parse(pub).n !== JSON.parse(l.tg_pub || '{}').n) return {trang_thai: cho ? 'cho' : 'may_moi', ten: l.nguoi || l.ten};
-    if (!l.tg_kenv || l.tg_kid !== bgKhoa()?.kid) return {trang_thai: 'doi_khoa', ten: l.nguoi || l.ten};
-    return {trang_thai: 'ok', token: l.token, k_env: JSON.parse(l.tg_kenv), ten: l.nguoi || l.ten, vai: l.vai};
+    const pub = body.pub ? kiemPubTg(body.pub) : '', ds = tgMayDs(l);
+    const m = pub ? ds.find(x => pubN(x.pub) === JSON.parse(pub).n) : ds[0];
+    if (!m) return {trang_thai: cho ? 'cho' : 'may_moi', ten: l.nguoi || l.ten};
+    if (!m.kenv || m.kid !== bgKhoa()?.kid) return {trang_thai: 'doi_khoa', ten: l.nguoi || l.ten};
+    return {trang_thai: 'ok', token: l.token, k_env: JSON.parse(m.kenv), ten: l.nguoi || l.ten, vai: l.vai};
   }
   if (dxQlTg().some(x => x.tg_id === u.id)) return {trang_thai: 'ql', ten_tg: u.ten};
   return {trang_thai: cho ? 'cho' : 'can_khai', ten_tg: u.ten, ...(cho || {})};
 });
+// Một người có thể dùng nhiều máy (điện thoại + máy tính quầy): mỗi máy một khoá riêng, tối đa TG_MAY_MAX máy mỗi link.
+// tg_may = [{pub, kenv, kid, luc}]; link cũ chỉ có tg_pub/tg_kenv thì coi là 1 máy.
+const TG_MAY_MAX = 4;
+const pubN = p => { try { return JSON.parse(p || '{}').n || ''; } catch { return ''; } };
+function tgMayDs(l) {
+  try { const a = JSON.parse(l.tg_may || 'null'); if (Array.isArray(a)) return a; } catch {}
+  return l.tg_pub ? [{pub: l.tg_pub, kenv: l.tg_kenv, kid: l.tg_kid, luc: l.tg_luc || 0}] : [];
+}
 R('POST', '/api/tg/xin', ({body}) => {
   const u = tgKiem(body.init);
   const ten = str(body.ten, 60)?.trim().replace(/\s+/g, ' ');
@@ -1982,7 +2015,7 @@ R('POST', '/api/tg/xin', ({body}) => {
   if (!q1('SELECT 1 FROM tg_cho WHERE tg_id=?', u.id) && (q1('SELECT COUNT(*) n FROM tg_cho')?.n || 0) >= 200) throw new Loi(429, 'Đang có quá nhiều yêu cầu chờ duyệt');
   run('INSERT INTO tg_cho(tg_id,ten_tg,username,ten_khai,vai_khai,pub,luc) VALUES(?,?,?,?,?,?,?) ON CONFLICT(tg_id) DO UPDATE SET ten_tg=excluded.ten_tg,username=excluded.username,ten_khai=excluded.ten_khai,vai_khai=excluded.vai_khai,pub=excluded.pub,luc=excluded.luc',
     u.id, u.ten, u.username, ten, body.vai, pub, now());
-  baoTelegram(`Có người xin mở form qua Telegram: ${ten} (${({tele: 'Telesale', le_tan: 'Lễ tân', dv: 'Tư vấn', dd: 'Điều dưỡng', kho: 'Kho', hcns: 'HCNS'})[body.vai]}). Vào hs.byetri.vn, tab Bàn giao, mục "Chờ duyệt Telegram" để duyệt.`);
+  baoTelegram(`Có người xin mở form qua Telegram: ${ten} (${({tele: 'Telesale', ctv: 'CTV', le_tan: 'Lễ tân', dv: 'Tư vấn', dd: 'Điều dưỡng', kho: 'Kho', hcns: 'HCNS', ketoan: 'Kế toán'})[body.vai]}). Vào hs.byetri.vn, tab Bàn giao, mục "Chờ duyệt Telegram" để duyệt.`);
   return {ok: true};
 });
 R('POST', '/api/bg-ql/tg-duyet', async ({req, body}) => {
@@ -1991,16 +2024,21 @@ R('POST', '/api/bg-ql/tg-duyet', async ({req, body}) => {
   if (!cho) throw new Loi(404, 'Yêu cầu này không còn');
   const l = q1('SELECT token,vai,nguoi,ten,thu_hoi FROM bg_link WHERE token=?', String(body.token || ''));
   if (!l || l.thu_hoi || !TG_VAI.includes(l.vai)) throw new Loi(400, 'Chọn link của người này');
+  if (l.vai === 'cskh' && !q1("SELECT 1 FROM users WHERE role='cskh' AND active=1 AND bg_token=?", l.token)) throw new Loi(400, 'Link CSKH này chưa gắn tài khoản CSKH. Chọn link "CSKH ..." của tài khoản (tạo ở mục Tài khoản)');
   const k = bgKhoa(); if (!k) throw new Loi(409, 'Chưa bật khoá bàn giao');
   const env = kiemEnvTg(body.k_env);
+  // cùng Telegram, cùng link: thêm máy (giữ máy cũ dùng tiếp). Khác link hoặc link đang của Telegram khác: thay hẳn
+  const cu = q1('SELECT tg_id,tg_pub,tg_kenv,tg_kid,tg_luc,tg_may FROM bg_link WHERE token=?', l.token);
+  const n = pubN(cho.pub), giu = cu?.tg_id === cho.tg_id ? tgMayDs(cu).filter(x => pubN(x.pub) !== n) : [];
+  const may = [...giu, {pub: cho.pub, kenv: env, kid: k.kid, luc: now()}].slice(-TG_MAY_MAX);
   db.exec('BEGIN');
   try {
-    run('UPDATE bg_link SET tg_id=NULL,tg_pub=NULL,tg_kenv=NULL,tg_kid=NULL,tg_ten=NULL,tg_luc=NULL WHERE tg_id=?', cho.tg_id);
-    run('UPDATE bg_link SET tg_id=?,tg_pub=?,tg_kenv=?,tg_kid=?,tg_ten=?,tg_luc=? WHERE token=?', cho.tg_id, cho.pub, env, k.kid, (cho.ten_tg + (cho.username ? ' @' + cho.username : '')).slice(0, 120), now(), l.token);
+    run('UPDATE bg_link SET tg_id=NULL,tg_pub=NULL,tg_kenv=NULL,tg_kid=NULL,tg_ten=NULL,tg_luc=NULL,tg_may=NULL WHERE tg_id=? AND token<>?', cho.tg_id, l.token);
+    run('UPDATE bg_link SET tg_id=?,tg_pub=?,tg_kenv=?,tg_kid=?,tg_ten=?,tg_luc=?,tg_may=? WHERE token=?', cho.tg_id, cho.pub, env, k.kid, (cho.ten_tg + (cho.username ? ' @' + cho.username : '')).slice(0, 120), now(), JSON.stringify(may), l.token);
     run('DELETE FROM tg_cho WHERE tg_id=?', cho.tg_id);
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
-  audit(req, p.u.id, 'tg_duyet', `${l.nguoi || l.ten} (${l.vai})`);
+  audit(req, p.u.id, 'tg_duyet', `${l.nguoi || l.ten} (${l.vai})${giu.length ? ` thêm máy, ${may.length} máy` : ''}`);
   const c = tgmDoc();
   if (c?.token) tgmGoi(c.token, 'sendMessage', {chat_id: cho.tg_id, text: `Đã duyệt. Bấm nút "Mở phiếu" ở góc dưới khung chat để mở form của ${l.nguoi || l.ten}.`}).catch(() => {});
   return {ok: true};
@@ -2008,7 +2046,7 @@ R('POST', '/api/bg-ql/tg-duyet', async ({req, body}) => {
 R('POST', '/api/bg-ql/tg-tu-choi', ({req, body}) => { XEM(req); run('DELETE FROM tg_cho WHERE tg_id=?', String(body.tg_id || '')); return {ok: true}; });
 R('POST', '/api/bg-ql/tg-go', ({req, body}) => {
   const p = XEM(req);
-  const n = run('UPDATE bg_link SET tg_id=NULL,tg_pub=NULL,tg_kenv=NULL,tg_kid=NULL,tg_ten=NULL,tg_luc=NULL WHERE token=?', String(body.token || '')).changes;
+  const n = run('UPDATE bg_link SET tg_id=NULL,tg_pub=NULL,tg_kenv=NULL,tg_kid=NULL,tg_ten=NULL,tg_luc=NULL,tg_may=NULL WHERE token=?', String(body.token || '')).changes;
   if (n) audit(req, p.u.id, 'tg_go', 'gỡ Telegram 1 link');
   return {ok: true};
 });
@@ -2018,7 +2056,17 @@ R('POST', '/api/bg-ql/tg-niem', ({req, body}) => {
   const k = bgKhoa(); if (!k) throw new Loi(409, 'Chưa bật khoá bàn giao');
   if (body.kid !== k.kid) throw new Loi(409, 'Khoá vừa đổi, tải lại trang');
   let n = 0;
-  for (const x of (Array.isArray(body.ds) ? body.ds : []).slice(0, 300)) n += run('UPDATE bg_link SET tg_kenv=?,tg_kid=? WHERE token=? AND tg_id IS NOT NULL', kiemEnvTg(x.k_env), k.kid, String(x.token || '')).changes;
+  // mỗi mục: {token, i (thứ tự máy, mặc định 0), k_env}
+  const doi = new Map();
+  for (const x of (Array.isArray(body.ds) ? body.ds : []).slice(0, 1200)) {
+    const tk = String(x.token || ''); if (!doi.has(tk)) doi.set(tk, []); doi.get(tk).push([Math.max(0, Math.min(TG_MAY_MAX - 1, +x.i || 0)), kiemEnvTg(x.k_env)]);
+  }
+  for (const [tk, ds] of doi) {
+    const l = q1('SELECT tg_id,tg_pub,tg_kenv,tg_kid,tg_luc,tg_may FROM bg_link WHERE token=? AND tg_id IS NOT NULL', tk); if (!l) continue;
+    const may = tgMayDs(l); for (const [i, e] of ds) if (may[i]) { may[i].kenv = e; may[i].kid = k.kid; }
+    const moi = may.at(-1);
+    n += run('UPDATE bg_link SET tg_kenv=?,tg_kid=?,tg_may=? WHERE token=?', moi?.kenv || null, may.every(x => x.kid === k.kid) ? k.kid : l.tg_kid, JSON.stringify(may), tk).changes;
+  }
   return {ok: true, n};
 });
 // Ảnh hồ sơ cũ (gửi trước khi có bản cho lễ tân, hoặc trước khi đổi khoá) chỉ chủ mở được:
@@ -2093,8 +2141,12 @@ function bgCuaToi(token, ngay, kid) {
 R('GET', '/api/bg/:token', ({req, params}) => {
   const l = bgLink(params.token, req, true), k = bgKhoa();
   if (!k) throw new Loi(409, 'Quản lý chưa bật khoá bàn giao');
+  if (l.vai === 'ketoan') { const e = pjs(keyGet('priv_kt_k'));
+    return {chi_kt: true, ten: l.ten, vai: l.vai, nguoi: l.nguoi || null, tg: !!l.tg_id, ngay: ngayLam(), kid: k.kid, kt_k: e?.kid === k.kid ? e : null, pub_chu: JSON.parse(keyGet('pub_chu') || 'null')}; }
   if (BG_CHI_DX.includes(l.vai)) return {chi_dx: true, ten: l.ten, vai: l.vai, nguoi: l.nguoi || null, tg: !!l.tg_id, ngay: ngayLam(), kid: k.kid, pub_chu: JSON.parse(keyGet('pub_chu') || 'null')};
-  const ngay = ngayLam(), tat = bgNgay(ngay, k.kid);
+  // tele, CSKH chọn xem phiếu mình đã gửi ngày khác (chủ 27/12); các bộ phận khác chỉ ngày làm việc
+  const ngayHom = ngayLam(), ngayXem = new URL(req.url || '/', 'http://x').searchParams.get('ngay') || '';
+  const ngay = ['tele', 'cskh'].includes(l.vai) && /^\d{4}-\d{2}-\d{2}$/.test(ngayXem) && ngayXem <= ngayHom ? ngayXem : ngayHom, tat = bgNgay(ngay, k.kid);
   const dvCua = v => new Map(tat.filter(x => x.buoc === 'dv' && x.cha_id && x.vong === v).map(x => [x.cha_id, x]));
   const dv = dvCua(1), dv2 = dvCua(2), lt = new Map(tat.filter(x => x.buoc === 'le_tan' && x.cha_id).map(x => [x.cha_id, x]));
   const goi = d => d ? {id: d.id, nguoi: d.nguoi, luc: d.luc, vong: d.vong, env_k: d.env_k, da_thu_k: d.da_thu_k, ...thuInfo(d)} : null;
@@ -2112,7 +2164,7 @@ R('GET', '/api/bg/:token', ({req, params}) => {
       : {id: x.id, nguoi: x.nguoi, luc: x.luc, env_k: x.env_k, buoc: x.buoc, cskh: x.link_vai === 'cskh' ? 1 : 0, ...kyCua(x.id), hoan: hoanCua(x.ma_tra, k.kid), lt: x.buoc === 'le_tan' ? goiLt(x) : goiLt(lt.get(x.id)), dv: laLt ? null : goi(dv.get(x.id)), dv2: laLt ? null : goi(dv2.get(x.id)), dd: laLt ? [] : ddCua(x.id), sp: spCua(x.id)});
   const dvRieng = l.vai === 'dv' ? tat.filter(x => x.buoc === 'dv' && !x.cha_id).map(x => ({...kyCua(x.id), id: x.id, nguoi: x.nguoi, luc: x.luc, vong: x.vong, env_k: x.env_k, ...thuInfo(x)})) : [];
   const choThu = l.vai === 'dv' || l.vai === 'dd' ? bgChoThu(k.kid, l.vai) : [];
-  const cuaToi = bgCuaToi(l.token, ngay, k.kid); // mọi bộ phận sửa được phiếu của mình (chủ 25/12), CSKH cũng vậy
+  const cuaToi = bgCuaToi(l.token, ngayHom, k.kid); // mọi bộ phận sửa được phiếu của mình (chủ 25/12), CSKH cũng vậy
   const ddRieng = l.vai === 'dd' ? tat.filter(x => x.buoc === 'dd' && !x.cha_id).map(x => ({...goi(x), ...kyCua(x.id), muc: x.muc})) : [];
   const khoVt = l.vai === 'dd' ? q("SELECT id,ten,dvt,nhom,(SELECT luc FROM kho_vt_anh a WHERE a.vt_id=kho_vt.id) anh_v FROM kho_vt WHERE an=0 AND nhom='Bán' ORDER BY id") : [];
   const cong = l.vai === 'dd' ? ddCongMau() : null;
@@ -2121,7 +2173,7 @@ R('GET', '/api/bg/:token', ({req, params}) => {
   const cs = laCs ? bgCsDs(l.uid, k) : {};
   const kyVai = KY_VAI.includes(l.vai);
   const khoMini = laLt ? q("SELECT v.id,v.ten,v.dvt,v.dm_mini dm,(SELECT luc FROM kho_vt_anh a WHERE a.vt_id=v.id) anh_v,(SELECT COALESCE(SUM(CASE WHEN m.loai IN ('nhap','dc','nhan') THEN m.sl ELSE -m.sl END),0) FROM kho_dong m WHERE m.vt_id=v.id AND m.huy=0 AND m.kho='mini') ton FROM kho_vt v WHERE v.mini=1 AND v.an=0 ORDER BY v.ten") : [];
-  return {...cs, sp_cho: spCho, kho_mini: khoMini, cua_toi: cuaToi, cong_cua_toi: congCuaToi, phieu_ky: kyVai ? phieuKy() : [], bo_sung: kyVai ? kyCanBoSung(l.vai === 'le_tan' ? null : l.vai, k.kid) : [], ten: l.ten, vai: l.vai, nguoi: l.nguoi || null, lead: l.lead && ['tele', 'dv'].includes(l.vai) ? 1 : 0, team: l.lead ? l.team || null : null, tg: !!l.tg_id, ngay, tk_loai: l.vai === 'dd' ? TK_LOAI : [], kid: k.kid, mau: bgMau()[l.vai], mau_tele: bgMau().tele, dv_dm: dvDm(), nhan_su: nsDay(), pub_chu: JSON.parse(keyGet('pub_chu')), pub_goi: keyGet('pub_goi') ? JSON.parse(keyGet('pub_goi')) : null, pub_kt: keyGet('pub_kt') ? JSON.parse(keyGet('pub_kt')) : null, tele, dv_rieng: dvRieng, dd_rieng: ddRieng, kho_vt: khoVt, cong, cho_thu: choThu, hoan: laTeleVai(l.vai) ? [] : bgHoanDs(k.kid), nguoi_bao: l.vai === 'le_tan' ? q("SELECT DISTINCT COALESCE(nguoi,ten) nguoi,vai FROM bg_link WHERE thu_hoi=0 AND COALESCE(nguoi,ten) IS NOT NULL AND vai IN ('dv','tele','cskh') ORDER BY vai,nguoi") : []};
+  return {...cs, sp_cho: spCho, kho_mini: khoMini, cua_toi: cuaToi, cong_cua_toi: congCuaToi, phieu_ky: kyVai ? phieuKy() : [], bo_sung: kyVai ? kyCanBoSung(l.vai === 'le_tan' ? null : l.vai, k.kid) : [], ten: l.ten, vai: l.vai, nguoi: l.nguoi || null, lead: l.lead && ['tele', 'dv'].includes(l.vai) ? 1 : 0, ctv: l.ctv && l.vai === 'tele' ? 1 : 0, team: l.lead ? l.team || null : null, tg: !!l.tg_id, ngay: ngayHom, ngay_xem: ngay, tk_loai: l.vai === 'dd' ? TK_LOAI : [], kid: k.kid, mau: bgMau()[l.vai], mau_tele: bgMau().tele, dv_dm: dvDm(), nhan_su: nsDay(), pub_chu: JSON.parse(keyGet('pub_chu')), pub_goi: keyGet('pub_goi') ? JSON.parse(keyGet('pub_goi')) : null, pub_kt: keyGet('pub_kt') ? JSON.parse(keyGet('pub_kt')) : null, tele, dv_rieng: dvRieng, dd_rieng: ddRieng, kho_vt: khoVt, cong, cho_thu: choThu, hoan: laTeleVai(l.vai) ? [] : bgHoanDs(k.kid), nguoi_bao: l.vai === 'le_tan' ? q("SELECT DISTINCT COALESCE(nguoi,ten) nguoi,vai FROM bg_link WHERE thu_hoi=0 AND COALESCE(nguoi,ten) IS NOT NULL AND vai IN ('dv','tele','cskh') ORDER BY vai,nguoi") : []};
 });
 // Tư vấn tìm khách tele bàn giao những ngày trước (khách hẹn lại, đến muộn): theo đúng mã, 14 ngày gần nhất
 R('POST', '/api/bg/:token/tim', ({req, params, body}) => {
@@ -2251,6 +2303,50 @@ R('POST', '/api/bg/:token/cs-ngay', ({req, params, body}) => {
     const x = csKhach(mt, k); if (x) ds.push({...x, cua_toi: u ? 1 : 0});
   }
   return {ngay, ds};
+});
+// Tra khách trên CRM theo mã KH (mã KH = KH + ID khách CRM). Chủ 27/12: tele tra để gắn lịch sử CRM vào phiếu,
+// CSKH lấy SĐT gọi khách. SĐT chỉ trả cho CSKH (khách có trong app, không phải khách CSKH khác đã nhận); tele không bao giờ nhận SĐT.
+const crmNho = new Map();
+const SO_DT_S = /(?:\+?84|\b0)(?:[\s.-]?\d){8,10}\b/g;
+async function crmKhach(cid) {
+  const c = crmNho.get(cid); if (c && now() - c.t < 10 * 60e3) return c.v;
+  const d = await crmGoiCham('get_customer_detail', {customer_id: cid});
+  let ghi = []; try { ghi = (await crmGoiCham('get_customer_notes', {customer_id: cid, per_page: 50})).notes || []; } catch {}
+  const ten = a => (a || []).map(x => x?.name).filter(Boolean).join(', ');
+  const v = {id: cid, ten: str(d.name, 80), so: String(d.phone || '').replace(/[^\d+]/g, ''), dich_vu: ten(d.services), nguon: str(d.source?.name, 80), co_so: str(d.branch?.name, 60),
+    phu_trach: ten(d.assigned_to), tao: str(d.created_at || d.date, 19),
+    ghi_chu: ghi.slice(0, 50).map(n => ({luc: str(n.at, 16), nguoi: str(n.by, 60), nd: String(n.text || '').replace(SO_DT_S, '***').replace(/\s+/g, ' ').trim().slice(0, 600)})).filter(n => n.nd)};
+  if (crmNho.size > 500) crmNho.clear();
+  crmNho.set(cid, {t: now(), v}); return v;
+}
+R('POST', '/api/bg/:token/crm', async ({req, params, body}) => {
+  const l = bgLink(params.token, req);
+  if (!['tele', 'cskh'].includes(l.vai)) throw new Loi(403, 'Chỉ tele, CSKH tra CRM');
+  const ma = chuanMaBg(body.ma || ''), m = ma.match(/^KH(\d{1,9})$/);
+  if (!m) throw new Loi(400, 'Mã này không phải mã CRM (KH + số), không tra được');
+  const r = bgGui.get('crm:' + l.token);
+  if (r && now() - r.t < 3600e3 && r.n >= 120) throw new Loi(429, 'Tra CRM quá nhiều lần, thử lại sau');
+  if (!r || now() - r.t >= 3600e3) bgGui.set('crm:' + l.token, {n: 1, t: now()}); else r.n++;
+  if (!docJson(CRM_FILE)?.access) throw new Loi(503, 'App chưa nối CRM, báo chủ');
+  let v; try { v = await crmKhach(+m[1]); } catch (e) {
+    if (/^CRM: /.test(e.message)) return {thay: false};
+    if (/^CRM_NGAT|chưa kết nối CRM/.test(e.message)) throw new Loi(503, 'Kết nối CRM của app đang bị ngắt, đã báo chủ nối lại. Tạm thời cứ điền form bình thường rồi gửi.');
+    const cho = crmChoDen();
+    if (cho) throw new Loi(429, 'CRM đang tạm chặn vì nhiều lượt tra, thử lại sau ' + new Date(cho).toLocaleTimeString('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit'}));
+    console.error('[crm] tra mã lỗi:', String(e.message).slice(0, 200));
+    throw new Loi(502, 'CRM chưa trả lời được, thử lại sau ít phút');
+  }
+  const {so, ...ra} = v;
+  // chủ 27/12: CSKH tra được SĐT mọi mã CRM; mỗi người tối đa 100 số/ngày, mỗi lần lấy số ghi nhật ký
+  if (l.vai === 'cskh' && so) {
+    const k = 'crmso:' + (l.uid || l.token) + ':' + ngayVN(), d = bgGui.get(k) || {n: 0, t: now(), ma: new Set()};
+    if (!d.ma.has(ma)) {
+      if (d.n >= 100) throw new Loi(429, 'Hôm nay đã lấy đủ 100 SĐT từ CRM, mai lấy tiếp hoặc báo chủ');
+      d.n++; d.ma.add(ma); bgGui.set(k, d); audit(req, l.uid, 'cskh_crm_sdt', ma);
+    }
+    ra.so = so;
+  }
+  return {thay: true, ma, ...ra};
 });
 R('POST', '/api/bg/:token/nhan', ({req, params, body}) => {
   const l = bgLink(params.token, req);
@@ -2384,12 +2480,13 @@ R('POST', '/api/bg/:token', async ({req, params, body}) => {
   if (l.vai === 'dv') { const kq = tenBao(baoCua(body.bao).kq), nhom = keyGet('bg_nhom_tele');
     if (nhom && botGoi && (kq === 'Chốt làm' || (vong === 2 && !kq))) botGoi('sendMessage', {chat_id: nhom, text: tinNgan('✅', ma, baoCua(body.bao).ten, `Tư vấn ${tenBao(nguoi)} đã ${vong === 2 ? 'chốt thêm dịch vụ' : 'chốt dịch vụ'}.`)}).catch(e => console.log('[bg] không báo nhóm bàn giao', e.message)); }
   if (bill.length && !khongChot) { const ai = {le_tan: 'Lễ tân', dv: vong === 2 ? 'Tư vấn vòng 2' : 'Tư vấn vòng 1', dd: muc === 'san_pham' ? 'Điều dưỡng (bán sản phẩm)' : 'Điều dưỡng'}[l.vai] || 'Nhân sự';
-    bgBaoKt(tinNgan('💵', ma, baoCua(body.bao).ten, `${ai} ${tenBao(nguoi)} đã thu tiền (có ảnh bill), mời kế toán kiểm tiền.${tienKt(body.tien_bao)}`)); }
+    bgBaoKt(tinNgan('💵', ma, baoCua(body.bao).ten, `${ai} ${tenBao(nguoi)} đã thu tiền (có ảnh bill), mời kế toán kiểm tiền.${tienKt(body.tien_bao)}${htKt(body.ht_bao)}${htKt(body.ht_no, 'Thu nợ')}`), id); }
   if (l.vai === 'tele') bgBaoTele({ma, nguoi, ngay, bao: body.bao});
   // khách tái khám (chủ chốt 24/12): CSKH bàn giao -> nhóm Tái Khám mời lễ tân; lễ tân đón -> nhóm Tái Khám mời điều dưỡng (không báo nhóm BÀN GIAO)
   if (l.vai === 'cskh') { const gio = tenBao(baoCua(body.bao).gio).slice(0, 10); bgBaoTaiKham(tinNgan('🔁', ma, baoCua(body.bao).ten, `CSKH ${tenBao(nguoi)} đã bàn giao khách tái khám${gio ? ', hẹn đến ' + gio : ''}, mời lễ tân đón khách.`)); }
   const ltTaiKham = l.vai === 'le_tan' && cha?.buoc === 'tele' && q1('SELECT vai FROM bg_link WHERE token=?', cha.token)?.vai === 'cskh';
   if (ltTaiKham) bgBaoTaiKham(tinNgan('🛎', ma, baoCua(body.bao).ten, `Lễ tân ${tenBao(nguoi)} đã đón khách tái khám, mời điều dưỡng tiếp nhận.`));
+  if (l.vai === 'le_tan' && !ltTaiKham && !body.sua_id) { const goc = cha?.id || id; if (!q1('SELECT 1 FROM bg_nhan WHERE cha_id=? AND buoc=? AND luc>?', goc, 'dv', now() - 864e5) && !q1("SELECT 1 FROM bg_phieu WHERE cha_id=? AND buoc='dv'", goc)) tvNhac.set(goc, {ma, ten: tenBao(baoCua(body.bao).ten), ai: tenBao(nguoi), tu: now(), gui: now(), msg: null}); }
   if (l.vai === 'le_tan' && !ltTaiKham) bgBaoLeTan({ma, ten: tenBao(baoCua(body.bao).ten), nguoi, luc, tele: cha?.nguoi, tu_van: str(body.tu_van, 60)?.trim(), phi: str(body.loai_phi, 30)?.trim(), co_bill: bill.length > 0});
   return {ok: true, id, ma_phieu: mp, ngay};
 });
@@ -2426,7 +2523,7 @@ function bgSuaPhieu(req, {l, k, sua, tong, env, env_k, tepEnv, bill, body, nguoi
   const tenKh = baoCua(body.bao).ten, vaiTen = {tele: 'Tele', cskh: 'CSKH', le_tan: 'Lễ tân', dv: 'Tư vấn', dd: 'Điều dưỡng'}[l.vai] || 'Nhân sự';
   // sửa mục tiền hoặc gửi bill mới: báo kế toán kiểm lại
   const mucTien = mucSua.filter(m => /ti[eề]n|thu|n[oợ]|c[oọ]c|ph[ií]|bill|t[oổ]ng/i.test(m));
-  if (bill.length || mucTien.length) bgBaoKt(tinNgan('✏️', ma, tenKh, `${vaiTen} ${tenBao(nguoi)} đã sửa phiếu${mucTien.length ? ', mục: ' + mucTien.join(', ') : ''}${bill.length ? ' (có ảnh bill mới)' : ''}, mời kế toán kiểm lại tiền.${tienKt(body.tien_bao, 'Đã thu sau sửa')}`));
+  if (bill.length || mucTien.length) bgBaoKt(tinNgan('✏️', ma, tenKh, `${vaiTen} ${tenBao(nguoi)} đã sửa phiếu${mucTien.length ? ', mục: ' + mucTien.join(', ') : ''}${bill.length ? ' (có ảnh bill mới)' : ''}, mời kế toán kiểm lại tiền.${tienKt(body.tien_bao, 'Đã thu sau sửa')}${htKt(body.ht_bao)}`), sua.id);
   if (sua.buoc === 'dv' && baoCua(body.bao).them_dv === true) bgBaoBmcm(tinNgan('✅', ma, tenKh, `Tư vấn ${tenBao(nguoi)} đã chốt thêm dịch vụ, mời điều dưỡng lưu ý.${ghiMuc}`));
   if (sua.buoc === 'dv' && baoCua(body.bao).them_dv === true) { const nhom = keyGet('bg_nhom_tele'); if (nhom && botGoi) botGoi('sendMessage', {chat_id: nhom, text: tinNgan('✅', ma, tenKh, `Tư vấn ${tenBao(nguoi)} đã chốt thêm dịch vụ.`)}).catch(() => {}); }
   else {
@@ -2541,7 +2638,7 @@ R('POST', '/api/bg/:token/da-thu', ({req, params, body}) => {
   } catch (e) { db.exec('ROLLBACK'); throw e; }
   const b = baoCua(body.bao), vaiT = l.vai === 'dd' ? 'Điều dưỡng' : 'Tư vấn', hen = body.het_no === false && /^\d{4}-\d{2}-\d{2}$/.test(String(body.hen_thu || '')) ? String(body.hen_thu).split('-').reverse().slice(0, 2).join('/') : '';
   bgBaoBmcm(tinNgan(body.het_no === false ? '🟡' : '💰', tenBao(b.ma), b.ten, `${vaiT} ${tenBao(nguoi)} đã thu công nợ (có ảnh bill), ${body.het_no === false ? `khách vẫn còn nợ${hen ? ', hẹn thu tiếp ' + hen : ''}` : 'khách đã hết nợ'}.`));
-  bgBaoKt(tinNgan('💵', tenBao(b.ma), b.ten, `${vaiT} ${tenBao(nguoi)} đã thu công nợ (có ảnh bill), mời kế toán kiểm tiền.${tienKt(body.tien_bao, 'Số tiền thu nợ')}${body.het_no === false ? ' Khách vẫn còn nợ.' : ' Khách đã hết nợ.'}`));
+  bgBaoKt(tinNgan('💵', tenBao(b.ma), b.ten, `${vaiT} ${tenBao(nguoi)} đã thu công nợ (có ảnh bill), mời kế toán kiểm tiền.${tienKt(body.tien_bao, 'Số tiền thu nợ')}${htKt(body.ht_bao)}${body.het_no === false ? ' Khách vẫn còn nợ.' : ' Khách đã hết nợ.'}`), d.id);
   return {ok: true, ma_phieu: mp, het_no: body.het_no !== false};
 });
 // ---------- Hoàn tiền: lễ tân lên số tiền hoàn (không cần duyệt), tích Đã hoàn thì bắt buộc bill ----------
@@ -2573,10 +2670,34 @@ function bgBaoBmcm(text) {
 }
 // nhóm kế toán T-C (chủ 25/12): form nào có ảnh bill thu tiền thì báo kế toán kiểm tiền. Chỉ mã - tên - ai thu, không ghi số tiền
 function nhomKt() { const v = keyGet('bg_nhom_kt'); if (v) return v; return nhomBot().find(n => /^\s*t\s*-\s*c\s*$/i.test(n.ten))?.id || ''; }
-function bgBaoKt(text) {
+// pid: phiếu kế toán sẽ soát -> lưu số hiệu tin để khi soát bot trả lời ngay vào tin đó (✅ đúng / ❌ sai)
+function bgBaoKt(text, pid) {
   const nhom = nhomKt();
   if (!nhom || !botGoi) return;
-  botGoi('sendMessage', {chat_id: nhom, text}).catch(e => console.log('[bg] không báo được nhóm kế toán', e.message));
+  botGoi('sendMessage', {chat_id: nhom, text}).then(m => { if (pid && m?.message_id) run('INSERT OR REPLACE INTO kt_tin(phieu_id,chat,msg,tra_loi,luc) VALUES(?,?,?,NULL,?)', +pid, String(nhom), +m.message_id, now()); })
+    .catch(e => console.log('[bg] không báo được nhóm kế toán', e.message));
+}
+// hình thức thu (chủ 27/12): "Tiền mặt 2.000.000 đ + Chuyển khoản 3.000.000 đ" -> " Hình thức: TM 2.000.000 đ + CK 3.000.000 đ."
+const HT_KT = {'tiền mặt': 'TM', 'chuyển khoản': 'CK', 'quẹt thẻ': 'Cà thẻ', 'cà thẻ': 'Cà thẻ'};
+function htKt(v, nhan = 'Hình thức') {
+  const s = String(v || '').slice(0, 300), ds = [];
+  for (const m of s.matchAll(/(tiền mặt|chuyển khoản|quẹt thẻ|cà thẻ)(?:\s*:?\s*([\d.]{1,15})\s*(?:đ|vnđ|vnd)?)?/gi)) {
+    const so = Number(String(m[2] || '').replace(/\./g, ''));
+    ds.push(HT_KT[m[1].toLowerCase()] + (so > 0 && so < 1e11 ? ' ' + so.toLocaleString('vi-VN') + ' đ' : ''));
+  }
+  return ds.length ? ` ${nhan}: ${ds.join(' + ')}.` : '';
+}
+async function ktTraLoi(pid, tt, ly, nguoi, bao) {
+  const t = q1('SELECT chat,msg,tra_loi FROM kt_tin WHERE phieu_id=?', pid);
+  if (!t || !botGoi) return;
+  if (t.tra_loi) { try { await botGoi('deleteMessage', {chat_id: t.chat, message_id: t.tra_loi}); } catch {} run('UPDATE kt_tin SET tra_loi=NULL WHERE phieu_id=?', pid); }
+  if (!tt) return;
+  const p = q1('SELECT ma_tra FROM bg_phieu WHERE id=?', pid), b = baoCua(bao), ma = chuanMaBg(b.ma || '');
+  const coMa = ma && p && hmac('ma:' + ma) === p.ma_tra;
+  const noi = tt === 'khop' ? `Kế toán ${tenBao(nguoi)} đã soát: ĐÚNG, tiền khớp bill.` : `Kế toán ${tenBao(nguoi)} đã soát: SAI. ${ly}`;
+  const text = coMa ? tinNgan(tt === 'khop' ? '✅' : '❌', ma, b.ten, noi) : `${tt === 'khop' ? '✅' : '❌'} ${noi}`;
+  const m = await botGoi('sendMessage', {chat_id: t.chat, text, reply_parameters: {message_id: t.msg, allow_sending_without_reply: true}});
+  if (m?.message_id) run('UPDATE kt_tin SET tra_loi=? WHERE phieu_id=?', +m.message_id, pid);
 }
 const nutMoBot = () => { const u = tgmDoc()?.username; return u ? {reply_markup: {inline_keyboard: [[{text: 'Mở bot để bổ sung', url: `https://t.me/${u}`}]]}} : {}; };
 // nhắn riêng người phụ trách (đã gắn Telegram) kèm nút mở thẳng form của họ
@@ -2663,12 +2784,12 @@ R('GET', '/api/bg-ql', ({req, url}) => {
   XEM(req);
   const ngay = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('ngay') || '') ? url.searchParams.get('ngay') : ngayLam();
   const k = bgKhoa();
-  return {ngay, khoa: k, mau: bgMau(), dv_dm: dvDm(), nhan_su: nsDay(), nhom: nhomBot(), nhom_lt: keyGet('bg_nhom_lt') || '', nhom_tele: keyGet('bg_nhom_tele') || '', nhom_bmcm: nhomBmcm(),
-    goi_y: JSON.parse(keyGet('bg_goi_y') || '{}'), link: q('SELECT token,ten,vai,nguoi,thu_hoi,tao_luc,luot,gui_cuoi,tg_id IS NOT NULL tg,tg_ten,tg_pub,tg_kid,COALESCE(lead,0) lead,team FROM bg_link ORDER BY thu_hoi, vai DESC, tao_luc DESC'),
+  return {ngay, khoa: k, kt_k_kid: pjs(keyGet('priv_kt_k'))?.kid || null, co_kt: !!keyGet('pub_kt'), mau: bgMau(), dv_dm: dvDm(), nhan_su: nsDay(), nhom: nhomBot(), nhom_lt: keyGet('bg_nhom_lt') || '', nhom_tele: keyGet('bg_nhom_tele') || '', nhom_bmcm: nhomBmcm(),
+    goi_y: JSON.parse(keyGet('bg_goi_y') || '{}'), link: q('SELECT token,ten,vai,nguoi,thu_hoi,tao_luc,luot,gui_cuoi,tg_id IS NOT NULL tg,tg_ten,tg_pub,tg_kenv,tg_luc,tg_may,tg_kid,COALESCE(lead,0) lead,team,COALESCE(ctv,0) ctv,EXISTS(SELECT 1 FROM users u WHERE u.role=\'cskh\' AND u.active=1 AND u.bg_token=bg_link.token) tk FROM bg_link ORDER BY thu_hoi, vai DESC, tao_luc DESC').map(({tg_kenv, tg_luc, tg_may, ...l}) => { const m = tgMayDs({tg_pub: l.tg_pub, tg_kenv, tg_kid: l.tg_kid, tg_luc, tg_may}); return {...l, tg_pubs: m.map(x => x.pub), tg_cu: m.map((x, i) => x.kid === l.tg_kid && x.kid ? -1 : i).filter(i => i >= 0)}; }),
     ds: q('SELECT p.id,p.nguoi,p.buoc,p.muc,p.cha_id,COALESCE(p.vong,1) vong,l.vai link_vai,p.thu_sau,p.da_thu_luc,p.da_thu_nguoi,p.con_no,p.hen_thu,p.co_bill,p.luc,p.env_k,p.dv_k,p.tk_loai,l.ten link_ten FROM bg_phieu p LEFT JOIN bg_link l ON l.token=p.token WHERE p.ngay=? ORDER BY p.luc', ngay)
       .map(r => { let e = null; try { e = JSON.parse(r.env_k); } catch {} return {...r, env_k: e}; }),
     cho_thu: bgChoThu(undefined, 'all'), hoan: bgHoanDs(), phieu_ky: phieuKy(), bo_sung: kyCanBoSung(null),
-    tg_bat: !!tgmDoc()?.token, tg_cho: q('SELECT tg_id,ten_tg,username,ten_khai,vai_khai,pub,luc FROM tg_cho ORDER BY luc DESC')};
+    tg_bat: !!tgmDoc()?.token, tg_cho: q('SELECT c.tg_id,c.ten_tg,c.username,c.ten_khai,c.vai_khai,c.pub,c.luc,(SELECT token FROM bg_link b WHERE b.tg_id=c.tg_id AND b.thu_hoi=0) gan_token FROM tg_cho c ORDER BY c.luc DESC')};
 });
 R('POST', '/api/bg-ql/dv-dm', ({req, body}) => {
   const p = XEM(req);
@@ -2719,11 +2840,16 @@ R('POST', '/api/bg-ql/kt', ({req, body}) => {
   keySet('pub_kt', JSON.stringify(body.pub)); keySet('priv_kt_env', JSON.stringify(body.priv_env));
   audit(req, p.u.id, 'tao_khoa_kt', ''); return {ok: true};
 });
+// khoá riêng kế toán (mở ảnh bill) mã bằng khoá bàn giao K, chỉ trả cho link kế toán; máy chủ không đọc được
+R('POST', '/api/bg-ql/kt-k', ({req, body}) => {
+  const p = CHU(req), k = bgKhoa(), e = body.env;
+  if (!k || e?.kid !== k.kid || typeof e.iv !== 'string' || typeof e.ct !== 'string' || e.ct.length > 12000) throw new Loi(400, 'Gói khoá không hợp lệ');
+  keySet('priv_kt_k', JSON.stringify({kid: e.kid, iv: e.iv, ct: e.ct})); audit(req, p.u.id, 'kt_khoa_form', k.kid); return {ok: true};
+});
 const KT = req => canDangNhap(req, {roles: ['chu', 'quanly', 'ketoan']});
 const ngayHop = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : ngayLam();
-R('GET', '/api/kt/ngay', ({req, url}) => {
-  KT(req);
-  const ngay = ngayHop(url.searchParams.get('ngay')), k = bgKhoa();
+function ktNgay(ngayQ) {
+  const ngay = ngayHop(ngayQ), k = bgKhoa();
   const cot = 'p.id,p.nguoi,p.buoc,p.muc,p.cha_id,COALESCE(p.vong,1) vong,l.vai link_vai,p.ngay,p.thu_sau,p.da_thu_luc,p.da_thu_nguoi,p.da_thu_k,p.con_no,p.hen_thu,p.co_bill,p.luc,p.env_k,(SELECT COUNT(*) FROM kt_bill b WHERE b.phieu_id=p.id) so_bill,d.tt dc_tt,d.ly_do dc_ly_do,d.nguoi dc_nguoi,d.luc dc_luc';
   const tu = Date.parse(ngay + 'T00:00:00+07:00') - 5 * 3600e3, den = tu + 864e5;
   const doc = r => ({...r, env_k: pjs(r.env_k), da_thu_k: pjs(r.da_thu_k)});
@@ -2732,28 +2858,36 @@ R('GET', '/api/kt/ngay', ({req, url}) => {
     // phiếu ngày trước, thu nợ / xác nhận đã thu trong ngày này
     thu_no: q(`SELECT ${cot} FROM bg_phieu p LEFT JOIN bg_link l ON l.token=p.token LEFT JOIN kt_dc d ON d.phieu_id=p.id WHERE p.ngay<>? AND p.da_thu_luc>=? AND p.da_thu_luc<? ORDER BY p.da_thu_luc`, ngay, tu, den).map(doc),
     hoan: q("SELECT id,ma_tra,nguoi,luc,ngay,trang_thai,env_k,chi_k FROM bg_hoan WHERE ngay=? OR (chi_luc>=? AND chi_luc<?)", ngay, tu, den).map(r => ({...r, ma_tra: undefined, env_k: pjs(r.env_k), chi_k: pjs(r.chi_k)}))};
-});
+}
+R('GET', '/api/kt/ngay', ({req, url}) => { KT(req); return ktNgay(url.searchParams.get('ngay')); });
 // Danh sách công nợ: phiếu tư vấn / điều dưỡng có tiền chưa xác nhận thu đủ (còn nợ hoặc chưa có bill), 1 năm gần nhất
-R('GET', '/api/kt/cong-no', ({req}) => {
-  KT(req);
+function ktCongNo() {
   const k = bgKhoa();
   return {kid: k?.kid || null, ds: q(`SELECT p.id,p.nguoi,p.luc,p.ngay,p.buoc,p.muc,COALESCE(p.vong,1) vong,p.env_k,p.da_thu_k,p.con_no,p.hen_thu,p.co_bill,p.thu_sau,
       c.env_k cha_env,c.nguoi cha_nguoi,c.buoc cha_buoc,(SELECT COUNT(*) FROM kt_bill b WHERE b.phieu_id=p.id) so_bill
     FROM bg_phieu p LEFT JOIN bg_phieu c ON c.id=p.cha_id WHERE p.buoc IN ('dv','dd') AND p.thu_sau=1 AND p.da_thu_luc IS NULL AND p.luc>? ORDER BY COALESCE(p.hen_thu,p.ngay), p.luc`, now() - 365 * 864e5)
     .map(r => ({...r, env_k: pjs(r.env_k), da_thu_k: pjs(r.da_thu_k), cha_env: pjs(r.cha_env)}))};
-});
-R('GET', '/api/kt/bill/:id', ({req, params}) => { KT(req); return {ds: q('SELECT id,luc,env FROM kt_bill WHERE phieu_id=? ORDER BY id', +params.id).map(r => ({id: r.id, luc: r.luc, env: JSON.parse(r.env)}))}; });
-R('POST', '/api/kt/doi-chieu', ({req, body}) => {
-  const p = KT(req);
+}
+R('GET', '/api/kt/cong-no', ({req}) => { KT(req); return ktCongNo(); });
+const ktBill = id => ({ds: q('SELECT id,luc,env FROM kt_bill WHERE phieu_id=? ORDER BY id', +id).map(r => ({id: r.id, luc: r.luc, env: JSON.parse(r.env)}))});
+R('GET', '/api/kt/bill/:id', ({req, params}) => { KT(req); return ktBill(params.id); });
+function ktDoiChieu(req, body, uid, nguoi) {
   const tt = ['khop', 'lech'].includes(body.tt) ? body.tt : null, ly = str(body.ly_do, 300)?.trim() || null;
   if (tt === 'lech' && !ly) throw new Loi(400, 'Lệch thì ghi lý do');
   const id = +body.id; if (!q1('SELECT 1 FROM bg_phieu WHERE id=?', id)) throw new Loi(404, 'Không có phiếu này');
-  const nguoi = p.u.ten_hien || p.u.username;
   if (!tt) run('DELETE FROM kt_dc WHERE phieu_id=?', id);
   else run('INSERT OR REPLACE INTO kt_dc(phieu_id,tt,ly_do,nguoi,luc) VALUES(?,?,?,?,?)', id, tt, tt === 'khop' ? null : ly, nguoi, now());
-  audit(req, p.u.id, 'kt_doi_chieu', `${id} ${tt || 'bo'}`);
+  audit(req, uid, 'kt_doi_chieu', `${id} ${tt || 'bo'}${uid ? '' : ' · form ' + nguoi}`);
+  ktTraLoi(id, tt, ly, nguoi, body.bao).catch(e => console.log('[bg] không trả lời được tin kế toán', e.message));
   return {ok: true, tt, ly_do: tt === 'lech' ? ly : null, nguoi, luc: now()};
-});
+}
+R('POST', '/api/kt/doi-chieu', ({req, body}) => { const p = KT(req); return ktDoiChieu(req, body, p.u.id, p.u.ten_hien || p.u.username); });
+// Form kế toán (link riêng, mở trong Telegram): cùng dữ liệu như tài khoản kế toán
+const ktLink = (req, token) => { const l = bgLink(token, req, 'kt'); if (l.vai !== 'ketoan') throw new Loi(403, 'Link này không phải link kế toán'); return l; };
+R('GET', '/api/bg/:token/kt/ngay', ({req, url, params}) => { ktLink(req, params.token); return ktNgay(url.searchParams.get('ngay')); });
+R('GET', '/api/bg/:token/kt/cong-no', ({req, params}) => { ktLink(req, params.token); return ktCongNo(); });
+R('GET', '/api/bg/:token/kt/bill/:id', ({req, params}) => { ktLink(req, params.token); return ktBill(params.id); });
+R('POST', '/api/bg/:token/kt/doi-chieu', ({req, body, params}) => { const l = ktLink(req, params.token); return ktDoiChieu(req, body, null, l.nguoi || l.ten); });
 // Bổ sung SĐT gọi cho khách cũ: trình duyệt chủ mở env, niêm phong SĐT cho khoá gọi
 R('GET', '/api/bg-ql/sdt-thieu', ({req}) => {
   XEM(req);
@@ -2769,7 +2903,8 @@ R('POST', '/api/bg-ql/sdt-goi', ({req, body}) => {
 });
 R('POST', '/api/bg-ql/link', ({req, body}) => {
   const p = XEM(req);
-  const vai = BG_VAI.includes(body.vai) ? body.vai : 'tele';
+  // CTV = bộ phận riêng nhưng chỉ làm tele: lưu link tele + cờ ctv để mọi luồng tele dùng chung
+  const vaiChon = BG_VAI.includes(body.vai) ? body.vai : 'tele', ctv = vaiChon === 'ctv' ? 1 : 0, vai = ctv ? 'tele' : vaiChon;
   if (vai === 'cskh') throw new Loi(400, 'CSKH dùng tài khoản riêng: tạo ở tab Người dùng, vai trò CSKH');
   // ds: mỗi tên 1 link riêng, tên khoá cứng theo link (nhân viên không gõ tên được)
   if (Array.isArray(body.ds)) {
@@ -2781,17 +2916,17 @@ R('POST', '/api/bg-ql/link', ({req, body}) => {
       if (co.has(ten.toLowerCase())) { bo.push(ten); continue; }
       co.add(ten.toLowerCase());
       const token = crypto.randomBytes(24).toString('base64url');
-      run('INSERT INTO bg_link(token,ten,vai,tao_luc,nguoi) VALUES(?,?,?,?,?)', token, ten, vai, now(), ten);
+      run('INSERT INTO bg_link(token,ten,vai,tao_luc,nguoi,ctv) VALUES(?,?,?,?,?,?)', token, ten, vai, now(), ten, ctv);
       tao.push(token);
     }
     if (!tao.length && !bo.length) throw new Loi(400, 'Ghi ít nhất 1 tên, mỗi dòng 1 người');
-    audit(req, p.u.id, 'bg_link_tao', `${vai} · ${tao.length} link riêng`);
+    audit(req, p.u.id, 'bg_link_tao', `${vaiChon} · ${tao.length} link riêng`);
     return {tao: tao.length, bo, tokens: tao};
   }
   const ten = str(body.ten, 60)?.trim(); if (!ten) throw new Loi(400, 'Đặt tên link (vd Tele Team 1, Tư vấn Lan)');
   const token = crypto.randomBytes(24).toString('base64url');
-  run('INSERT INTO bg_link(token,ten,vai,tao_luc) VALUES(?,?,?,?)', token, ten, vai, now());
-  audit(req, p.u.id, 'bg_link_tao', `${vai} · ${ten}`);
+  run('INSERT INTO bg_link(token,ten,vai,tao_luc,ctv) VALUES(?,?,?,?,?)', token, ten, vai, now(), ctv);
+  audit(req, p.u.id, 'bg_link_tao', `${vaiChon} · ${ten}`);
   return {token};
 });
 R('POST', '/api/bg-ql/nhom-bmcm', ({req, body}) => {
@@ -2815,8 +2950,8 @@ function bgBaoTele(x) {
   const nhom = keyGet('bg_nhom_tele');
   if (!nhom || !botGoi) return;
   const bao = x.bao && typeof x.bao === 'object' ? x.bao : {}, s = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
-  const ten = s(bao.ten, 60), dv = s(bao.dv, 120), gio = s(bao.gio, 10), ngay = x.ngay ? x.ngay.split('-').reverse().slice(0, 2).join('/') : '';
-  const text = !x.bao ? tinNgan('📋', x.ma, '', 'Tele bàn giao (form tele bản cũ, tắt hẳn rồi mở lại)') : tinNgan('📋', x.ma, ten, `Tele ${tenBao(x.nguoi)} đã bàn giao khách${gio ? ', hẹn đến ' + gio : ''}, mời lễ tân đón khách.`);
+  const ten = s(bao.ten, 60), dv = s(bao.dv, 120), gio = s(bao.gio, 10), nh = /^\d{4}-\d{2}-\d{2}$/.test(bao.ngay || '') ? bao.ngay : x.ngay, ngay = nh ? nh.split('-').reverse().slice(0, 2).join('/') : '';
+  const text = !x.bao ? tinNgan('📋', x.ma, '', 'Tele bàn giao (form tele bản cũ, tắt hẳn rồi mở lại)') : tinNgan('📋', x.ma, ten, `Tele ${tenBao(x.nguoi)} đã bàn giao khách, hẹn đến${gio ? ' ' + gio : ''}${ngay ? ' ngày ' + ngay : ''}, mời lễ tân đón khách.`);
   botGoi('sendMessage', {chat_id: nhom, text}).catch(e => console.log('[bg] không báo được nhóm tele', e.message));
 }
 R('POST', '/api/bg-ql/nhom-lt', ({req, body}) => {
@@ -2829,8 +2964,100 @@ R('POST', '/api/bg-ql/nhom-lt', ({req, body}) => {
 });
 // Lễ tân gửi xong: bot báo vào nhóm đã chọn để tư vấn biết khách đã tới. Chỉ mã KH + tên nhân sự, không có tên/SĐT khách
 function tinLeTan(x) {
-  return tinNgan('🛎', x.ma, x.ten, `Lễ tân ${tenBao(x.nguoi)} đã đón khách, mời tư vấn tiếp nhận.`);
+  return tinNgan('🛎', x.ma, x.ten, `Lễ tân ${tenBao(x.nguoi)} đã hoàn tất thủ tục đón khách, mời tư vấn tiếp nhận.`);
 }
+const MA_TRONG_TIN = /\b(?:KH[A-Z]{0,3}\d{2,9}|CTV\d{3,8}|TR\d{2,7})\b/gi;
+// mọi tin bot gửi vào nhóm đều lưu số hiệu (ma_tra '' khi tin không có mã khách)
+function ghiTinBot(chat, msg, text) {
+  if (!/^-/.test(String(chat))) return; // chỉ tin trong nhóm
+  const ds = new Set((String(text || '').match(MA_TRONG_TIN) || []).map(chuanMaBg));
+  if (!ds.size) ds.add('');
+  for (const ma of ds) run('INSERT OR IGNORE INTO bg_tin(chat,msg,ma_tra,luc) VALUES(?,?,?,?)', String(chat), +msg, ma ? hmac('ma:' + ma) : '', now());
+}
+async function xoaCacTin(ds) {
+  let xoa = 0, loi = 0;
+  const theoNhom = new Map(); for (const t of ds) { if (!theoNhom.has(t.chat)) theoNhom.set(t.chat, new Set()); theoNhom.get(t.chat).add(+t.msg); }
+  for (const [chat, set] of theoNhom) {
+    const ids = [...set];
+    for (let i = 0; i < ids.length; i += 100) {
+      const lo = ids.slice(i, i + 100);
+      try { await botGoi('deleteMessages', {chat_id: chat, message_ids: lo}); xoa += lo.length; }
+      catch { for (const m of lo) { try { await botGoi('deleteMessage', {chat_id: chat, message_id: m}); xoa++; } catch { loi++; } } }
+    }
+  }
+  return {xoa, loi};
+}
+async function xoaTinBot(ma_tra) {
+  const ds = q('SELECT DISTINCT chat, msg FROM bg_tin WHERE ma_tra=? AND luc>?', ma_tra, now() - 47.5 * 3600e3);
+  const kq = await xoaCacTin(ds);
+  const msgs = ds.map(t => t.chat + ':' + t.msg);
+  run('DELETE FROM bg_tin WHERE ma_tra=?', ma_tra);
+  for (const k of msgs) { const [c, m] = k.split(':'); run('DELETE FROM bg_tin WHERE chat=? AND msg=?', c, +m); }
+  return kq;
+}
+// Chủ 27/12: tin bot trong nhóm chỉ giữ trong ngày, qua 0h xoá hết tin của ngày hôm trước
+async function donTinBotHomTruoc() {
+  if (!botGoi || ENV.BOT_GIU_TIN === '1') return;
+  const homNay = ngayVN(); if (keyGet('bot_don_tin') === homNay) return;
+  const dau = Date.parse(homNay + 'T00:00:00+07:00');
+  keySet('bot_don_tin', homNay);
+  const ds = q('SELECT DISTINCT chat, msg FROM bg_tin WHERE luc<?', dau);
+  const kq = ds.length ? await xoaCacTin(ds) : {xoa: 0, loi: 0};
+  run('DELETE FROM bg_tin WHERE luc<?', dau);
+  if (ds.length) console.log('[bot] dọn tin nhóm hôm trước: xoá', kq.xoa, 'lỗi', kq.loi);
+}
+setInterval(() => donTinBotHomTruoc().catch(e => console.log('[bot] dọn tin lỗi', e.message)), 5 * 60e3).unref?.();
+// xoá hẳn các phiếu bàn giao + dữ liệu đi kèm; mã nào không còn phiếu thì bỏ luôn khách khỏi danh sách CSKH
+function xoaPhieuBg(ids, mts) {
+  const dau = ids.map(() => '?').join(',');
+  db.exec('BEGIN');
+  try {
+    if (ids.length) {
+      const ky = q(`SELECT id FROM bg_ky WHERE goc_id IN (${dau}) OR phieu_id IN (${dau})`, ...ids, ...ids).map(r => r.id);
+      if (ky.length) run(`DELETE FROM bg_ky_cv WHERE ky_id IN (${ky.map(() => '?').join(',')})`, ...ky);
+      run(`DELETE FROM bg_ky_k WHERE goc_id IN (${dau})`, ...ids);
+      run(`DELETE FROM bg_ky WHERE goc_id IN (${dau}) OR phieu_id IN (${dau})`, ...ids, ...ids);
+      run(`DELETE FROM bg_ht WHERE goc_id IN (${dau})`, ...ids);
+      run(`DELETE FROM kt_bill WHERE phieu_id IN (${dau})`, ...ids);
+      run(`DELETE FROM kt_dc WHERE phieu_id IN (${dau})`, ...ids);
+      run(`DELETE FROM kho_dong WHERE khoa IN (${dau})`, ...ids.map(i => 'dd:' + i));
+      run(`DELETE FROM bg_phieu WHERE id IN (${dau})`, ...ids);
+    }
+    for (const mt of mts) if (!q1('SELECT 1 FROM bg_phieu WHERE ma_tra=?', mt)) run('DELETE FROM cs_nhan WHERE ma_tra=?', mt);
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+}
+// Chủ 27/12 "xoá toàn bộ dữ liệu có chữ test": nội dung phiếu mã hoá nên trình duyệt chủ giải mã và lọc, máy chủ chỉ trả phiếu và xoá theo id
+R('GET', '/api/chu/bg-quet', ({req}) => { CHU(req); const k = bgKhoa();
+  return {kid: k?.kid || null, ds: q('SELECT id, buoc, nguoi, ngay, cha_id, ma_tra, env_k FROM bg_phieu WHERE luc>? ORDER BY id', now() - 90 * 864e5).map(x => ({...x, env_k: pjs(x.env_k)}))}; });
+R('POST', '/api/chu/bg-xoa-phieu', async ({req, body}) => {
+  const u = CHU(req);
+  if (body.xac_nhan !== 'XOA') throw new Loi(400, 'Thiếu xác nhận xoá');
+  let ids = [...new Set((Array.isArray(body.ids) ? body.ids : []).map(Number).filter(Number.isInteger))].slice(0, 500);
+  // kèm phiếu con (lễ tân, tư vấn, điều dưỡng làm tiếp trên phiếu test)
+  for (let them = ids; them.length;) { const moi = q(`SELECT id FROM bg_phieu WHERE cha_id IN (${them.map(() => '?').join(',')})`, ...them).map(r => r.id).filter(i => !ids.includes(i)); ids = ids.concat(moi); them = moi; }
+  const ds = ids.length ? q(`SELECT id, ma_tra FROM bg_phieu WHERE id IN (${ids.map(() => '?').join(',')})`, ...ids) : [];
+  if (!ds.length) throw new Loi(404, 'Không còn phiếu nào để xoá');
+  const mts = [...new Set(ds.map(x => x.ma_tra))];
+  xoaPhieuBg(ds.map(x => x.id), mts);
+  let tx = 0, tl = 0;
+  if (botGoi) for (const mt of mts) if (!q1('SELECT 1 FROM bg_phieu WHERE ma_tra=?', mt)) { const t = await xoaTinBot(mt); tx += t.xoa; tl += t.loi; }
+  audit(req, u.id, 'bg_xoa_test', `phieu=${ds.length} ma=${mts.length} tin=${tx}`);
+  return {ok: true, phieu: ds.length, ma: mts.length, tin_xoa: tx, tin_loi: tl};
+});
+// Chủ xoá khách test (27/12): xoá mọi phiếu bàn giao của mã + dữ liệu đi kèm + tin bot trong nhóm. Xem trước rồi mới xoá.
+function phieuCuaMa(ma_tra) { return q('SELECT id, buoc, nguoi, luc FROM bg_phieu WHERE ma_tra=? ORDER BY id', ma_tra); }
+R('POST', '/api/chu/bg-xoa-khach', async ({req, body}) => {
+  const u = CHU(req), ma = kiemMaBg(body.ma || ''), mt = hmac('ma:' + ma), ds = phieuCuaMa(mt);
+  const tin = q1('SELECT COUNT(DISTINCT chat||\':\'||msg) n FROM bg_tin WHERE ma_tra=? AND luc>?', mt, now() - 47.5 * 3600e3).n;
+  if (!body.xac_nhan) return {ma, phieu: ds.length, buoc: [...new Set(ds.map(x => x.buoc))], tin};
+  if (chuanMaBg(body.xac_nhan) !== ma) throw new Loi(400, 'Gõ lại đúng mã khách để xác nhận xoá');
+  const ids = ds.map(x => x.id);
+  xoaPhieuBg(ids, [mt]);
+  const t = botGoi ? await xoaTinBot(mt) : {xoa: 0, loi: 0};
+  audit(req, u.id, 'bg_xoa_khach', `${ma} phieu=${ids.length} tin=${t.xoa}`);
+  return {ok: true, ma, phieu: ids.length, tin_xoa: t.xoa, tin_loi: t.loi};
+});
 // Tin bot báo nhóm: chỉ mã KH - tên - trạng thái (chủ chốt 24/12)
 function tinNgan(icon, ma, ten, tt) { ten = tenBao(ten); return `${icon} ${ma} - ${ten || '(chưa ghi tên)'} - ${tt}`; }
 function bgBaoTaiKham(text) {
@@ -2843,6 +3070,269 @@ function bgBaoLeTan(x) {
   if (!nhom || !botGoi) return;
   botGoi('sendMessage', {chat_id: nhom, text: tinLeTan(x)}).catch(e => console.log('[bg] không báo được lễ tân', e.message));
 }
+// tele cộng tác viên (chủ 27/12): form có tab Doanh thu của tôi, chỉ tính tiền dịch vụ tư vấn
+R('POST', '/api/bg-ql/link/ctv', ({req, body}) => {
+  const p = XEM(req);
+  const l = q1('SELECT token,vai,ten FROM bg_link WHERE token=? AND thu_hoi=0', String(body.token || ''));
+  if (!l) throw new Loi(404, 'Không có link này');
+  if (l.vai !== 'tele') throw new Loi(400, 'Chỉ link Tele mới đặt là CTV được');
+  const ctv = body.ctv ? 1 : 0;
+  run('UPDATE bg_link SET ctv=? WHERE token=?', ctv, l.token);
+  audit(req, p.u.id, 'bg_link_ctv', `${l.ten} · ${ctv ? 'bật' : 'tắt'}`);
+  return {ok: true};
+});
+// Doanh thu của tele CTV: khách chính link này bàn giao, kèm phiếu tư vấn vòng 1, 2 (trình duyệt tự giải, chỉ cộng ô Tiền dịch vụ)
+R('GET', '/api/bg/:token/ctv-dt', ({req, params}) => {
+  const l = bgLink(params.token, req, true), k = bgKhoa();
+  if (!k) throw new Loi(409, 'Quản lý chưa bật khoá bàn giao');
+  if (l.vai !== 'tele' || !l.ctv) throw new Loi(403, 'Link này không xem được doanh thu');
+  const sp = new URL(req.url || '/', 'http://x').searchParams, ok = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+  const den = ok(sp.get('den')) ? sp.get('den') : ngayLam(), tu = ok(sp.get('tu')) ? sp.get('tu') : den.slice(0, 8) + '01';
+  if (tu > den || (Date.parse(den) - Date.parse(tu)) > 62 * 86400e3) throw new Loi(400, 'Chọn tối đa 2 tháng');
+  const goc = q("SELECT id,ngay,env_k FROM bg_phieu WHERE token=? AND buoc='tele' ORDER BY id DESC LIMIT 3000", l.token);
+  const ids = goc.map(x => x.id);
+  const dv = ids.length ? q(`SELECT id,cha_id,ngay,COALESCE(vong,1) vong,env_k,thu_sau,da_thu_luc,con_no FROM bg_phieu WHERE buoc='dv' AND cha_id IN (${ids.map(() => '?').join(',')}) AND ngay BETWEEN ? AND ?`, ...ids, tu, den) : [];
+  const can = new Set(dv.map(d => d.cha_id));
+  return {kid: k.kid, tu, den, ds: goc.filter(x => can.has(x.id)).map(x => ({id: x.id, ngay: x.ngay, env_k: envKid(x.env_k, k.kid),
+    dv: dv.filter(d => d.cha_id === x.id).map(d => ({ngay: d.ngay, vong: d.vong, env_k: envKid(d.env_k, k.kid), con_no: d.thu_sau && !d.da_thu_luc ? 1 : 0}))}))};
+});
+// Tab "Tháng của tôi" của tele (chủ 27/12): khách link này bàn giao trong tháng + tiền lễ tân, tư vấn vòng 1, 2 phát sinh trong tháng,
+// kèm KPI tháng của tele này (doanh số, số khách). Máy chủ không đọc được số tiền (mã hoá), trình duyệt tự giải rồi chia Tiền dịch vụ / Phụ phí / Tổng.
+R('GET', '/api/bg/:token/tele-thang', ({req, params}) => {
+  const l = bgLink(params.token, req, true), k = bgKhoa();
+  if (!k) throw new Loi(409, 'Quản lý chưa bật khoá bàn giao');
+  if (l.vai !== 'tele') throw new Loi(403, 'Chỉ form tele xem được');
+  const sp = new URL(req.url || '/', 'http://x').searchParams;
+  const th = /^\d{4}-\d{2}$/.test(sp.get('thang') || '') ? sp.get('thang') : ngayLam().slice(0, 7);
+  const tu = th + '-01', den = th + '-31';
+  const goc = q("SELECT id,ngay,luc,env_k FROM bg_phieu WHERE token=? AND buoc='tele' AND luc>? ORDER BY id DESC LIMIT 4000", l.token, Date.parse(tu) - 75 * 864e5);
+  const theo = new Map();
+  for (let i = 0; i < goc.length; i += 500) {
+    const lo = goc.slice(i, i + 500).map(x => x.id);
+    for (const c of q(`SELECT cha_id,buoc,ngay,luc,nguoi,COALESCE(vong,1) vong,env_k,thu_sau,da_thu_luc FROM bg_phieu WHERE buoc IN ('le_tan','dv') AND cha_id IN (${lo.map(() => '?').join(',')}) ORDER BY luc`, ...lo)) {
+      if (!theo.has(c.cha_id)) theo.set(c.cha_id, []); theo.get(c.cha_id).push(c);
+    }
+  }
+  const trongThang = d => d >= tu && d <= den;
+  const ds = goc.filter(x => trongThang(x.ngay) || (theo.get(x.id) || []).some(c => trongThang(c.ngay)));
+  const boThi = s => s.replace(/(^| )thi(?= |$)/g, ' ').replace(/\s+/g, ' ').trim();
+  const kk = boThi(khoaTen(l.nguoi || l.ten)), kp = kpiThang(th).tele.find(t => cungNguoi(boThi(khoaTen(t.ten)), kk));
+  return {kid: k.kid, thang: th, kpi: kp ? {ds: kp.ds || 0, khach: kp.khach || 0, team: kp.team || ''} : null,
+    ds: ds.map(x => ({id: x.id, ngay: x.ngay, env_k: envKid(x.env_k, k.kid),
+      con: (theo.get(x.id) || []).map(c => ({buoc: c.buoc, ngay: c.ngay, luc: c.luc, nguoi: c.nguoi, vong: c.vong, env_k: envKid(c.env_k, k.kid), con_no: c.thu_sau && !c.da_thu_luc ? 1 : 0}))}))};
+});
+// Tab "Khách hôm nay" của CTV: phiếu tele của chính link 60 ngày gần đây kèm lễ tân + tư vấn; trình duyệt giải mã rồi lọc theo ngày hẹn / ngày đến
+R('GET', '/api/bg/:token/ctv-kh', ({req, params}) => {
+  const l = bgLink(params.token, req, true), k = bgKhoa();
+  if (!k) throw new Loi(409, 'Quản lý chưa bật khoá bàn giao');
+  if (l.vai !== 'tele' || !l.ctv) throw new Loi(403, 'Link này không xem được');
+  const goc = q("SELECT id,ngay,luc,env_k FROM bg_phieu WHERE token=? AND buoc='tele' AND luc>? ORDER BY id DESC LIMIT 2000", l.token, now() - 60 * 864e5);
+  const ids = goc.map(x => x.id), dau = ids.map(() => '?').join(',');
+  const con = ids.length ? q(`SELECT cha_id,buoc,ngay,luc,nguoi,COALESCE(vong,1) vong,env_k,thu_sau,da_thu_luc FROM bg_phieu WHERE buoc IN ('le_tan','dv') AND cha_id IN (${dau}) ORDER BY luc`, ...ids) : [];
+  return {kid: k.kid, ngay: ngayLam(), ds: goc.map(x => ({id: x.id, ngay: x.ngay, luc: x.luc, env_k: envKid(x.env_k, k.kid),
+    lt: con.filter(c => c.cha_id === x.id && c.buoc === 'le_tan').map(c => ({ngay: c.ngay, luc: c.luc, nguoi: c.nguoi}))[0] || null,
+    dv: con.filter(c => c.cha_id === x.id && c.buoc === 'dv').map(c => ({ngay: c.ngay, luc: c.luc, nguoi: c.nguoi, vong: c.vong, env_k: envKid(c.env_k, k.kid), con_no: c.thu_sau && !c.da_thu_luc ? 1 : 0}))}))};
+});
+// Lead tele (chủ 27/12): lịch hẹn của cả team để xem khung giờ dồn khách. Máy chủ không đọc được ngày/giờ hẹn (nằm trong phần mã hoá),
+// nên gửi phiếu tele 60 ngày gần đây của các tele cùng team (theo KPI tháng) kèm mốc lễ tân / tư vấn; trình duyệt của lead giải mã rồi lọc.
+R('GET', '/api/bg/:token/lich-team', ({req, params}) => {
+  const l = bgLink(params.token, req, true), k = bgKhoa();
+  if (!k) throw new Loi(409, 'Quản lý chưa bật khoá bàn giao');
+  if (l.vai !== 'tele' || !l.lead || !l.team) throw new Loi(403, 'Link này không xem được lịch team');
+  // so tên bỏ chữ "thị" (KPI "Trần Thị Thu Huyền" = link "Trần Thu Huyền")
+  const boThi = s => s.replace(/(^| )thi(?= |$)/g, ' ').replace(/\s+/g, ' ').trim();
+  const ten = kpiThang(ngayVN().slice(0, 7)).tele.filter(t => khoaTeam(t.team) === khoaTeam(l.team)).map(t => ({ten: t.ten, k: boThi(khoaTen(t.ten))}));
+  const links = q("SELECT token,ten,nguoi FROM bg_link WHERE vai='tele'").map(x => {
+    const kk = boThi(khoaTen(x.nguoi || x.ten)), t = ten.find(t => cungNguoi(t.k, kk));
+    return t || x.token === l.token ? {token: x.token, tele: t?.ten || x.nguoi || x.ten} : null;
+  }).filter(Boolean);
+  if (!links.length) return {kid: k.kid, ngay: ngayLam(), team: l.team, so_tele: 0, ds: []};
+  const tenCua = new Map(links.map(x => [x.token, x.tele]));
+  const goc = q(`SELECT id,token,ngay,luc,env_k FROM bg_phieu WHERE buoc='tele' AND luc>? AND token IN (${links.map(() => '?').join(',')}) ORDER BY id DESC LIMIT 5000`, now() - 60 * 864e5, ...links.map(x => x.token));
+  const ids = goc.map(x => x.id), con = new Map();
+  for (let i = 0; i < ids.length; i += 500) {
+    const lo = ids.slice(i, i + 500);
+    for (const c of q(`SELECT cha_id,buoc,ngay,luc FROM bg_phieu WHERE buoc IN ('le_tan','dv') AND cha_id IN (${lo.map(() => '?').join(',')}) ORDER BY luc`, ...lo)) {
+      const o = con.get(c.cha_id) || {}; if (!o[c.buoc]) o[c.buoc] = {ngay: c.ngay, luc: c.luc}; con.set(c.cha_id, o);
+    }
+  }
+  return {kid: k.kid, ngay: ngayLam(), team: l.team, so_tele: new Set(links.map(x => x.tele)).size, ds: goc.map(x => ({id: x.id, luc: x.luc, ngay: x.ngay, tele: tenCua.get(x.token), env_k: envKid(x.env_k, k.kid),
+    lt: con.get(x.id)?.le_tan || null, dv: con.get(x.id)?.dv || null}))};
+});
+// Tích chọn khách = đang tiếp nhận (lễ tân đón, tư vấn đang tư vấn, điều dưỡng tiếp nhận); bỏ tích thì xoá
+const NHAN_VAI = {le_tan: 'le_tan', dv: 'dv', dd: 'dd'};
+R('POST', '/api/bg/:token/dang-nhan', ({req, params, body}) => {
+  const l = bgLink(params.token, req), buoc = NHAN_VAI[l.vai];
+  if (!buoc) throw new Loi(403, 'Bộ phận này không tiếp nhận khách');
+  const id = Number(body.cha_id);
+  if (!Number.isInteger(id) || !q1("SELECT 1 FROM bg_phieu WHERE id=? AND (buoc='tele' OR (buoc='le_tan' AND cha_id IS NULL))", id)) throw new Loi(404, 'Không thấy khách này');
+  if (body.bo) {
+    run('DELETE FROM bg_nhan WHERE cha_id=? AND buoc=? AND token=?', id, buoc, l.token);
+    // lễ tân tích nhầm rồi bỏ tích (chưa gửi phiếu): xoá tin "đã đón" trong nhóm, khách còn ở cửa thì nhắc lại (chủ 27/12)
+    const d = donTin.get(id + ':' + buoc);
+    if (d && d.token === l.token && !daXongBuoc(id, buoc)) {
+      donTin.delete(id + ':' + buoc);
+      if (botGoi) botGoi('deleteMessage', {chat_id: d.chat, message_id: d.msg}).catch(() => {});
+      const den = buoc === 'le_tan' && q1("SELECT nguoi, luc FROM bg_nhan WHERE cha_id=? AND buoc='den'", id);
+      if (den && d.ma) denNhac.set(id, {ma: d.ma, ten: d.ten, ai: tenBao(den.nguoi), tu: den.luc, gui: 0, lan: 0, msg: null});
+    }
+    return {ok: true};
+  }
+  // một khách một người nhận mỗi bước (chủ 27/12): người khác đang tích thì chặn, người đó bỏ tích hoặc gửi phiếu xong mới tích được
+  const khac = nguoiDangNhan(id, buoc, l.token);
+  if (khac) throw new Loi(409, `${({le_tan: 'Lễ tân', dv: 'Tư vấn', dd: 'Điều dưỡng'})[buoc]} ${khac.nguoi} đang nhận khách này, chưa tích được.`);
+  const nguoi = l.nguoi || str(body.nguoi, 60)?.trim() || l.ten;
+  const lan1 = !daXongBuoc(id, buoc);
+  run('INSERT INTO bg_nhan(cha_id,buoc,token,nguoi,luc) VALUES(?,?,?,?,?) ON CONFLICT(cha_id,buoc,token) DO UPDATE SET nguoi=excluded.nguoi, luc=excluded.luc', id, buoc, l.token, nguoi, now());
+  // lễ tân tích khách lần đầu: bot báo nhóm lễ tân đã đón, đang làm thủ tục (chủ 27/12)
+  // tư vấn / điều dưỡng tích nhận khách lần đầu: báo nhóm bàn giao để tele và các bộ phận biết khách đang ở đâu (chủ 27/12)
+  if (buoc === 'dv') { const n = tvNhac.get(id), nhom = keyGet('bg_nhom_lt'); tvNhac.delete(id); if (n?.msg && nhom && botGoi) botGoi('deleteMessage', {chat_id: nhom, message_id: n.msg}).catch(() => {}); }
+  if (lan1 && buoc !== 'le_tan') {
+    const goc = q1('SELECT ma_tra FROM bg_phieu WHERE id=?', id), ma = chuanMaBg(body.bao?.ma), ten = str(body.bao?.ten, 80), nhom = keyGet('bg_nhom_tele');
+    if (ma && hmac('ma:' + ma) === goc?.ma_tra && nhom && botGoi)
+      botGoi('sendMessage', {chat_id: nhom, text: tinNgan('🩺', ma, ten, buoc === 'dv' ? `Tư vấn ${tenBao(nguoi)} đã nhận khách, đang tư vấn.` : `Điều dưỡng ${tenBao(nguoi)} đã tiếp nhận khách.`)})
+        .then(m => { if (m?.message_id) donTin.set(id + ':' + buoc, {chat: nhom, msg: m.message_id, token: l.token, ma, ten}); }).catch(e => console.log('[bg] không báo được nhận khách', e.message));
+  }
+  if (lan1 && buoc === 'le_tan') {
+    const n = denNhac.get(id), goc = q1('SELECT ma_tra FROM bg_phieu WHERE id=?', id), ma = chuanMaBg(body.bao?.ma || n?.ma);
+    denNhac.delete(id);
+    const nhom = keyGet('bg_nhom_lt');
+    if (n?.msg && nhom && botGoi) botGoi('deleteMessage', {chat_id: nhom, message_id: n.msg}).catch(() => {});
+    const ten = str(body.bao?.ten, 80) || n?.ten;
+    if (ma && hmac('ma:' + ma) === goc?.ma_tra && nhom && botGoi)
+      botGoi('sendMessage', {chat_id: nhom, text: tinNgan('🤝', ma, ten, `Lễ tân ${tenBao(nguoi)} đã đón được khách, đang làm thủ tục thông tin.`)})
+        .then(m => { if (m?.message_id) donTin.set(id + ':le_tan', {chat: nhom, msg: m.message_id, token: l.token, ma, ten}); }).catch(e => console.log('[bg] không báo được lễ tân đón', e.message));
+  }
+  return {ok: true};
+});
+// Khách đã tới cửa mà lễ tân chưa tích nhận: bot nhắc lại nhóm lễ tân mỗi phút (chủ 27/12), tối đa 3 tiếng (khách có khi đợi hơn 1 tiếng).
+// Giữ trong bộ nhớ (mã + tên chỉ để soạn tin), khởi động lại máy chủ thì thôi nhắc.
+const denNhac = new Map();
+const denGoc = new Map(); // tin 🚪 khách tới cửa, để tele bỏ tích nhầm thì xoá
+const donTin = new Map(); // tin "lễ tân đã đón" vừa gửi, để bỏ tích nhầm thì xoá
+// bước này đã có người nhận (24h) hoặc đã có phiếu: tích thêm không báo lại. Tư vấn tính theo vòng hiện tại: đã có phiếu dv thì vòng sau được báo lại.
+const daXongBuoc = (id, buoc) => buoc === 'le_tan' ? daDonLt(id)
+  : !!(q1('SELECT 1 FROM bg_nhan WHERE cha_id=? AND buoc=? AND luc>? AND luc>COALESCE((SELECT MAX(luc) FROM bg_phieu WHERE cha_id=? AND buoc=?),0)', id, buoc, now() - 864e5, id, buoc));
+const nguoiDangNhan = (id, buoc, token) => buoc === 'le_tan' && q1("SELECT 1 FROM bg_phieu WHERE cha_id=? AND buoc='le_tan'", id) ? null
+  : q1('SELECT nguoi FROM bg_nhan WHERE cha_id=? AND buoc=? AND token<>? AND luc>? AND luc>COALESCE((SELECT MAX(luc) FROM bg_phieu WHERE cha_id=? AND buoc=?),0) ORDER BY luc LIMIT 1', id, buoc, token, now() - 864e5, id, buoc);
+const daDonLt = id => !!(q1("SELECT 1 FROM bg_nhan WHERE cha_id=? AND buoc='le_tan' AND luc>?", id, now() - 864e5) || q1("SELECT 1 FROM bg_phieu WHERE cha_id=? AND buoc='le_tan'", id));
+// Lễ tân làm xong thủ tục, mời tư vấn: chưa tư vấn nào tích nhận thì 15 phút nhắc 1 lần (chủ 27/12), tin mới xoá tin nhắc trước, tối đa 3 tiếng
+const tvNhac = new Map();
+const boVe = id => !!q1("SELECT 1 FROM bg_nhan WHERE cha_id=? AND buoc='ve' AND luc>?", id, now() - 864e5);
+async function nhacTuVan() {
+  const nhom = keyGet('bg_nhom_lt');
+  for (const [id, n] of tvNhac) {
+    const xong = q1('SELECT 1 FROM bg_nhan WHERE cha_id=? AND buoc=? AND luc>?', id, 'dv', n.tu - 60e3) || q1("SELECT 1 FROM bg_phieu WHERE cha_id=? AND buoc='dv' AND luc>?", id, n.tu - 60e3);
+    if (xong || boVe(id) || now() - n.tu > 180 * 60e3 || !nhom || !botGoi) { if (n.msg && nhom && botGoi) botGoi('deleteMessage', {chat_id: nhom, message_id: n.msg}).catch(() => {}); tvNhac.delete(id); continue; }
+    if (now() - n.gui < 15 * 60e3) continue;
+    n.gui = now();
+    const phut = Math.max(1, Math.round((now() - n.tu) / 60e3));
+    const lau = phut >= 60 ? `${Math.floor(phut / 60)} tiếng${phut % 60 ? ' ' + (phut % 60) + ' phút' : ''}` : phut + ' phút';
+    if (n.msg) botGoi('deleteMessage', {chat_id: nhom, message_id: n.msg}).catch(() => {});
+    try { const m = await botGoi('sendMessage', {chat_id: nhom, text: tinNgan('⏰', n.ma, n.ten, `Lễ tân ${n.ai} làm xong thủ tục ${lau}, CHƯA có tư vấn nhận khách. Tư vấn ra đón và tích nhận khách trên form.`)}); n.msg = m?.message_id || null; }
+    catch (e) { console.log('[bg] không nhắc được tư vấn', e.message); }
+  }
+}
+async function nhacDenCua() {
+  const nhom = keyGet('bg_nhom_lt');
+  for (const [id, n] of denNhac) {
+    if (daDonLt(id) || boVe(id) || !q1("SELECT 1 FROM bg_nhan WHERE cha_id=? AND buoc='den'", id) || now() - n.tu > 180 * 60e3 || !nhom || !botGoi) { denNhac.delete(id); continue; }
+    if (now() - n.gui < 60e3) continue;
+    n.gui = now(); n.lan++;
+    const phut = Math.max(1, Math.round((now() - n.tu) / 60e3));
+    const lau = phut >= 60 ? `${Math.floor(phut / 60)} tiếng${phut % 60 ? ' ' + (phut % 60) + ' phút' : ''}` : phut + ' phút';
+    if (n.msg) botGoi('deleteMessage', {chat_id: nhom, message_id: n.msg}).catch(() => {});
+    try { const m = await botGoi('sendMessage', {chat_id: nhom, text: tinNgan('⏰', n.ma, n.ten, `Khách đợi ở cửa ${lau}, CHƯA có lễ tân đón (${n.ai} báo). Lễ tân ra đón và tích nhận khách trên form.`)}); n.msg = m?.message_id || null; }
+    catch (e) { console.log('[bg] không nhắc được khách đến cửa', e.message); }
+  }
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) setInterval(() => { nhacDenCua().catch(e => console.error('[den]', e.message)); nhacTuVan().catch(e => console.error('[tv]', e.message)); }, 15e3).unref();
+export const _nhacDenCua = nhacDenCua;
+export const _nhacTuVan = nhacTuVan;
+// Tele / CSKH tích "khách đã đến cửa" (chủ 27/12): bot báo ngay nhóm lễ tân ra đón. Chỉ khách của chính link, khách chưa qua lễ tân.
+R('POST', '/api/bg/:token/da-den', ({req, params, body}) => {
+  const l = bgLink(params.token, req);
+  if (!laTeleVai(l.vai)) throw new Loi(403, 'Chỉ tele, CSKH báo khách đến cửa');
+  const x = q1("SELECT id,ma_tra FROM bg_phieu WHERE id=? AND token=? AND buoc='tele'", Number(body.cha_id), l.token);
+  if (!x) throw new Loi(404, 'Không thấy khách này trong phiếu của bạn');
+  if (body.bo) {
+    // bỏ tích nhầm (chủ 27/12): xoá luôn tin 🚪 và tin ⏰ nhắc gần nhất trong nhóm lễ tân
+    run("DELETE FROM bg_nhan WHERE cha_id=? AND buoc='den'", x.id);
+    const n = denNhac.get(x.id), nhom = keyGet('bg_nhom_lt'); denNhac.delete(x.id);
+    const goc = denGoc.get(x.id); denGoc.delete(x.id);
+    if (nhom && botGoi) for (const msg of [goc, n?.msg]) if (msg) botGoi('deleteMessage', {chat_id: nhom, message_id: msg}).catch(() => {});
+    return {ok: true};
+  }
+  if (q1("SELECT 1 FROM bg_phieu WHERE cha_id=? AND buoc='le_tan'", x.id)) throw new Loi(409, 'Lễ tân đã đón khách này rồi');
+  const ma = chuanMaBg(body.bao?.ma);
+  if (!ma || hmac('ma:' + ma) !== x.ma_tra) throw new Loi(400, 'Mã khách không khớp phiếu');
+  veHuy(x.id);
+  const cu = q1("SELECT luc FROM bg_nhan WHERE cha_id=? AND buoc='den' AND luc>?", x.id, now() - 864e5);
+  const nguoi = l.nguoi || str(body.nguoi, 60)?.trim() || l.ten;
+  run("INSERT INTO bg_nhan(cha_id,buoc,token,nguoi,luc) VALUES(?,'den',?,?,?) ON CONFLICT(cha_id,buoc,token) DO UPDATE SET nguoi=excluded.nguoi, luc=CASE WHEN bg_nhan.luc>? THEN bg_nhan.luc ELSE excluded.luc END", x.id, l.token, nguoi, now(), now() - 864e5);
+  const nhom = keyGet('bg_nhom_lt');
+  let bao = false;
+  if (!cu && nhom && botGoi) {
+    bao = true;
+    const n = {ma, ten: str(body.bao?.ten, 80), ai: `${l.vai === 'cskh' ? 'CSKH' : 'tele'} ${tenBao(nguoi)}`, tu: now(), lan: 0, gui: now(), msg: null};
+    denNhac.set(x.id, n);
+    botGoi('sendMessage', {chat_id: nhom, text: tinNgan('🚪', ma, n.ten, `Khách đã tới cửa cơ sở (${n.ai} báo). Lễ tân ra đón khách.`)}).then(m => { if (m?.message_id) denGoc.set(x.id, m.message_id); }).catch(e => console.log('[bg] không báo được khách đến cửa', e.message));
+  }
+  return {ok: true, bao, da_bao: !!cu, co_nhom: !!nhom};
+});
+// Khách đổi ý, bỏ về (chủ 27/12): tele / CSKH báo, bot dừng mọi nhắc (lễ tân, tư vấn), xoá tin nhắc và báo nhóm lễ tân không cần đón.
+// bo:1 = khách quay lại / báo nhầm: xoá tin bỏ về.
+const veTin = new Map();
+function veHuy(id) {
+  if (!run("DELETE FROM bg_nhan WHERE cha_id=? AND buoc='ve'", id).changes) return;
+  const t = veTin.get(id); veTin.delete(id);
+  if (t && botGoi) botGoi('deleteMessage', {chat_id: t.chat, message_id: t.msg}).catch(() => {});
+}
+R('POST', '/api/bg/:token/bo-ve', ({req, params, body}) => {
+  const l = bgLink(params.token, req);
+  if (!laTeleVai(l.vai)) throw new Loi(403, 'Chỉ tele, CSKH báo khách hủy');
+  const x = q1("SELECT id,ma_tra FROM bg_phieu WHERE id=? AND token=? AND buoc='tele'", Number(body.cha_id), l.token);
+  if (!x) throw new Loi(404, 'Không thấy khách này trong phiếu của bạn');
+  if (body.bo) { veHuy(x.id); return {ok: true}; }
+  if (q1("SELECT 1 FROM bg_phieu WHERE cha_id=? AND buoc='dv'", x.id)) throw new Loi(409, 'Khách đã được tư vấn rồi, không báo hủy được');
+  const ma = chuanMaBg(body.bao?.ma);
+  if (!ma || hmac('ma:' + ma) !== x.ma_tra) throw new Loi(400, 'Mã khách không khớp phiếu');
+  if (boVe(x.id)) return {ok: true, da_bao: true};
+  const nguoi = l.nguoi || str(body.nguoi, 60)?.trim() || l.ten, nhom = keyGet('bg_nhom_lt');
+  run("INSERT INTO bg_nhan(cha_id,buoc,token,nguoi,luc) VALUES(?,'ve',?,?,?) ON CONFLICT(cha_id,buoc,token) DO UPDATE SET nguoi=excluded.nguoi, luc=excluded.luc", x.id, l.token, nguoi, now());
+  // dừng nhắc, xoá tin ⏰ cuối
+  for (const m of [denNhac, tvNhac]) { const n = m.get(x.id); m.delete(x.id); if (n?.msg && nhom && botGoi) botGoi('deleteMessage', {chat_id: nhom, message_id: n.msg}).catch(() => {}); }
+  if (nhom && botGoi) botGoi('sendMessage', {chat_id: nhom, text: tinNgan('🚫', ma, str(body.bao?.ten, 80), `Khách hủy, không vào (${l.vai === 'cskh' ? 'CSKH' : 'tele'} ${tenBao(nguoi)} báo). Lễ tân, tư vấn không cần đón nữa.`)})
+    .then(m => { if (m?.message_id) veTin.set(x.id, {chat: nhom, msg: m.message_id}); }).catch(e => console.log('[bg] không báo được khách bỏ về', e.message));
+  return {ok: true, co_nhom: !!nhom};
+});
+// Tình trạng khách hiện tại (mọi form tự hỏi lại mỗi ~20 giây): chỉ tên nhân viên, bộ phận, giờ. Không có nội dung khách, SĐT, tiền.
+function bgTinhTrang(ids, token) {
+  const out = {};
+  for (let i = 0; i < ids.length; i += 400) {
+    const lo = ids.slice(i, i + 400), d = lo.map(() => '?').join(',');
+    const ph = q(`SELECT id,cha_id,buoc,token,nguoi,luc,COALESCE(vong,1) vong,muc,COALESCE(khong_chot,0) khong_chot FROM bg_phieu WHERE buoc IN ('le_tan','dv','dd') AND (cha_id IN (${d}) OR (buoc='le_tan' AND cha_id IS NULL AND id IN (${d})))`, ...lo, ...lo);
+    const nh = q(`SELECT cha_id,buoc,token,nguoi,luc FROM bg_nhan WHERE cha_id IN (${d}) AND luc>?`, ...lo, now() - 864e5);
+    for (const id of lo) {
+      const ev = [];
+      for (const p of ph.filter(p => p.cha_id === id || (p.buoc === 'le_tan' && !p.cha_id && p.id === id)))
+        ev.push({buoc: p.buoc, nguoi: p.nguoi, luc: p.luc, xong: 1, vong: p.buoc === 'dv' ? p.vong : undefined, muc: p.buoc === 'dd' ? p.muc : undefined});
+      for (const n of nh.filter(n => n.cha_id === id))
+        if (n.buoc === 'den' || n.buoc === 've') ev.push({buoc: n.buoc, nguoi: n.nguoi, luc: n.luc, xong: 1});
+        else if (!ph.some(p => (p.cha_id === id || p.id === id) && p.buoc === n.buoc && (n.buoc === 'le_tan' || p.token === n.token) && p.luc >= n.luc - (n.buoc === 'le_tan' ? 864e5 : 0))) ev.push({buoc: n.buoc, nguoi: n.nguoi, luc: n.luc, xong: 0, toi: n.token === token ? 1 : undefined});
+      if (ev.length) out[id] = ev.sort((a, b) => a.luc - b.luc);
+    }
+  }
+  return out;
+}
+R('GET', '/api/bg/:token/tinh-trang', ({req, params, url}) => {
+  const l = bgLink(params.token, req, true);
+  const hom = ngayLam(), nx = url.searchParams.get('ngay') || '', ngay = /^\d{4}-\d{2}-\d{2}$/.test(nx) && nx <= hom ? nx : hom;
+  const ids = laTeleVai(l.vai)
+    ? q("SELECT id FROM bg_phieu WHERE token=? AND buoc='tele' AND ngay=?", l.token, ngay).map(r => r.id)
+    : NHAN_VAI[l.vai] ? q("SELECT id FROM bg_phieu WHERE ngay=? AND (buoc='tele' OR (buoc='le_tan' AND cha_id IS NULL))", ngay).map(r => r.id) : [];
+  return {luc: now(), tt: bgTinhTrang(ids, l.token)};
+});
 R('POST', '/api/bg-ql/link/lead', ({req, body}) => {
   const p = XEM(req);
   const l = q1('SELECT token,vai,ten FROM bg_link WHERE token=? AND thu_hoi=0', String(body.token || ''));
@@ -2878,7 +3368,7 @@ R('POST', '/api/bg-ql/mau', ({req, body}) => {
   const m = {tele: sach(body.tele), dv: sach(body.dv), le_tan: body.le_tan ? sach(body.le_tan) : bgMau().le_tan};
   keySet('bg_mau', JSON.stringify(m));
   audit(req, p.u.id, 'bg_mau', '');
-  return {mau: m};
+  return {mau: bgMau()};
 });
 // 21h mỗi ngày: báo chủ số khách tele đã bàn giao mà tư vấn chưa bàn giao dịch vụ
 // ---------- Phiếu khách ký + Hoàn thiện hồ sơ ----------
@@ -5424,22 +5914,41 @@ R('GET', '/api/crm/callback', async ({req, res, url}) => {
     const j = await crmForm('/oauth/token', {grant_type: 'authorization_code', code: url.searchParams.get('code'), redirect_uri: x.redirect,
       client_id: c.client_id, code_verifier: x.verifier, resource: CRM_GOC + '/mcp'});
     Object.assign(c, {access: j.access_token, refresh: j.refresh_token || c.refresh || '', het: now() + (+j.expires_in || 3600) * 1000, scope: j.scope || CRM_SCOPE,
-      luc: now(), loi: '', cho_den: 0, co_so: c.co_so?.length ? c.co_so : [230], da_bu: false});
+      luc: now(), loi: '', ngat: '', cho_den: 0, co_so: c.co_so?.length ? c.co_so : [230], da_bu: false});
     ghiJson(CRM_FILE, c);
   } catch (e) { console.error('[crm]', e.message); if (crmLa429(e)) { crmGhiChan(); return ve('bi-chan'); } return ve('loi'); }
   audit(req, x.uid, 'crm_da_ket_noi', '');
   crmDongBo().catch(() => {});
   return ve('ok');
 });
+// Mã gia hạn CRM chỉ dùng được 1 lần: nhiều lệnh cùng gia hạn thì lệnh sau làm FasterCRM thu hồi cả kết nối.
+// Nên chỉ cho 1 lần gia hạn chạy, các lệnh khác chờ chung kết quả đó.
+let crmDangGiaHan = null;
 async function crmToken() {
   const c = docJson(CRM_FILE);
   if (!c?.access) throw new Error('chưa kết nối CRM');
+  if (c.ngat) throw new Error('CRM_NGAT ' + c.ngat);
   if (c.het - now() > 120e3) return c.access;
-  if (!c.refresh) throw new Error('phiên CRM hết hạn, bấm Kết nối CRM lại');
-  const j = await crmForm('/oauth/token', {grant_type: 'refresh_token', refresh_token: c.refresh, client_id: c.client_id, resource: CRM_GOC + '/mcp'});
-  Object.assign(c, {access: j.access_token, refresh: j.refresh_token || c.refresh, het: now() + (+j.expires_in || 3600) * 1000});
-  ghiJson(CRM_FILE, c);
-  return c.access;
+  if (!c.refresh) throw new Error('CRM_NGAT phiên CRM hết hạn');
+  if (!crmDangGiaHan) crmDangGiaHan = (async () => {
+    const c1 = docJson(CRM_FILE) || c;
+    if (c1.het - now() > 120e3) return c1.access;
+    let j;
+    try { j = await crmForm('/oauth/token', {grant_type: 'refresh_token', refresh_token: c1.refresh, client_id: c1.client_id, resource: CRM_GOC + '/mcp'}); }
+    catch (e) {
+      if (/invalid_grant|\b400\b|kết nối lại/i.test(e.message)) {
+        const c2 = docJson(CRM_FILE) || c1; c2.ngat = 'FasterCRM đã ngắt kết nối của app'; c2.loi = 'FasterCRM đã ngắt kết nối của app, bấm Kết nối CRM lại (' + e.message.slice(0, 80) + ')'; ghiJson(CRM_FILE, c2);
+        console.error('[crm] gia hạn thất bại, cần chủ kết nối lại:', e.message);
+        bcBaoLoi('CRM', 'Kết nối CRM của app bị ngắt, chủ vào Cài đặt bấm Kết nối CRM lại. Trong lúc chờ, tele/CSKH tra CRM sẽ báo lỗi.');
+        throw new Error('CRM_NGAT ' + e.message);
+      }
+      throw e;
+    }
+    Object.assign(c1, {access: j.access_token, refresh: j.refresh_token || c1.refresh, het: now() + (+j.expires_in || 3600) * 1000, ngat: ''});
+    ghiJson(CRM_FILE, c1);
+    return c1.access;
+  })().finally(() => { crmDangGiaHan = null; });
+  return crmDangGiaHan;
 }
 let crmPhien = null, crmId = 0;
 async function crmRpc(token, phuong, tham, thongBao) {
@@ -5489,7 +5998,7 @@ async function crmGoiCham(ten, args) {
 }
 const CRM_PHONG_TELE = 59;
 async function crmDongBo(tuEp) {
-  const c = docJson(CRM_FILE); if (!c?.access || crmDang || crmChoDen()) return {bo_qua: true};
+  const c = docJson(CRM_FILE); if (!c?.access || c.ngat || crmDang || crmChoDen()) return {bo_qua: true};
   crmDang = true;
   try {
     const den = ngayVN(), tu = tuEp || congNgay(den, -62), moi = congNgay(den, -3), coSo = c.co_so || [230];
@@ -5556,6 +6065,8 @@ R('POST', '/api/chu/crm/ngat', async ({req}) => {
 // khoá ghép tên: bỏ dấu, bỏ chữ "thị" (Hoàng Ngọc Anh = Hoàng Thị Ngọc Anh, Thúy = Thuỳ)
 const khoaTen = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase()
   .replace(/[^a-z ]/g, ' ').split(/\s+/).filter(w => w && w !== 'thi').join(' ');
+// tên team: "team THƠM" = "Thơm" (chủ gõ kèm chữ team khi đặt lead)
+const khoaTeam = s => khoaTen(s).replace(/^team\s+/, '');
 const cungNguoi = (a, b) => a && b && (a === b || a.endsWith(' ' + b) || b.endsWith(' ' + a));
 const chuanDv = s => { const k = khoaTen(s); return !k ? 'Chưa rõ' : /tri/.test(k) ? 'Trĩ' : /co be|tan trang|tham my|vung kin/.test(k) ? 'Cô bé' : String(s).slice(0, 30); };
 // tách "Thơm + Long" thành 2 người, doanh thu chia đều
@@ -5620,10 +6131,10 @@ const KPI_MAC_DINH = {he_so: 1.25, cp_dat: 0.35, cp_cat: 0.5, cd_kpi: 0.18, gia:
   muc_tieu: {sdt: 1500, khach: 270, doanh_thu: 5000800000, bill: 21e6},
   tele: [['Đào Thị Thơm', 'Thơm', 670e6, 235, 42], ['Đoàn Thị Tâm', 'Thơm', 600e6, 210, 38], ['Hoàng Thị Hậu', 'Thơm', 500e6, 175, 32],
     ['Nguyễn Thị Huệ', 'Thơm', 510e6, 179, 32], ['Nguyễn Vân Anh', 'Thơm', 400e6, 140, 25], ['Hoàng Thị Ngọc Anh', 'Thơm', 450e6, 158, 28],
-    ['Bùi Thị Hải', 'Dung', 610e6, 214, 39], ['Trần Hồng Nhung', 'Thơm', 320e6, 112, 20], ['Nguyễn Thị Thanh Hải', 'Thơm', 390e6, 137, 25],
-    ['Trần Thị Thu Huyền', 'Thơm', 320e6, 112, 20], ['Nguyễn Duy Long', 'Thơm', 0, 0, 0], ['Phạm Thị Thương', '', 0, 0, 0],
-    ['Hoàng Thị Thuỳ Dung', 'Dung', 0, 0, 0], ['Mai Thuỳ Khanh', '', 0, 0, 0], ['Lê Thị Quỳnh Chi', '', 0, 0, 0], ['Nguyễn Thuý Hương', '', 0, 0, 0],
-    ['Nguyễn Thị Nguyệt', '', 0, 0, 0], ['Nguyễn Thị Lê', '', 0, 0, 0], ['Hoàng Thị Nga', '', 0, 0, 0], ['Hoàng Thu Thương', '', 0, 0, 0], ['Đỗ Khánh Linh', '', 0, 0, 0]]
+    ['Bùi Thị Hải', 'Thơm', 610e6, 214, 39], ['Trần Hồng Nhung', 'Thơm', 320e6, 112, 20], ['Nguyễn Thị Thanh Hải', 'Thơm', 390e6, 137, 25],
+    ['Trần Thị Thu Huyền', 'Thơm', 320e6, 112, 20], ['Nguyễn Duy Long', 'Thơm', 0, 0, 0], ['Phạm Thị Thương', 'Thơm', 0, 0, 0],
+    ['Hoàng Thị Thuỳ Dung', 'Thơm', 0, 0, 0], ['Mai Thuỳ Khanh', 'Thơm', 0, 0, 0], ['Lê Thị Quỳnh Chi', 'Thơm', 0, 0, 0], ['Nguyễn Thuý Hương', 'Thơm', 0, 0, 0],
+    ['Nguyễn Thị Nguyệt', 'Thơm', 0, 0, 0], ['Nguyễn Thị Lê', 'Thơm', 0, 0, 0], ['Hoàng Thị Nga', 'Thơm', 0, 0, 0], ['Hoàng Thu Thương', 'Thơm', 0, 0, 0], ['Đỗ Khánh Linh', 'Thơm', 0, 0, 0]]
     .map(([ten, team, ds, sdt, khach]) => ({ten, dv: 'Trĩ', team, ds, sdt, khach}))};
 const thangHop = th => /^20\d\d-(0[1-9]|1[0-2])$/.test(String(th || ''));
 function kpiThang(th) {
@@ -5695,7 +6206,7 @@ function bcThang(th, team) {
       kpi_ds: ds, kpi_sdt: o.kpi?.sdt || 0, kpi_khach: o.kpi?.khach || 0};
   }).filter(d => d.sdt || d.dt || d.khach || d.kpi_ds || d.co_kpi);
   dong.sort((a, b) => (b.dt - a.dt) || (b.sdt - a.sdt));
-  const xem = team ? dong.filter(d => khoaTen(d.team) === khoaTen(team)) : dong;
+  const xem = team ? dong.filter(d => khoaTeam(d.team) === khoaTeam(team)) : dong;
   // KPI tháng trừ dần
   const cong = (ds, f) => ds.reduce((a, d) => a + (d[f] || 0), 0);
   const tongCp = Object.values(cp).reduce((a, b) => a + b, 0), tongSdt = Object.values(sdtPage).reduce((a, b) => a + b, 0);
@@ -5750,6 +6261,42 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   setTimeout(() => { metaDongBo().catch(() => {}); crmDongBo().catch(() => {}); }, 20e3).unref();
 }
 
+// ---- Tổng đài gửi webhook (chủ 27/12): link bí mật chủ tạo trong Cài đặt. Chưa biết định dạng nên lưu bản che SĐT để đọc cấu trúc. ----
+db.exec('CREATE TABLE IF NOT EXISTS td_hook(id INTEGER PRIMARY KEY, luc INTEGER NOT NULL, ip TEXT, loai TEXT, mau TEXT)');
+// che mọi dãy giống SĐT (9-12 số, có thể +84), chỉ giữ 3 số cuối
+const cheSo = t => String(t).replace(/(\+?84|0)?[\s.]?\d(?:[\s.]?\d){7,11}/g, m => { const d = m.replace(/\D/g, ''); return d.length >= 9 && d.length <= 13 ? '***' + d.slice(-3) : m; });
+const tdDem = {phut: 0, n: 0};
+async function tdHook(req, res, url) {
+  const bi = decodeURIComponent(url.pathname.slice('/api/hook/td/'.length));
+  const dung = keyGet('td_hook');
+  const tl = (c, t) => { res.writeHead(c, {'content-type': 'application/json; charset=utf-8'}); res.end(JSON.stringify(t)); };
+  if (!dung || bi.length !== dung.length || !crypto.timingSafeEqual(Buffer.from(bi), Buffer.from(dung))) return tl(404, {loi: 'Không có API này'});
+  const ph = Math.floor(Date.now() / 60e3); if (tdDem.phut !== ph) { tdDem.phut = ph; tdDem.n = 0; }
+  if (++tdDem.n > 600) return tl(429, {loi: 'Gửi quá nhiều'});
+  let raw = '';
+  if (req.method === 'POST' || req.method === 'PUT') raw = await new Promise((ok, fail) => { let n = 0; const p = []; req.on('data', c => { n += c.length; if (n > 256e3) { req.destroy(); fail(new Error('lớn')); } else p.push(c); }); req.on('end', () => ok(Buffer.concat(p).toString('utf8'))); req.on('error', fail); }).catch(() => null);
+  if (raw === null) return tl(413, {loi: 'Dữ liệu quá lớn'});
+  let obj = null; try { obj = raw ? JSON.parse(raw) : null; } catch { obj = Object.fromEntries(new URLSearchParams(raw)); }
+  const qs = Object.fromEntries(url.searchParams);
+  const goi = {method: req.method, kieu: String(req.headers['content-type'] || '').slice(0, 80), query: Object.keys(qs).length ? qs : undefined, body: obj ?? (raw || undefined)};
+  const tim = o => o && typeof o === 'object' ? (o.event || o.type || o.Event || o.call_status || o.status || o.callstatus || o.disposition || null) : null;
+  const loai = String(tim(obj) || tim(qs) || '').slice(0, 40) || null;
+  run('INSERT INTO td_hook(luc,ip,loai,mau) VALUES(?,?,?,?)', now(), String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim().slice(0, 60), loai, cheSo(JSON.stringify(goi)).slice(0, 20000));
+  run('DELETE FROM td_hook WHERE luc<? OR id<=(SELECT MAX(id)-500 FROM td_hook)', now() - 14 * 864e5);
+  return tl(200, {ok: true});
+}
+R('GET', '/api/chu/tong-dai', ({req}) => {
+  CHU(req); const bi = keyGet('td_hook');
+  const d = q1('SELECT COUNT(*) n, MAX(luc) cuoi FROM td_hook');
+  return {link: bi ? `https://${req.headers.host || 'hs.byetri.vn'}/api/hook/td/${bi}` : null, nhan: d.n, cuoi: d.cuoi,
+    mau: q('SELECT luc,ip,loai,mau FROM td_hook ORDER BY id DESC LIMIT 5')};
+});
+R('POST', '/api/chu/tong-dai', ({req}) => {
+  const p = CHU(req);
+  keySet('td_hook', crypto.randomBytes(24).toString('base64url'));
+  audit(req, p.u.id, 'td_hook_doi', '');
+  return {ok: true};
+});
 const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'";
 function docBody(req, max) {
   return new Promise((ok, fail) => {
@@ -5776,6 +6323,7 @@ export const server = http.createServer(async (req, res) => {
   }
   res.setHeader('Cache-Control', 'no-store');
   const send = (code, obj) => { res.writeHead(code, {'content-type': 'application/json; charset=utf-8'}); res.end(JSON.stringify(obj)); };
+  if (url.pathname.startsWith('/api/hook/td/')) return tdHook(req, res, url).catch(e => { console.error('[td]', e.message); send(500, {loi: 'Lỗi máy chủ'}); });
   try {
     const isJavis = url.pathname.startsWith('/api/javis/') || url.pathname === '/api/sheet/day';
     if (req.method === 'POST' && !isJavis && req.headers['x-hoso'] !== '1') throw new Loi(403, 'Thiếu header chống giả mạo');
@@ -5814,6 +6362,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         if (NHOM_THU_CHI.includes(khoa.split(':')[0])) return luuThuChi(b, khoa, layAnh);
         { const lk = loaiNhomKho(khoa.split(':')[0]); if (lk) return luuKho(b, khoa, layAnh, lk); }
         if (q1('SELECT 1 FROM tg_da WHERE khoa=?', khoa)) return;
+        // Chú thích không có mã nhưng tên tệp có (vd ghi âm "Kh33737 Vy Hải Ánh 1991.m4a"): lấy tên tệp làm chú thích
+        if (!tachMa(String(b.chu_thich || '')).length) {
+          const tenMa = b.anh.map(t => typeof t === 'object' ? String(t?.ten || '') : '').map(n => n.replace(/\.[a-z0-9]{2,4}$/i, '').trim()).filter(n => n && tachMa(n).length);
+          if (tenMa.length) b.chu_thich = [b.chu_thich, ...tenMa].filter(Boolean).join('\n');
+        }
         const pubs = await pubChu(), anh = [], ghiAm = [];
         const boLo = [];
         for (const t of b.anh) {
@@ -5846,7 +6399,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
           : r.ghep ? `Đã lưu vào lịch sử ${r.so_khach} khách.` : 'Đã lưu, chưa nhận ra khách: vào tab Giấy tờ, mục Chờ ghép tay để gắn mã KH.')
           + (ghiAm.length && !r.trung && !r.bo_qua && gemDoc()?.key && gemDoc()?.bat !== false ? ` Đã xếp ${ghiAm.length} ghi âm vào hàng chấm, vài phút sau xem tab Chấm ghi âm.` : ''));
       }});
-    botGoi = bot.goi;
+    botGoi = async (pt, tham) => {
+      const kq = await bot.goi(pt, tham);
+      if (/^send/.test(pt)) try { for (const m of [kq].flat()) if (m?.message_id) ghiTinBot(tham.chat_id, m.message_id, tham.text || tham.caption); } catch (e) { console.log('[bot] không lưu số hiệu tin', e.message); }
+      return kq;
+    };
     console.log('[hoso] bot nhóm ảnh đang đọc', NHOM.length, 'nhóm');
     // Khởi động lại (cập nhật app): cất hết các bộ ảnh đang gom dở rồi mới tắt, để không mất ảnh
     let tat = false;

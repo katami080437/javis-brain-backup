@@ -10,6 +10,7 @@ for (const fn of ['append', 'prepend', 'replaceChildren']) {
 const $ = document.getElementById('dx');
 const token = location.pathname.split('/').pop();
 import * as HDN from './hd.js';
+import {taoNhap, baoNhap} from './nhap.js';
 const h = (tag, props, ...kids) => {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -111,7 +112,9 @@ async function mo() {
   const khoiDm = h('div', {}, h('label', {class: 'o', text: 'Khoản chi'}), iDm);
   const lTieu = h('label', {class: 'o'});
   const chonLoai = h('div', {class: 'chon'});
+  let theDx = null, nhapDx = null; const vungNhapDx = h('div', {'data-bo-nhap': ''});
   const veLoai = () => {
+    nhapDx?.luu();
     chonLoai.replaceChildren(...[['quy_chi', 'Ghi khoản đã chi từ quỹ'], ['de_xuat', 'Đề xuất cần duyệt']].map(([k, t]) => h('button', {type: 'button', class: k === loai ? 'on' : '', text: t, onclick: () => { loai = k; veLoai(); }})));
     khoiDm.hidden = loai !== 'quy_chi';
     lTieu.replaceChildren(loai === 'quy_chi' ? 'Nội dung chi' : 'Cần đề xuất gì', h('span', {class: 'bat', text: ' *'}));
@@ -126,7 +129,7 @@ async function mo() {
       if (!soTien(iTien.value)) throw new Error('Ghi số tiền');
       localStorage.setItem(KHOA_TEN, ten);
       const kq = await api('POST', '', {nguoi: ten, loai, tieu_de: iTieu.value.trim(), noi_dung: iNd.value.trim(), tien: soTien(iTien.value), danh_muc: loai === 'quy_chi' ? iDm.value : null, tep: await goiTep(iTep.files)});
-      alert(`Đã gửi ${kq.so}`); mo();
+      nhapDx?.xoa(); alert(`Đã gửi ${kq.so}`); mo();
     } catch (e) { loi.textContent = e.message; nut.disabled = false; }
   };
   let quy = null;
@@ -155,7 +158,7 @@ async function mo() {
   $.replaceChildren(
     h('div', {class: 'the dau'}, h('h1', {text: lt ? 'Quỹ & đề xuất chi lễ tân' : 'Đề xuất thu chi'}), h('div', {class: 'm', text: `${d.phong_ten} · ${d.ten}. Quản lý duyệt, chi và gửi bill lại ngay trên trang này.`})),
     quy,
-    h('div', {class: 'the'},
+    theDx = h('div', {class: 'the'}, vungNhapDx,
       h('h2', {text: lt ? 'Ghi khoản chi / đề xuất' : 'Gửi đề xuất mới'}),
       lt ? chonLoai : '',
       h('label', {class: 'o'}, 'Người gửi', h('span', {class: 'bat', text: ' *'})), iTen,
@@ -167,6 +170,16 @@ async function mo() {
       loi, h('p', {}, nut)),
     cho.length ? h('div', {class: 'the'}, h('h2', {text: `Đang chờ xử lý (${cho.length})`}), cho.map(x => vePhieu(x, d.phong, mo))) : '',
     xong.length ? h('div', {class: 'the'}, h('h2', {text: 'Đã xử lý / đã ghi (90 ngày)'}), xong.slice(0, 60).map(x => vePhieu(x, d.phong, mo))) : '');
+  // bản nháp (chủ 27/12): đang ghi dở thoát ra vào lại vẫn còn
+  nhapDx = taoNhap({goc: theDx, K: await kKey, ten: 'dx', bo: x => x === iTen, them: () => ({loai})});
+  const nh = await nhapDx.doc();
+  if (nh) {
+    nhapDx.tamDung(true);
+    if (lt && nh.t?.loai) { loai = nh.t.loai; veLoai(); }
+    const n = nhapDx.dien(nh.v);
+    nhapDx.tamDung(false);
+    if (n) vungNhapDx.replaceChildren(baoNhap(h, nh.luc, () => nhapDx.xoa()));
+  }
 }
 mo();
 HDN.nutNoi(h, ['dx']);

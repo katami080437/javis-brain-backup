@@ -296,3 +296,8 @@ Nhật ký thời gian (append-only). Mỗi entry: `## [YYYY-MM-DD] loại | ti�
 
 Đã tạo:
 - [[Quản lý nhà cung cấp]]
+
+## [2026-12-27] ingest | tự học từ chat
+
+Đã tạo:
+- [[Bàn giao khách qua nhóm chat: tích nhận, nhắc và huỷ tin]]

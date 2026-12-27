@@ -1,6 +1,7 @@
 // Tab Đề xuất trong form bàn giao của từng nhân sự: thu chi (lễ tân có quỹ chi nhanh), thưởng phạt, công việc.
 // Tệp đính kèm mã hoá bằng khoá bàn giao K (sau dấu # của link), quản lý/chủ mở được, máy chủ không đọc được.
 import * as C from './crypto.js';
+import {taoNhap, baoNhap} from './nhap.js';
 
 export function moDeXuat({el, h, api, K, KID, dl, che}) {
   const te = new TextEncoder(), td = new TextDecoder();
@@ -97,7 +98,9 @@ export function moDeXuat({el, h, api, K, KID, dl, che}) {
     iTu.addEventListener('change', () => { if (iDen.value < iTu.value) iDen.value = iTu.value; });
     const khoiNp = h('div', {}, h('label', {class: 'o'}, 'Nghỉ từ ngày', h('span', {class: 'bat', text: ' *'})), iTu,
       h('label', {class: 'o'}, 'Đến hết ngày', h('span', {class: 'bat', text: ' *'})), iDen, h('label', {class: 'o', text: 'Loại nghỉ'}), iNpLoai);
+    let theDx = null, nhapDx = null; const vungNhapDx = h('div', {'data-bo-nhap': ''});
     const ve = () => {
+      nhapDx?.luu();
       chonNhom.replaceChildren([['thu_chi', '💰 Thu chi'], ['thuong_phat', '🏅 Thưởng phạt'], ['cong_viec', '🛠 Công việc'], ['nghi_phep', '🌴 Nghỉ phép']].map(([k, t]) => h('button', {type: 'button', class: k === nhom ? 'on' : '', text: t, onclick: () => { nhom = k; ve(); }})));
       chonLoai.replaceChildren([['quy_chi', 'Ghi khoản đã chi từ quỹ'], ['de_xuat', 'Đề xuất chi cần duyệt']].map(([k, t]) => h('button', {type: 'button', class: k === loai ? 'on' : '', text: t, onclick: () => { loai = k; ve(); }})));
       chonTp.replaceChildren([['thuong', 'Thưởng'], ['phat', 'Phạt']].map(([k, t]) => h('button', {type: 'button', class: k === tp ? 'on' : '', text: t, onclick: () => { tp = k; ve(); }})));
@@ -121,7 +124,7 @@ export function moDeXuat({el, h, api, K, KID, dl, che}) {
         const quy = laQuy;
         const kq = await api('POST', '/dx', {nguoi: ten, nhom, loai: nhom === 'thu_chi' ? loai : 'de_xuat', tp, doi_tuong: iDoi.value.trim(), tieu_de: iTieu.value.trim(), noi_dung: iNd.value.trim(),
           tien: nhom === 'cong_viec' || nhom === 'nghi_phep' ? 0 : soTien(iTien.value), np_tu: nhom === 'nghi_phep' ? iTu.value : null, np_den: nhom === 'nghi_phep' ? iDen.value : null, np_loai: nhom === 'nghi_phep' ? iNpLoai.value : null, danh_muc: quy ? iDm.value : null, tep: await goiTep(iTep.files)});
-        alert(quy ? `Đã ghi ${kq.so}` : `Đã gửi ${kq.so}, bot đã báo quản lý duyệt`); mo();
+        nhapDx?.xoa(); alert(quy ? `Đã ghi ${kq.so}` : `Đã gửi ${kq.so}, bot đã báo quản lý duyệt`); mo();
       } catch (e) { loi.textContent = e.message; nut.disabled = false; }
     };
     let theQuy = null;
@@ -149,7 +152,7 @@ export function moDeXuat({el, h, api, K, KID, dl, che}) {
     const cho = ds.filter(x => ['cho_duyet', 'cho_hang', 'cho_chi'].includes(x.trang_thai)), xong = ds.filter(x => !cho.includes(x));
     el.replaceChildren(
       theQuy,
-      h('div', {class: 'the'},
+      theDx = h('div', {class: 'the'}, vungNhapDx,
         h('h2', {text: laQuy ? 'Ghi khoản đã chi từ quỹ' : 'Gửi đề xuất'}),
         h('p', {class: 'm', text: laQuy ? 'Chi tiền từ quỹ xong thì ghi ở đây, kèm ảnh bill nếu có. Số dư quỹ trừ ngay.' : 'Gửi xong bot báo quản lý. Quản lý duyệt hay từ chối đều hiện ở danh sách bên dưới' + (dl.tg ? ' và bot nhắn riêng cho bạn.' : '.') + (lt ? ' Chi từ quỹ 5 triệu thì ghi ở tab Quỹ 5 triệu.' : '')}),
         chonNhom, chonLoai,
@@ -161,6 +164,16 @@ export function moDeXuat({el, h, api, K, KID, dl, che}) {
         loi, h('p', {}, nut)),
       cho.length ? h('div', {class: 'the'}, h('h2', {text: `Đang chờ xử lý (${cho.length})`}), cho.map(x => vePhieu(x, mo))) : '',
       xong.length ? h('div', {class: 'the'}, h('h2', {text: laQuy ? 'Sổ quỹ (90 ngày)' : 'Đã xử lý (90 ngày)'}), xong.slice(0, 60).map(x => vePhieu(x, mo))) : '');
+    // bản nháp (chủ 27/12): đang ghi dở thoát ra vào lại vẫn còn
+    nhapDx = taoNhap({goc: theDx, K, ten: 'dx-' + (che || 'chung'), bo: x => x === iTen, them: () => ({nhom, tp})});
+    const nh = await nhapDx.doc();
+    if (nh) {
+      nhapDx.tamDung(true);
+      if (nh.t?.nhom && !laQuy) nhom = nh.t.nhom; if (nh.t?.tp) tp = nh.t.tp; ve();
+      const n = nhapDx.dien(nh.v);
+      nhapDx.tamDung(false);
+      if (n) vungNhapDx.replaceChildren(baoNhap(h, nh.luc, () => nhapDx.xoa()));
+    }
   }
   return mo();
 }

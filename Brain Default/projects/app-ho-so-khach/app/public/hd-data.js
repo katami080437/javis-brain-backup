@@ -101,15 +101,17 @@ export default {
     "tieu": "4. Gửi phiếu lịch hẹn (khi có mục \"Lịch hẹn\")",
     "buoc": [
      "Bấm mục \"Lịch hẹn\". Dòng trên cùng cho biết hôm nay bạn đã gửi bao nhiêu phiếu.",
-     "Gõ \"Mã khách hàng (theo CRM)\", ví dụ KH10001. Mã có trên CRM thì app hiện tên tele và dịch vụ để bạn đối chiếu.",
+     "Gõ \"Mã khách hàng (theo CRM)\", ví dụ KH10001, rồi bấm \"Tra CRM\". App hiện tên khách, dịch vụ, nguồn, người phụ trách và \"Lịch sử CRM\" (các ghi chú trên CRM) để bạn đối chiếu. Ô Họ tên đang trống thì app tự điền.",
      "Chọn \"Ngày hẹn\" (từ hôm nay trở đi) và \"Giờ\".",
      "Mã chưa có trên CRM thì chọn thêm \"Dịch vụ\" (Trĩ, Tân trang, Khác).",
-     "Điền \"SĐT khách\" nếu có (không bắt buộc) và \"Ghi chú\" như nhu cầu, giá đã báo.",
+     "Điền \"Ghi chú\" như nhu cầu, giá đã báo. Không cần điền SĐT khách.",
+     "Lúc gửi, app tự gắn nguồn, người phụ trách và lịch sử ghi chú CRM vào phiếu của khách.",
      "Bấm \"Mã hoá và gửi\". App hiện \"Đã gửi\" kèm mã phiếu, ghi lại mã phiếu này. Bấm \"Phiếu mới\" để gửi tiếp."
     ],
     "luu": [
      "Gửi xong màn hình trống, bạn không xem lại được nội dung đã gửi.",
-     "App báo mã chưa có trong bảng CRM thì kiểm lại mã trên CRM; mã đúng rồi thì vẫn gửi được (bảng CRM cập nhật mỗi sáng)."
+     "App báo mã chưa có trong bảng CRM thì kiểm lại mã trên CRM; mã đúng rồi thì vẫn gửi được (bảng CRM cập nhật mỗi sáng).",
+     "Số điện thoại trong lịch sử CRM bị che ***. Mã CTV, mã KHTR không tra CRM được."
     ]
    },
    {
@@ -1630,7 +1632,7 @@ export default {
     "buoc": [
      "Mở tab \"Bàn giao\", màn hình ghi \"Bàn giao khách (tele)\".",
      "Điền \"Mã khách hàng\" và các ô theo mẫu, bấm \"Gửi bàn giao\".",
-     "Danh sách \"Bạn đã bàn giao ngày ...\" bên dưới cho biết hôm nay đã gửi bao nhiêu khách."
+     "Danh sách \"Bạn đã bàn giao ngày ...\" bên dưới cho biết hôm nay đã gửi bao nhiêu khách. Chọn ngày ở ô ngày ngay dưới tiêu đề để xem lại khách đã bàn giao ngày trước, bấm \"Về hôm nay\" để quay lại."
     ],
     "luu": [
      "Lễ tân thấy khách bạn hẹn trong danh sách nhận khách đúng ngày hẹn."
@@ -1711,7 +1713,8 @@ export default {
      "Ở tab \"Bàn giao\", tích khách trong danh sách \"Khách tele, CSKH hẹn ngày ...\". Thông tin tele đã gửi tự điền vào form.",
      "Khách không có trong danh sách thì gõ \"Mã khách hàng\" rồi bấm \"Tìm\".",
      "Chụp \"Ảnh CCCD, giấy tờ khách\". Khách không mang thì tích \"Khách không mang giấy tờ\" và ghi lý do ở ô ghi chú lễ tân.",
-     "Chọn \"Loại phí\". Đã cầm tiền thì điền số tiền, tích \"Đã thu phí\" và gửi ảnh bill.",
+     "Chọn \"Loại phí\" và điền số tiền.",
+     "Phần thu có sẵn 3 ô song song: Tiền mặt, Chuyển khoản, Quẹt thẻ. Ghi tiền vào ô nào thì app tự tích \"Đã thu\". Khách trả bằng cách nào thì ghi số tiền ở dòng đó và chọn ảnh ngay bên cạnh (tiền mặt chụp phiếu thu hoặc tiền, chuyển khoản chụp bill). Khách trả nhiều cách thì ghi nhiều dòng. Tổng các dòng phải bằng số phí.",
      "Bấm \"Gửi tiếp nhận\". Bot báo cho tư vấn vào làm việc với khách."
     ],
     "luu": [
@@ -1816,10 +1819,11 @@ export default {
     "tieu": "3. Ghi dịch vụ và tiền",
     "buoc": [
      "Tích dịch vụ khách làm, điền tiền dịch vụ, tiền xét nghiệm, phụ phí.",
+     "Tiền giảm đau, bệnh truyền nhiễm (HIV, VGB, giang mai...), phí dụng cụ ghi vào ô Phụ phí, KHÔNG gộp vào Tiền dịch vụ. Khách CTV chỉ tính ô Tiền dịch vụ cho tele CTV.",
      "Điền \"Trừ tiền cọc - khám\". Lễ tân đã thu phí thì bấm nút \"Điền ... đ\" để điền nhanh.",
      "Tổng tiền và Còn nợ tự tính, không cần gõ.",
      "Kết quả là Cọc thì phải điền tiền cọc.",
-     "Đã cầm tiền thì tích \"Đã thu tiền\" và chụp \"Ảnh bill thu tiền\"."
+     "Đã cầm tiền thì tích \"Đã thu tiền\", rồi ghi tiền từng hình thức ở 3 dòng Tiền mặt, Chuyển khoản, Quẹt thẻ, mỗi dòng có tiền phải kèm ảnh của dòng đó. Ví dụ khách đưa 2.000.000 đ tiền mặt và chuyển 3.000.000 đ thì ghi 2 dòng, 2 ảnh. Tổng các dòng phải bằng số Đã thu."
     ],
     "luu": [
      "Không tích \"Đã thu tiền\" thì khoản đó chưa tính là đã thu, khách vào danh sách thu công nợ."
@@ -1830,7 +1834,7 @@ export default {
     "tieu": "4. Khách còn nợ",
     "buoc": [
      "Chọn \"Thu nợ\": thu trước khi làm, làm xong thu, về nhà thu, hoặc \"Hẹn ngày thu\" (phải chọn ngày).",
-     "Khách trả nốt ngay trong phiếu thì tích \"Đã thu nợ\" và chụp \"Ảnh bill thu nợ\".",
+     "Khách trả nốt ngay trong phiếu thì tích \"Đã thu nợ\", ghi tiền nợ đã thu ở dòng Tiền mặt / Chuyển khoản / Quẹt thẻ, mỗi dòng có tiền kèm ảnh riêng.",
      "Thêm \"Ảnh khác, ghi âm tư vấn\" nếu có, bấm \"Gửi bàn giao\"."
     ]
    },
@@ -1839,7 +1843,7 @@ export default {
     "tieu": "5. Thu công nợ sau đó",
     "buoc": [
      "Mở thẻ \"Thu công nợ: khách chưa có bill hoặc còn nợ\". Danh sách chung cả bộ phận.",
-     "Bấm \"Thu công nợ\" ở khách vừa trả tiền. Điền số tiền đã thu, chọn hình thức.",
+     "Bấm \"Thu công nợ\" ở khách vừa trả tiền. Ghi số tiền ở dòng Tiền mặt, Chuyển khoản hoặc Quẹt thẻ, mỗi dòng có tiền chọn ảnh bill hoặc phiếu thu ngay bên cạnh.",
      "Chọn \"Sau lần thu này\": đã thu đủ, hoặc vẫn còn nợ kèm ngày hẹn thu tiếp.",
      "Chụp \"Ảnh bill / phiếu thu\", bấm \"Gửi xác nhận\"."
     ],
@@ -1893,7 +1897,7 @@ export default {
      "Chọn \"Kết quả\": Chốt, Không chốt hoặc Hẹn lại. Không chốt hay hẹn lại thì ghi lý do.",
      "Bán dịch vụ: tích dịch vụ ở \"Dịch vụ bán\".",
      "Bán sản phẩm: tích sản phẩm, điền \"Số lượng\" và \"Thành tiền\" từng món. Tổng tự cộng.",
-     "Điền tiền đã thu, chọn hình thức thu. Đã cầm tiền thì tích \"Đã thu tiền\" và chụp bill. Còn nợ thì chọn cách thu nợ."
+     "Điền tiền đã thu. Đã cầm tiền thì tích \"Đã thu tiền\", ghi tiền và ảnh ở từng dòng Tiền mặt, Chuyển khoản, Quẹt thẻ (tổng phải bằng Đã thu). Còn nợ thì chọn cách thu nợ."
     ],
     "luu": [
      "Dịch vụ khách làm thêm khi đang mổ KHÔNG ghi ở đây, báo tư vấn ghi.",
@@ -1939,7 +1943,7 @@ export default {
     "tieu": "7. Sửa phiếu, thu công nợ",
     "buoc": [
      "Sửa phiếu ở \"Phiếu mình đã gửi (sửa được)\": bấm \"Sửa\", sửa xong bấm \"Gửi bản sửa\".",
-     "Khách trả nợ sau: bấm \"Thu công nợ\", điền số tiền, chụp bill, bấm \"Gửi xác nhận\"."
+     "Khách trả nợ sau: bấm \"Thu công nợ\", ghi tiền và ảnh ở dòng Tiền mặt / Chuyển khoản / Quẹt thẻ, bấm \"Gửi xác nhận\"."
     ],
     "luu": [
      "Phiếu công sửa được trong ngày. Bản cũ bị huỷ và vật tư được trả lại kho."
@@ -1959,7 +1963,7 @@ export default {
  "cskh": {
   "tieu": "Hướng dẫn form bàn giao cho CSKH",
   "mo_dau": [
-   "CSKH dùng form để nhận khách chăm sóc, gọi khách và đặt lịch tái khám.",
+   "CSKH dùng form để nhận khách chăm sóc, gọi khách và đặt lịch tái khám. Các mục nằm thành tab trên đầu: Khách của tôi, Chờ nhận, Theo ngày, Tra cứu, Đặt lịch, Đề xuất.",
    "Ví dụ dùng dữ liệu giả (mã KH10001)."
   ],
   "muc": [
@@ -1967,7 +1971,8 @@ export default {
     "id": "cach-mo",
     "tieu": "1. Cách đăng nhập",
     "buoc": [
-     "Mở hs.byetri.vn, đăng nhập bằng tài khoản quản lý cấp. App tự chuyển sang form \"CSKH đặt lịch tái khám\".",
+     "Cách 1 (điện thoại): vào bot Telegram quản lý gửi, bấm Start, bấm \"Mở phiếu\", ghi họ tên, chọn bộ phận CSKH, bấm \"Gửi xin duyệt\". Quản lý duyệt xong, mỗi lần dùng chỉ cần bấm \"Mở phiếu\".",
+     "Cách 2: đăng nhập bằng tài khoản quản lý cấp. App tự chuyển sang form \"CSKH đặt lịch tái khám\".",
      "Lưu trang hs.byetri.vn vào màn hình chính điện thoại để mở nhanh.",
      "Xong việc bấm \"Đăng xuất\"."
     ],
@@ -1993,10 +1998,12 @@ export default {
     "tieu": "3. Gọi khách, kết bạn Zalo",
     "buoc": [
      "Ở \"Khách của tôi\", bấm \"Hiện\" để xem thông tin khách, \"Ẩn\" để thu lại.",
-     "Bấm \"📞 Gọi khách\" để gọi, \"💬 Kết bạn Zalo\" để mở Zalo."
+     "Bấm \"📞 Gọi khách\" để gọi, \"💬 Kết bạn Zalo\" để mở Zalo.",
+     "Khách chưa có số thì bấm \"📱 Lấy SĐT từ CRM\". App lấy số theo mã khách trên CRM rồi hiện số kèm nút Gọi, Zalo."
     ],
     "luu": [
-     "Số điện thoại không hiện ra màn hình.",
+     "Tab \"Tra cứu\": gõ mã KH bất kỳ. Khách chưa có hồ sơ trong app thì app hiện thông tin và lịch sử trên CRM kèm SĐT để gọi.",
+     "Mỗi người lấy tối đa 100 số mỗi ngày, mỗi lần lấy số đều được ghi lại.",
      "Trang chặn sao chép, chuột phải và in."
     ]
    },
@@ -2004,7 +2011,7 @@ export default {
     "id": "dat-lich",
     "tieu": "4. Đặt lịch tái khám",
     "buoc": [
-     "Bấm \"Đặt lịch tái khám\" ở khách. Form bên dưới tự điền mã khách.",
+     "Bấm \"Đặt lịch tái khám\" ở khách. Form chuyển sang tab \"Đặt lịch\" và tự điền mã khách.",
      "Điền các ô theo mẫu, bấm \"Gửi bàn giao\". Bot báo lễ tân nhận khách tái khám."
     ],
     "luu": [
@@ -2027,7 +2034,7 @@ export default {
     "buoc": [
      "Đăng nhập, mở \"Khách chờ nhận\" để nhận khách mới.",
      "Gọi khách trong \"Khách của tôi\", đặt lịch tái khám cho khách đồng ý.",
-     "Xem \"Phiếu mình đã gửi\" để sửa lịch sai. Xong bấm \"Đăng xuất\"."
+     "Xem \"Phiếu mình đã gửi\" để sửa lịch sai. Muốn xem lịch đã đặt ngày khác: ở tab \"Đặt lịch\", chọn ngày trong ô ngày. Xong bấm \"Đăng xuất\"."
     ]
    }
   ]

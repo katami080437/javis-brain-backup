@@ -44,13 +44,13 @@ async function khoaMay() {
   }
   return {priv: kp.privateKey, pub: JSON.stringify(await crypto.subtle.exportKey('jwk', kp.publicKey))};
 }
-const VAI = [['tele', 'Telesale'], ['le_tan', 'Lễ tân'], ['dv', 'Tư vấn'], ['dd', 'Điều dưỡng'], ['kho', 'Kho'], ['hcns', 'Phòng HCNS'], ['quanly', 'Quản lý (nhận báo đề xuất)']];
+const VAI = [['tele', 'Telesale'], ['ctv', 'CTV (cộng tác viên tele)'], ['le_tan', 'Lễ tân'], ['dv', 'Tư vấn'], ['dd', 'Điều dưỡng'], ['cskh', 'CSKH'], ['kho', 'Kho'], ['hcns', 'Phòng HCNS'], ['ketoan', 'Kế toán'], ['quanly', 'Quản lý (nhận báo đề xuất)']];
 function formKhai(may, ten_tg, ghiChu) {
   const oTen = h('input', {type: 'text', autocomplete: 'name', placeholder: 'Họ tên đầy đủ', value: ten_tg || '', maxlength: 60});
   const oVai = h('select', {}, h('option', {value: '', text: '-- Chọn bộ phận --'}), VAI.map(([v, t]) => h('option', {value: v, text: t})));
   const loi = h('div', {class: 'loi'}), nut = h('button', {class: 'btn', type: 'button', text: 'Gửi xin duyệt'});
   const oMa = h('input', {type: 'text', inputmode: 'numeric', maxlength: 6, placeholder: 'Mã 6 số'});
-  const khoiMa = h('div', {hidden: true}, h('label', {class: 'o', text: 'Mã gắn (lấy ở tab Đề xuất trong app hs.byetri.vn)'}), oMa);
+  const khoiMa = h('div', {hidden: true}, h('label', {class: 'o', text: 'Mã gắn (lấy ở tab Đề xuất trong app quản lý)'}), oMa);
   oVai.addEventListener('change', () => { khoiMa.hidden = oVai.value !== 'quanly'; nut.textContent = oVai.value === 'quanly' ? 'Gắn nhận báo' : 'Gửi xin duyệt'; });
   nut.onclick = async () => {
     loi.textContent = '';
@@ -65,7 +65,7 @@ function formKhai(may, ten_tg, ghiChu) {
     h('p', {class: 'm', text: 'Lần đầu dùng trên máy này: ghi tên và bộ phận để quản lý duyệt. Duyệt xong bot sẽ nhắn bạn.'}),
     h('div', {}, h('label', {class: 'o', text: 'Họ tên'}), oTen), h('div', {}, h('label', {class: 'o', text: 'Bộ phận'}), oVai), khoiMa, loi, nut);
 }
-const daGanQl = () => the(h('p', {class: 'm', text: 'Đã gắn Telegram này để nhận báo đề xuất. Đề xuất mới của nhân sự sẽ được bot nhắn riêng ở đây. Duyệt trên hs.byetri.vn, tab Đề xuất.'}));
+const daGanQl = () => the(h('p', {class: 'm', text: 'Đã gắn Telegram này để nhận báo đề xuất. Đề xuất mới của nhân sự sẽ được bot nhắn riêng ở đây. Duyệt trong app quản lý, tab Đề xuất.'}));
 const choDuyet = () => the(h('p', {class: 'm', text: 'Đã gửi. Chờ quản lý duyệt, bot sẽ nhắn khi xong. Sau đó đóng mục này và bấm "Mở phiếu" lại.'}));
 async function chay() {
   if (!init) return the(h('p', {class: 'loi', text: 'Trang này chỉ mở được từ nút "Mở phiếu" trong bot Telegram.'}));

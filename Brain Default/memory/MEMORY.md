@@ -367,7 +367,7 @@
 - [Tiến độ Trĩ 23/12/2026: 2,217 tỉ (44,3% KPI tháng)](facts/kpi-tri-tien-do-23-12-2026.md) - Phòng đạt 2,217 tỉ nhưng lệch 33tr giữa TỔNG và kế toán; 4 tele mới (Nhung, Thanh Hải, Bùi Hải, Huyền) doanh số cũ chủ yếu Cô bé nên % KPI thấp
 - [Mẫu kế hoạch lên camp](facts/mau-ke-hoach-len-camp.md) - preference: kế hoạch ads phải đủ ngày, tên camp, nhóm, ads, target vị trí/tuổi, link media
 - [Giá SĐT và chi tiêu theo vùng (16-22/12/2026)](facts/gia-sdt-theo-vung-16-22-12-2026.md) - Meta tự phân tiền 7 ngày: Hà Nội 35%, tỉnh gần 7%, tỉnh xa 5%, miền núi <1%; giá 1000 view từ 39k (miền núi) đến 153k (tỉnh gần)
-- [Clip nguy cơ cho media sửa](facts/clip-nguy-co-media-sua.md) - decision: ghi chú từng giây, media tích ô cột Q thì job xem lại rồi đăng
+- [Clip nguy cơ cho media sửa](facts/clip-nguy-co-media-sua.md) - decision: từ 27/12 ghi chú đỏ VPCS chỉ tham khảo, vẫn đăng + lên lịch test tất cả clip
 - [Ô tích 'Media đã sửa' ở cột Q](facts/o-tich-media-da-sua-cot-q.md) - Media tích cột Q khi sửa xong; job 8h/17h kiểm rồi đăng hoặc giữ lại
 - [Không tính lỗi về lời nói, chỉ lỗi hình](facts/khong-tinh-loi-trong-loi-noi.md) - Job và media chỉ chỉnh sửa hình ảnh, không bắt sửa câu nói hoặc phụ đề
 - [Phân tích 11 bài Trĩ bị từ chối: lỗi chủ yếu là tư thế khám (9/11)](facts/meta-phan-tich-11-bai-vpcs-tri.md) - Xem lại 11 video bị Meta từ chối: 9 bài vì tư thế khám, 3 bài vì bệnh phẩm
@@ -465,3 +465,27 @@
 - [App hồ sơ đọc chi phí ads bằng system user chỉ xem](facts/app-ho-so-doc-chi-phi-ads-system-user.md) - Tab Báo cáo app hồ sơ dùng mã Meta chỉ đọc ads_read của system user hoso-baocao (chủ đang tạo, 26/12/2026)
 - [Báo gì về khách cũng kèm mã và tên khách](facts/bao-cao-ve-khach-kem-ma-va-ten.md) - Chủ dặn mọi báo cáo và tin bot liên quan khách đều ghi mã KH và tên khách.
 - [Via 2026 10 bị Meta khoá, bỏ khỏi danh sách mồi](facts/via-2026-10-bi-meta-khoa.md) - Meta báo Via 2026 10 vô hiệu hoá (account_status 2), không dùng để chạy ads.
+- [CSKH tra được mọi mã KH trên CRM và thấy SĐT](facts/cskh-tra-ma-crm-thay-sdt.md) - CSKH gõ mã KH là có SĐT, kể cả khách chưa ai nhận; tối đa 100 số mỗi ngày
+- [Form nhân viên không còn ô SĐT, SĐT lấy từ CRM](facts/tele-va-le-tan-khong-dien-sdt-lay-sdt-tu-crm.md) - Bỏ ô SĐT ở form tele, lễ tân, CSKH; tele tra mã trên CRM thay vì điền số
+- [App hồ sơ khách đã nối FasterCRM từ 27/12/2026](facts/app-ho-so-noi-crm-27-12-2026.md) - Chủ báo đã nối; mã KH app trùng mã CRM; trước đó CRM chặn IP máy chủ app
+- [Tên miền cho nhân viên là 1conbot.com (3 năm)](facts/ten-mien-nhan-vien-1conbot-com.md) - Chủ chọn 1conbot.com thay vì .online; quản trị tạm giữ hs.byetri.vn
+- [Tele bàn giao phải ghi ngày khách đến](facts/tele-bao-ngay-hen-den-vao-nhom-ban-giao.md) - Form tele có ô bắt buộc Ngày hẹn đến; bot báo ngày vào nhóm BÀN GIAO
+- [Thu nhiều hình thức: mỗi khoản một dòng, mỗi dòng có ảnh](facts/thu-tien-nhieu-hinh-thuc-moi-dong-co-anh.md) - Khách trả cả tiền mặt lẫn chuyển khoản thì ghi mỗi khoản một dòng kèm ảnh chứng từ, kể cả tiền mặt
+- [Ba ô thu tiền hiện sẵn song song, không ẩn sau khi tích](facts/thu-tien-ba-o-hien-song-song.md) - Chủ không thấy ô tiền mặt và chuyển khoản vì phải tích 'Đã thu tiền' mới hiện; muốn hiện sẵn
+- [CTV là bộ phận riêng, chỉ tính tiền dịch vụ tư vấn](facts/ctv-bo-phan-rieng-chi-tinh-tien-dich-vu.md) - Tele CTV là bộ phận riêng; chỉ được tính ô Tiền dịch vụ của tư vấn, không tính phí khám, xét nghiệm, giảm đau, sản phẩm, truyền nhiễm, dụng cụ
+- [Form nào thoát ra cũng giữ phần đang điền dở](facts/form-giu-nhap-dang-dien.md) - Mọi form nhân viên phải giữ nội dung đang điền, kể cả tích chọn khách, khi thoát hoặc tắt máy
+- [Khách đã bàn giao giữ trong danh sách, tích xanh thay vì xoá](facts/khach-da-ban-giao-tich-xanh-khong-xoa.md) - Sau khi tư vấn nhận khách, khách không bị xoá khỏi danh sách; hiện tích xanh và báo tư vấn nào đã nhận
+- [Mọi bộ phận thấy tình trạng khách hiện tại, gần real time](facts/tinh-trang-khach-hien-tai-cac-bo-phan.md) - Form tele và các bộ phận khác phải hiện khách đang ở đâu: lễ tân đón, tư vấn đang tư vấn, điều dưỡng đã tiếp nhận
+- [Tin bot trong nhóm: xoá theo phiếu và tự dọn lúc 0h](facts/bot-nhom-tin-tu-xoa-theo-phieu-va-0h.md) - Xoá phiếu thì bot xoá tin nhóm liên quan; qua 0h bot xoá tin của ngày hôm trước
+- [Kế toán chuyển sang dùng link form thay vì tài khoản đăng nhập](facts/ke-toan-dung-link-form-khong-tai-khoan.md) - Chủ muốn kế toán làm việc bằng link form như các bộ phận khác; tài khoản ketoan cũ giữ tạm đến khi form ổn định
+- [Lead tele Thơm cần xem lịch hẹn cả team theo ngày để thấy khung giờ dồn khách](facts/lich-hen-team-theo-khung-gio-thom.md) - Form lead tele Thơm có tổng hợp lịch hẹn cả team, lọc theo ngày, để xem khung giờ nào dồn khách nhiều
+- [Mục tiêu: gọi khách qua tổng đài để nhân viên không thấy số khách](facts/goi-khach-qua-tong-dai-che-so.md) - Chủ muốn CSKH và tele gọi khách mà không lộ SĐT; Zoiper hiện lịch sử quay số nên chưa đáp ứng
+- [Bảng trong form cần kẻ ô phân cách rõ để dễ đọc](facts/bang-app-can-ke-o-ro-de-doc.md) - Chủ thấy bảng form kế toán khó nhìn, muốn có kẻ ô phân cách
+- [Kế toán soát tin thu: trả lời đúng/sai ngay trên tin](facts/ke-toan-soat-tin-thu-tra-loi-dung-sai.md) - Tin 💵 gửi nhóm kế toán phải kèm hình thức thu; kế toán bấm Khớp hoặc Lệch thì bot trả lời ngay vào đúng tin đó
+- [Bỏ tích trên form thì bot xoá tin nhóm](facts/bo-tich-thi-bot-xoa-tin-nhom.md) - Nhân viên bỏ tích nhận khách, tích đến cửa hoặc hủy thì bot xoá tin vừa gửi trong nhóm
+- [Tích nhận khách: một người mỗi bộ phận, bảng soát gần realtime](facts/tich-nhan-khach-mot-nguoi-moi-bo-phan.md) - Mỗi bộ phận chỉ một người tích nhận một khách; bảng soát tự cập nhật khoảng 10 giây một lần
+- [Nhắc tư vấn 15 phút một lần, tin nhắc mới xoá tin cũ](facts/nhac-tu-van-15-phut-thay-tin-cu.md) - Lễ tân làm xong thủ tục mà tư vấn chưa nhận thì bot nhắc 15 phút một lần, mỗi tin nhắc thay tin trước
+- [Nút Khách hủy đặt xa nút Khách đã đến cửa](facts/nut-khach-huy-xa-nut-da-den.md) - Khách đến cửa rồi không vào thì tele bấm Khách hủy, nút đặt xa ô đến cửa để tránh bấm nhầm
+- [Ô tích trên form dùng màu xanh lá, không dùng xám](facts/tich-o-mau-xanh-la-khong-xam.md) - Chủ chê ô tích xám xấu, yêu cầu tích màu xanh lá kể cả ô đã khoá
+- [Form tele có tab Tháng của tôi để tự theo dõi KPI](facts/tab-thang-cua-toi-theo-doi-kpi-tele.md) - Tele xem danh sách khách và doanh thu theo tháng, so với KPI, để tự theo dõi
+- [Tổng đài đã nối webhook vào app hồ sơ (27/12/2026)](facts/tong-dai-webhook-da-noi-app-27-12.md) - Webhook cuộc gọi đã về app, nhưng chưa có click-to-call và chưa ghép cuộc gọi vào khách

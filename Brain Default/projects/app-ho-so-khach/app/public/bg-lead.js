@@ -15,9 +15,22 @@ function bang(h, cot, dong, chan) {
 }
 const o = (h, ten, gt, phu) => h('div', {}, h('span', {class: 'm', text: ten}), h('b', {text: gt}), phu ? h('small', {class: 'm', text: phu}) : null);
 
-export function moBaoCao({el, h, api}) {
+export function moBaoCao({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
   if (el.dataset.mo) return;
   el.dataset.mo = '1';
+  // 3 phần (chủ 27/12): bàn giao của nhân sự team (mặc định), lịch hẹn cả team, báo cáo tháng
+  const $bt = h('div', {}), $lh = h('div', {hidden: true}), $bc = h('div', {hidden: true});
+  const phan = [['bt', 'Bàn giao của team', $bt], ['lh', 'Lịch hẹn team', $lh], ['bc', 'Báo cáo tháng', $bc]];
+  const mo = new Set(), nut = {};
+  const chon = k => {
+    for (const [kk, , e] of phan) { e.hidden = kk !== k; nut[kk].className = kk === k ? 'btn' : 'btn phu'; }
+    if (mo.has(k)) return; mo.add(k);
+    if (k === 'bt' && giaiK) banGiaoTeam({el: $bt, h, api, giaiK, lay, ngayDep, gioVN, hom});
+    if (k === 'lh' && giaiK) lichTeam({el: $lh, h, api, giaiK, lay, ngayDep, gioVN, hom});
+  };
+  for (const [k, t] of phan) nut[k] = h('button', {type: 'button', class: 'btn phu', text: t, onclick: () => chon(k)});
+  el.replaceChildren(h('div', {class: 'row'}, ...phan.flatMap(([k]) => [nut[k], ' '])), $bt, $lh, $bc);
+  el = $bc;
   const kq = h('div', {}, h('p', {class: 'm', text: 'Đang tính...'}));
   const thang = h('input', {type: 'month', value: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7)});
   const dg = t => h('span', {class: 'dg ' + (MAU_DG[t] || 'dg-xam'), text: t});
@@ -53,6 +66,7 @@ export function moBaoCao({el, h, api}) {
   thang.addEventListener('change', xem);
   el.replaceChildren(h('div', {class: 'the dau'}, h('h1', {text: 'Báo cáo team'}), h('label', {class: 'm', text: 'Tháng '}, thang)), kq);
   xem();
+  chon('bt');
 }
 
 // Lead tư vấn: mọi khách trong ngày (tele bàn giao + khách lễ tân nhận thẳng + khách tư vấn tự nhập)
@@ -100,4 +114,121 @@ export function khachHomNay({el, h, dl, lay, soNo, soTien, gioVN, ngayDep, ddTom
         ['Dịch vụ chốt', d => d.chot], ['Tổng bill', d => d.bill ? tienGon(d.bill) : '', 1], ['Đã thu', d => d.thu ? tienGon(d.thu) : '', 1], ['Còn nợ', d => d.no ? tienGon(d.no) : '', 1], ['Điều dưỡng', d => d.dd]],
         sapXep, {ma: 'Tổng', ten: '', dv: '', tele: '', hen: '', den: '', lt: '', v1: '', v2: '', kq: `${chot.length} chốt`, chot: '', bill: cong('bill'), thu: cong('thu'), no: cong('no'), dd: ''})
         : h('p', {class: 'm', text: 'Hôm nay chưa có khách nào.'})));
+}
+
+// Bàn giao của nhân sự trong team (chủ 27/12): lead tele chọn ngày gửi phiếu, thấy từng khách tele trong team đã bàn giao và khách đang ở đâu.
+// Dữ liệu như lịch hẹn team (phiếu tele mã hoá 60 ngày, máy lead giải mã). Không có SĐT, không có tiền.
+function banGiaoTeam({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
+  const oNgay = h('input', {type: 'date', value: hom, max: hom});
+  const kq = h('div', {}, h('p', {class: 'm', text: 'Đang tải và giải mã...'}));
+  let goc = null, info = null;
+  const nap = async () => {
+    kq.replaceChildren(h('p', {class: 'm', text: 'Đang tải và giải mã...'}));
+    try {
+      info = await api('GET', '/lich-team'); goc = [];
+      for (const x of info.ds) {
+        const nd = await giaiK(x.env_k); if (!nd) continue;
+        goc.push({ma: String(nd.ma_kh || '?').toUpperCase(), ten: lay(nd, 'ho ten', 'ten khach'), dv: lay(nd, 'dich vu'), ngayHen: String(lay(nd, 'ngay hen') || '').trim(),
+          gioHen: String(lay(nd, 'gio hen') || '').trim(), ngay: x.ngay, luc: x.luc, tele: x.tele, lt: x.lt, tv: x.dv});
+      }
+      ve();
+    } catch (e) { kq.replaceChildren(h('div', {class: 'loi', text: e.message})); }
+  };
+  const ve = () => {
+    if (!goc) return;
+    const ngay = oNgay.value || hom, ds = goc.filter(x => x.ngay === ngay).sort((a, b) => a.luc - b.luc);
+    if (!ds.length) return kq.replaceChildren(h('div', {class: 'the'}, h('p', {class: 'm', text: `Ngày ${ngayDep(ngay)} team ${info.team} chưa có ai gửi bàn giao (team có ${info.so_tele} tele có link form).`})));
+    const tt = x => x.tv ? ['Đã tư vấn', 'dg dg-xanh'] : x.lt ? ['Đã tới lễ tân' + (x.lt.luc ? ' ' + gioVN(x.lt.luc) : ''), 'dg dg-xanh'] : ['Chưa tới', 'dg dg-xam'];
+    const teles = [...new Set(ds.map(x => x.tele || '(chưa rõ)'))].map(t => ({t, n: ds.filter(x => (x.tele || '(chưa rõ)') === t).length, den: ds.filter(x => (x.tele || '(chưa rõ)') === t && (x.lt || x.tv)).length})).sort((a, b) => b.n - a.n);
+    kq.replaceChildren(
+      h('div', {class: 'the'}, h('h2', {text: `Theo telesale (${ds.length} phiếu)`}),
+        bang(h, [['Telesale', x => x.t], ['Phiếu bàn giao', x => String(x.n), 1], ['Đã tới', x => String(x.den), 1]], teles)),
+      h('div', {class: 'the'}, h('h2', {text: 'Từng khách'}),
+        bang(h, [['Gửi lúc', x => gioVN(x.luc)], ['Telesale', x => x.tele || '-'], ['Mã KH', x => x.ma], ['Tên khách', x => x.ten || '-'], ['Dịch vụ', x => x.dv || '-'],
+          ['Hẹn đến', x => [x.ngayHen, x.gioHen].filter(Boolean).join(' ') || '-'], ['Trạng thái', x => { const [t, c] = tt(x); return h('span', {class: c, text: t}); }]], ds)));
+  };
+  oNgay.addEventListener('change', ve);
+  el.replaceChildren(h('div', {class: 'the dau'}, h('h1', {text: 'Bàn giao của team'}),
+    h('div', {class: 'row'}, h('label', {class: 'o'}, 'Ngày gửi ', oNgay), ' ', h('button', {type: 'button', class: 'btn phu', text: 'Tải lại', onclick: nap})),
+    h('p', {class: 'm', text: 'Phiếu bàn giao các tele trong team gửi trong ngày đã chọn (bàn giao từ 19h tính sang hôm sau).'})), kq);
+  nap();
+}
+
+// Lịch hẹn của cả team lead tele (chủ 27/12): lọc theo ngày, xem khung giờ dồn khách.
+// Máy chủ gửi phiếu tele (mã hoá) của các tele cùng team 60 ngày gần đây, máy lead giải mã rồi lọc theo ngày hẹn. Không có SĐT, không có tiền.
+function lichTeam({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
+  const kd = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+  const chuanNgay = v => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(v || '').trim()); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : String(v || '').trim().slice(0, 10); };
+  const cong = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+  const gioSo = g => { const m = /^\s*(\d{1,2})/.exec(String(g || '')); const x = m ? +m[1] : NaN; return x >= 0 && x < 24 ? x : null; };
+  const nhanGio = x => x === null ? 'Chưa ghi giờ' : `${x}h - ${x + 1}h`;
+  const oTu = h('input', {type: 'date', value: hom}), oDen = h('input', {type: 'date', value: hom});
+  const kq = h('div', {}, h('p', {class: 'm', text: 'Đang tải và giải mã...'}));
+  let goc = null, info = null;
+  const datKhoang = (a, b) => { oTu.value = a; oDen.value = b; ve(); };
+  const nap = async () => {
+    kq.replaceChildren(h('p', {class: 'm', text: 'Đang tải và giải mã...'}));
+    try {
+      info = await api('GET', '/lich-team');
+      const thay = new Set(); goc = [];
+      for (const x of info.ds) {
+        const nd = await giaiK(x.env_k); if (!nd) continue;
+        const ma = String(nd.ma_kh || '').toUpperCase();
+        if (ma && thay.has(ma)) continue; // khách hẹn lại nhiều lần: lấy phiếu mới nhất
+        if (ma) thay.add(ma);
+        goc.push({ma: ma || '?', ten: lay(nd, 'ho ten', 'ten khach'), dv: lay(nd, 'dich vu'), ngayHen: chuanNgay(lay(nd, 'ngay hen')), gioHen: String(lay(nd, 'gio hen') || '').trim(),
+          tele: x.tele, lt: x.lt, tv: x.dv});
+      }
+      ve();
+    } catch (e) { kq.replaceChildren(h('div', {class: 'loi', text: e.message})); }
+  };
+  const ve = () => {
+    if (!goc) return;
+    let tu = oTu.value || hom, den = oDen.value || tu;
+    if (den < tu) [tu, den] = [den, tu];
+    const soNgay = Math.round((Date.parse(den) - Date.parse(tu)) / 864e5) + 1;
+    if (soNgay > 31) return kq.replaceChildren(h('div', {class: 'loi', text: 'Chọn tối đa 31 ngày.'}));
+    const ngays = Array.from({length: soNgay}, (_, i) => cong(tu, i));
+    const ds = goc.filter(x => x.ngayHen >= tu && x.ngayHen <= den).map(x => ({...x, gio: gioSo(x.gioHen), den: !!(x.lt || x.tv)}))
+      .sort((a, b) => a.ngayHen.localeCompare(b.ngayHen) || (a.gio ?? 99) - (b.gio ?? 99) || a.gioHen.localeCompare(b.gioHen));
+    if (!ds.length) return kq.replaceChildren(h('div', {class: 'the'}, h('p', {class: 'm', text: `Team ${info.team} không có khách hẹn từ ${ngayDep(tu)} đến ${ngayDep(den)}.`})));
+    const daDen = ds.filter(x => x.den).length;
+    // bảng khung giờ: hàng = giờ, cột = ngày (nếu chọn tối đa 7 ngày), luôn có cột Tổng
+    const gios = [...new Set(ds.map(x => x.gio))].sort((a, b) => (a ?? 99) - (b ?? 99));
+    const theoNgay = soNgay <= 7 && soNgay > 1;
+    const dem = (g, d) => ds.filter(x => x.gio === g && (!d || x.ngayHen === d)).length;
+    const max = Math.max(...gios.map(g => theoNgay ? Math.max(...ngays.map(d => dem(g, d))) : dem(g)));
+    const mau = n => !n ? '' : n >= Math.max(2, max * 0.75) ? 'dg dg-do' : n >= Math.max(2, max * 0.5) ? 'dg dg-vang' : '';
+    const oSo = n => mau(n) ? h('span', {class: mau(n), text: String(n)}) : (n ? String(n) : '');
+    const cotGio = [['Khung giờ', g => nhanGio(g)], ...(theoNgay ? ngays.map(d => [ngayDep(d).slice(0, 5), g => oSo(dem(g, d)), 1]) : []),
+      ['Tổng hẹn', g => theoNgay ? String(dem(g)) : oSo(dem(g)), 1], ['Đã đến', g => String(ds.filter(x => x.gio === g && x.den).length), 1]];
+    const nong = gios.filter(g => g !== null).map(g => [g, dem(g)]).sort((a, b) => b[1] - a[1]).slice(0, 3).filter(x => x[1] > 0);
+    // theo tele
+    const teles = [...new Set(ds.map(x => x.tele || '(chưa rõ)'))].map(t => ({t, n: ds.filter(x => (x.tele || '(chưa rõ)') === t).length, den: ds.filter(x => (x.tele || '(chưa rõ)') === t && x.den).length}))
+      .sort((a, b) => b.n - a.n);
+    const trangThai = x => x.tv ? 'Đã tư vấn' : x.lt ? 'Đã đến' + (x.lt.luc ? ' ' + gioVN(x.lt.luc) : '') : x.ngayHen < hom ? 'Không đến' : 'Chưa đến';
+    const mauTt = x => x.den ? 'dg dg-xanh' : x.ngayHen < hom ? 'dg dg-do' : 'dg dg-xam';
+    kq.replaceChildren(
+      h('div', {class: 'the'},
+        h('div', {class: 'tot'},
+          o(h, 'Khách hẹn', String(ds.length), `${ngayDep(tu)}${den !== tu ? ' - ' + ngayDep(den) : ''}`),
+          o(h, 'Đã đến', String(daDen), ds.length ? phanTram(daDen / ds.length) : ''),
+          o(h, 'Giờ đông nhất', nong.length ? nhanGio(nong[0][0]) : '-', nong.length ? `${nong[0][1]} khách` : '')),
+        nong.length > 1 ? h('p', {class: 'm', text: 'Dồn khách nhiều: ' + nong.map(([g, n]) => `${nhanGio(g)} (${n} khách)`).join(', ')}) : null),
+      h('div', {class: 'the'}, h('h2', {text: 'Khách hẹn theo khung giờ'}), bang(h, cotGio, gios),
+        h('p', {class: 'm', text: 'Ô đỏ là khung giờ dồn khách nhiều nhất, ô vàng là khá đông. Giờ lấy theo ô "Giờ hẹn đến" tele điền.'})),
+      h('div', {class: 'the'}, h('h2', {text: 'Theo telesale'}),
+        bang(h, [['Telesale', x => x.t], ['Khách hẹn', x => String(x.n), 1], ['Đã đến', x => String(x.den), 1]], teles)),
+      h('div', {class: 'the'}, h('h2', {text: 'Danh sách khách hẹn'}),
+        bang(h, [['Ngày', x => ngayDep(x.ngayHen).slice(0, 5)], ['Giờ', x => x.gioHen || '-'], ['Mã KH', x => x.ma], ['Tên khách', x => x.ten || '-'],
+          ['Telesale', x => x.tele || '-'], ['Dịch vụ', x => x.dv || '-'], ['Trạng thái', x => h('span', {class: mauTt(x), text: trangThai(x)})]], ds)));
+  };
+  oTu.addEventListener('change', ve); oDen.addEventListener('change', ve);
+  const nut = (t, f) => h('button', {type: 'button', class: 'btn phu', text: t, onclick: f});
+  el.replaceChildren(h('div', {class: 'the dau'}, h('h1', {text: 'Lịch hẹn team'}),
+    h('div', {class: 'row'}, h('label', {class: 'o'}, 'Từ ngày ', oTu), h('label', {class: 'o'}, ' Đến ngày ', oDen)),
+    h('div', {class: 'row'}, nut('Hôm nay', () => datKhoang(hom, hom)), ' ', nut('Ngày mai', () => datKhoang(cong(hom, 1), cong(hom, 1))), ' ',
+      nut('7 ngày tới', () => datKhoang(hom, cong(hom, 6))), ' ', nut('Tải lại', nap)),
+    h('p', {class: 'm', text: 'Khách các tele trong team đã bàn giao có ngày hẹn trong khoảng đã chọn (phiếu 60 ngày gần nhất, khách hẹn lại tính theo phiếu mới nhất).'})), kq);
+  nap();
 }

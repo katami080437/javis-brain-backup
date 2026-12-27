@@ -1170,5 +1170,27 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 640
+  },
+  "bao-cao-su-chua-mo": {
+    "title": "File:Kondom.jpg",
+    "tac_gia": "User Flegmus on pl.wikipedia",
+    "giay_phep": "CC BY-SA 3.0",
+    "link_giay_phep": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Kondom.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 275,
+    "cao": 220
+  },
+  "bia-ve-sinh-truoc-va-sau-quan-he": {
+    "title": "People Girl",
+    "tac_gia": "Larm Rmah",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/people-girl-1AGWKECHHU",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 640
   }
 }

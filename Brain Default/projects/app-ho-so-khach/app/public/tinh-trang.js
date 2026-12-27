@@ -1,0 +1,91 @@
+// Khách đang ở bộ phận nào (chủ 27/12/2026): dòng trạng thái dưới từng khách trong mọi form,
+// tự hỏi lại máy chủ mỗi 10 giây khi đang mở trang. Lễ tân / tư vấn / điều dưỡng tích chọn khách là báo "đang tiếp nhận".
+const TEN = {le_tan: 'Lễ tân', dv: 'Tư vấn', dd: 'Điều dưỡng'};
+const MUC = {upsale: 'bán dịch vụ', san_pham: 'bán sản phẩm', tai_kham: 'tái khám'};
+
+export function taoTinhTrang({h, api, gioVN, ngay = () => '', buoc = ''}) {
+  let tt = {}, hen = null;
+  const o = new Map(); // id -> phần tử đang hiện trên màn hình
+  const den = new Map(); // id -> ô tích khách đã đến cửa
+  const tich = new Map(); // id -> ô tích chọn khách trong danh sách (hiện cả người khác đang nhận, tự cập nhật)
+  const dang = id => (tt[id] || []).filter(e => e.buoc === buoc && !e.xong);
+  const chu = e => {
+    const g = gioVN(e.luc), ai = `${TEN[e.buoc] || e.buoc} ${e.nguoi || ''}`.trim();
+    if (e.buoc === 'den') return `Khách đã tới cửa ${g} (${e.nguoi || 'tele'} báo)`;
+    if (e.buoc === 've') return `Khách hủy, không vào ${g} (${e.nguoi || 'tele'} báo)`;
+    if (e.buoc === 'le_tan') return e.xong ? `${ai} đã đón ${g}` : `${ai} đang đón (${g})`;
+    if (e.buoc === 'dv') return e.xong ? `${ai} tư vấn xong${e.vong === 2 ? ' vòng 2' : ''} ${g}` : `${ai} đang tư vấn (từ ${g})`;
+    return e.xong ? `${ai} xong ${MUC[e.muc] || 'phiếu'} ${g}` : `${ai} đã tiếp nhận ${g}`;
+  };
+  const ve = (id, el) => {
+    const ev = tt[id] || [];
+    if (!ev.length) return el.replaceChildren(h('span', {class: 'tt-cuoi cho', text: 'Hiện tại: chưa tới viện'}));
+    const cuoi = ev[ev.length - 1];
+    el.replaceChildren(
+      h('span', {class: 'tt-cuoi ' + (cuoi.buoc === 've' ? 've' : cuoi.xong ? 'ok' : 'dang'), text: 'Hiện tại: ' + chu(cuoi)}),
+      ev.length > 1 ? h('span', {class: 'm', text: ' · ' + ev.slice(0, -1).map(chu).join(' → ')}) : null);
+  };
+  const nap = async () => {
+    try { const r = await api('GET', '/tinh-trang' + (ngay() ? '?ngay=' + encodeURIComponent(ngay()) : '')); tt = r.tt || {}; } catch { return; }
+    for (const [id, el] of o) if (el.isConnected) ve(id, el); else o.delete(id);
+    for (const [id, f] of den) if (f.el.isConnected) f.ve(); else den.delete(id);
+    for (const [id, f] of tich) if (f.hop.isConnected) f.ve(); else tich.delete(id);
+  };
+  const lap = () => {
+    clearTimeout(hen);
+    hen = setTimeout(async () => { if (document.visibilityState === 'visible') await nap(); lap(); }, 10e3);
+  };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') nap(); });
+  nap(); lap();
+  return {
+    // phần tử trạng thái cho 1 khách (gắn vào dòng danh sách)
+    o(id) { const el = h('div', {class: 'tt-kh'}); o.set(id, el); ve(id, el); return el; },
+    // tele, CSKH: ô "Khách đã đến cửa", tích là bot báo nhóm lễ tân ra đón (chủ 27/12)
+    oDen(id, bao) {
+      const ev = () => tt[id] || [], co = () => ev().some(e => e.buoc === 'den'), daDon = () => ev().some(e => !['den', 've'].includes(e.buoc));
+      const daVe = () => ev().some(e => e.buoc === 've'), daTv = () => ev().some(e => e.buoc === 'dv');
+      const hop = h('input', {type: 'checkbox'}), chu = h('span', {}), tb = h('span', {class: 'm'});
+      // khách đổi ý bỏ về (chủ 27/12): dừng nhắc lễ tân / tư vấn, bot báo nhóm lễ tân không cần đón
+      const nutVe = h('button', {type: 'button', class: 'btn phu tt-ve-nut'});
+      const el = h('div', {class: 'tt-den-khoi', onclick: e => e.stopPropagation()}, h('label', {class: 'tt-den'}, hop, chu, tb), nutVe);
+      const ve = () => {
+        hop.checked = co(); hop.disabled = daDon() || daVe();
+        chu.textContent = daVe() ? ' Khách đã hủy' : daDon() ? ' Lễ tân đã đón khách' : co() ? ' Khách đã đến cửa, đã báo lễ tân' : ' Khách đã đến cửa (bot báo lễ tân ra đón)';
+        nutVe.hidden = daTv();
+        nutVe.textContent = daVe() ? 'Khách quay lại / báo nhầm' : 'Khách hủy';
+        nutVe.classList.toggle('huy', !daVe());
+      };
+      hop.addEventListener('change', async () => {
+        const bat = hop.checked;
+        if (!bat && !confirm('Bỏ tích khách đã đến cửa?')) { hop.checked = true; return; }
+        hop.disabled = true; tb.textContent = ' đang gửi...';
+        try { const r = await api('POST', '/da-den', {cha_id: id, ...(bat ? {bao} : {bo: 1})}); tb.textContent = bat && r.co_nhom === false ? ' (chưa cài nhóm lễ tân, bot chưa báo được)' : ''; }
+        catch (e) { tb.textContent = ' ' + e.message; hop.checked = !bat; }
+        await nap(); ve();
+      });
+      nutVe.addEventListener('click', async () => {
+        const bo = daVe();
+        if (!confirm(bo ? 'Khách quay lại hoặc báo nhầm? Bot sẽ xoá tin khách hủy.' : 'Báo KHÁCH HỦY, lễ tân không đón được? Bot dừng nhắc và báo nhóm lễ tân không cần đón.')) return;
+        nutVe.disabled = true; tb.textContent = ' đang gửi...';
+        try { await api('POST', '/bo-ve', {cha_id: id, ...(bo ? {bo: 1} : {bao})}); tb.textContent = ''; }
+        catch (e) { tb.textContent = ' ' + e.message; }
+        nutVe.disabled = false; await nap(); ve();
+      });
+      den.set(id, {el, ve}); ve(); return el;
+    },
+    // người khác cùng bộ phận đang nhận khách này (tên), không thì ''
+    khoa(id) { const e = dang(id).find(e => !e.toi); return e ? `${TEN[buoc] || ''} ${e.nguoi || ''}`.trim() : ''; },
+    // ô tích trong danh sách: tích khi mình chọn hoặc máy chủ ghi đang có người nhận (chế độ soát thấy được), người khác nhận thì khoá
+    tich(id, hop, cuaMinh, khoaSan) {
+      const ten = h('span', {class: 'm'});
+      const ve = () => { const k = this.khoa(id); hop.checked = cuaMinh() || dang(id).length > 0; hop.disabled = !!khoaSan || !!k; hop.title = k ? k + ' đang nhận' : ''; };
+      tich.set(id, {hop, ve}); ve(); return hop;
+    },
+    // tích chọn / bỏ chọn khách: báo máy chủ rồi cập nhật ngay. loi(thông báo) khi bị chặn (người khác đang nhận)
+    nhan(truoc, sau, bao, loi) {
+      const gui = (id, bo) => id ? api('POST', '/dang-nhan', {cha_id: id, ...(bo ? {bo: 1} : bao ? {bao} : {})}).catch(e => { if (!bo && loi) loi(e.message); }) : null;
+      Promise.all([truoc && truoc !== sau ? gui(truoc, 1) : null, sau ? gui(sau) : null]).then(nap);
+    },
+    nap,
+  };
+}

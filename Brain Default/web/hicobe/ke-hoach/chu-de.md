@@ -54,7 +54,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, CDC
 - [x] Chọn đồ lót tốt cho vùng kín -> chon-do-lot-tot-cho-vung-kin
 - [x] Băng vệ sinh, tampon, cốc nguyệt san: ưu nhược điểm -> bang-ve-sinh-tampon-coc-nguyet-san-uu-nhuoc-diem
 - [x] Vệ sinh trong kỳ kinh nguyệt -> ve-sinh-trong-ky-kinh-nguyet
-- [ ] Vệ sinh trước và sau quan hệ
+- [x] Vệ sinh trước và sau quan hệ -> ve-sinh-truoc-va-sau-quan-he
 - [ ] Tẩy lông vùng kín an toàn
 - [ ] Ăn uống tốt cho sức khoẻ vùng kín
 - [ ] Khám phụ khoa định kỳ: bao lâu một lần, khám những gì
