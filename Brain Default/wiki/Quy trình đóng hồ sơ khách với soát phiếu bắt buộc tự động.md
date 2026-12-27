@@ -16,3 +16,8 @@ Hồ sơ khách được đóng qua chuỗi: (1) lễ tân/tư vấn/điều dư
 2. Lễ tân xem toàn bộ ảnh và danh sách ảnh còn thiếu, trả lại ảnh không đạt kèm lý do, bot báo đúng người chụp lại [[conversations/2026-12-24]].
 3. Đủ ảnh thì lễ tân bấm Hoàn thiện hồ sơ; nút này đã bỏ khỏi form điều dưỡng [[
 - Cần xác minh (append _open-questions).
+
+
+## Mâu thuẫn
+- Quan điểm mới ([[conversations/2026-12-27]]): Gom việc thiếu hồ sơ thành một tin mỗi ngày, gửi đúng nhóm có người thiếu. Chủ duyệt tin tổng hợp 22h và bỏ tin 21h [[conversations/2026-12-27]]. Tin chỉ vào nhóm của bộ phận đang thiếu: điều dưỡng thiếu thì vào BMCM, tư vấn hoặc lễ tân thiếu thì vào BÀN GIAO; chủ nói 'khi nào có cả điều dưỡng thì nhắn vào nhóm đó, không phải nhóm nào cũng nhắn' [[conversations/2026-12-27]]. Khi hồ sơ đủ hết thì gửi tin cảm ơn, mỗi ngày một lần; hoàn thiện đúng trong ngày thì có câu chúc buổi tối, sang ngày hôm 
+- Cần xác minh (append _open-questions).

@@ -334,3 +334,13 @@ body.rong main{max-width:1480px}
 .dg{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
 .dg-xanh{background:#dff3e4;color:#1e7b34}.dg-vang{background:#fff3cd;color:#8a6100}.dg-do{background:#fde2e1;color:#b42318}.dg-xam{background:#eceff1;color:#555}
 .tot small{display:block;font-size:12px}
+#ai .tg-cong{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);font-weight:600;margin-right:6px}
+#ai .tg-cong.ngat{background:#c62828;border-color:#ff8a80;animation:tgnhay 1.6s infinite}
+@keyframes tgnhay{50%{opacity:.7}}
+.btn.danger{background:#c62828;box-shadow:0 1px 2px rgba(198,40,40,.3)}
+dialog.hoi-app{border:0;border-radius:12px;padding:18px;max-width:420px;width:calc(100% - 32px);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog.hoi-app::backdrop{background:rgba(0,0,0,.45)}
+dialog.hoi-app p{white-space:pre-line;margin:0 0 6px;font-size:15px;line-height:1.45}
+dialog.hoi-app .row{display:flex;gap:10px;justify-content:flex-end}
+/* iPhone mở app từ màn hình chính: đẩy đầu trang xuống dưới thanh giờ/pin để không che nút Telegram */
+header{padding-top:max(14px,calc(env(safe-area-inset-top) + 6px))}

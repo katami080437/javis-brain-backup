@@ -1,6 +1,7 @@
 // Màn kế toán (Đối chiếu doanh thu, Công nợ) dùng chung cho tài khoản kế toán trong app và form kế toán qua link.
 // U: {h, card, loi, nutGui, truong, nhap, chuanMa, khongDauVN, gioPhut, get, post, giai, moBill, kid, doiKhoa}
 // Kế toán không xuất Excel/CSV (chủ yêu cầu): chỉ xem, đối chiếu Khớp / Lệch.
+import {tienPhieu} from './tien-phieu.js';
 export function taoKeToan(U) {
   const {h, card, loi, nutGui, truong, nhap, chuanMa, khongDauVN, gioPhut} = U;
   function manCongNo() {
@@ -167,7 +168,22 @@ export function taoKeToan(U) {
     };
     const oNgay = nhap('ngay', {type: 'date', value: ngay, onchange: e => { ngay = e.target.value; tai().catch(er => kq.replaceChildren(card(loi(er.message)))); }});
     setTimeout(() => tai().catch(er => kq.replaceChildren(card(loi(er.message)))), 0);
-    return [card(h('h2', {text: 'Đối chiếu doanh thu'}), h('p', {class: 'sub', text: 'Số lấy từ form bàn giao của lễ tân, tư vấn, điều dưỡng. Kế toán chỉ đối chiếu với bill và sao kê: bấm Khớp hoặc Lệch từng khoản.'}), truong('Ngày làm việc', oNgay)), kq];
+    // đồng bộ số tiền phiếu cũ (chủ 27/12): tự chạy khi mở màn này, giải mã trên máy rồi gửi riêng phần số tiền
+    const oDb = h('p', {class: 'sub'});
+    const dongBo = async () => {
+      for (let vong = 0; vong < 50; vong++) {
+        const r = await U.get('/tien-thieu');
+        if (!r.con) { oDb.textContent = vong ? 'Đã đồng bộ xong số tiền phiếu cũ cho bot và báo cáo.' : ''; return; }
+        if (r.kid && r.kid !== U.kid) { oDb.textContent = 'Còn ' + r.con + ' phiếu cũ chưa đồng bộ số tiền (khoá khác máy này).'; return; }
+        oDb.textContent = 'Đang đồng bộ số tiền phiếu cũ, còn ' + r.con + ' phiếu...';
+        const ds = [];
+        for (const x of r.ds) { let nd = null, thu = null; try { nd = await giai(x.env_k); thu = x.da_thu_k ? await giai(x.da_thu_k) : null; } catch {} if (nd) ds.push({id: x.id, tien: tienPhieu({buoc: x.buoc, muc: x.muc, nd, co_bill: x.co_bill, thu}) || {}}); }
+        const kqDb = await U.post('/tien-dong-bo', {ds});
+        if (!kqDb.n) { oDb.textContent = 'Còn ' + kqDb.con + ' phiếu cũ chưa đồng bộ được số tiền.'; return; }
+      }
+    };
+    setTimeout(() => dongBo().catch(er => { oDb.textContent = 'Chưa đồng bộ được số tiền phiếu cũ: ' + er.message; }), 500);
+    return [oDb, card(h('h2', {text: 'Đối chiếu doanh thu'}), h('p', {class: 'sub', text: 'Số lấy từ form bàn giao của lễ tân, tư vấn, điều dưỡng. Kế toán chỉ đối chiếu với bill và sao kê: bấm Khớp hoặc Lệch từng khoản.'}), truong('Ngày làm việc', oNgay)), kq];
   }
   return {manCongNo, manDoiChieu};
 }

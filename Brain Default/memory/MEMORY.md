@@ -505,3 +505,8 @@
 - [Lịch hẹn xa báo nhóm lúc 20h tối hôm trước ngày hẹn](facts/bao-lich-xa-luc-20h-hom-truoc.md) - Tele lên lịch hẹn từ xa (từ ngày mai trở đi) thì bot hoãn tin tới 20h tối hôm trước ngày hẹn mới báo nhóm BÀN GIAO
 - [Số tiền còn phải thu = tổng bill trừ đã thu và cọc](facts/tien-con-phai-thu-tren-phieu-chot.md) - Dòng chưa thu trên danh sách khách ghi số tiền còn phải thu, không ghi tổng bill
 - [Dòng chưa thu tiền trên danh sách khách ghi rõ số tiền và tên tư vấn](facts/dong-chua-thu-tien-tren-danh-sach-khach.md) - Khách chốt thanh toán sau chưa có bill có dòng đỏ ghi số tiền còn thu và tên tư vấn chốt; tin bot chốt chưa thu bỏ chữ 'ở quầy'
+- [Danh sách HSCC và mục Khám trước mổ](facts/hscc-va-kham-truoc-mo-danh-sach-ten.md) - 7 HSCC trong form điều dưỡng; Khám trước mổ chọn tên cả bác sĩ lẫn HSCC
+- [Form điều dưỡng: khoá theo người nhận và theo mục](facts/form-dieu-duong-khoa-theo-nguoi-va-muc.md) - Khách đã có người nhận thì người khác không tích được; trùng mục bán hàng/tái khám/phiếu công thì bị chặn
+- [Tin tổng hợp hồ sơ chưa đóng lúc 22h](facts/tin-tong-hop-22h-ho-so-chua-dong.md) - Một tin 22h/ngày, chỉ vào nhóm có bộ phận đang thiếu; cảm ơn khi đủ hồ sơ, không chúc tối nếu sang ngày
+- [Nút gọi tổng đài chỉ có ở form CSKH](facts/goi-tong-dai-chi-form-cskh.md) - Chủ chọn chỉ CSKH có nút gọi qua tổng đài; mỗi nhân viên một link riêng, chưa có cuộc gọi thật nào
+- [Bot nhóm 123 trả lời báo cáo khi được gọi @bot](facts/bot-nhom-123-bao-cao-lenh-mau-va-gemini.md) - Chủ chọn cả lệnh mẫu lẫn hỏi tự do Gemini; Gemini chỉ nhận số tổng

@@ -23,7 +23,7 @@ const h = (tag, props, ...kids) => {
 };
 const nhomChoVai = vai => { const v = khongDau(vai).trim();
   if (v.startsWith('phau thuat vien')) return ['Bác sĩ']; if (v.startsWith('phu mo')) return ['Bác sĩ', 'Điều dưỡng'];
-  if (v.startsWith('chay ngoai') || v.startsWith('nguoi ban')) return ['Điều dưỡng']; return null; };
+  if (v.startsWith('chay ngoai') || v.startsWith('nguoi ban')) return ['Điều dưỡng']; if (v.startsWith('kham truoc mo')) return ['Bác sĩ', 'HSCC']; return null; };
 const khongDau = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 const api = async (method, body) => {
   const r = await fetch('/api/pk/' + encodeURIComponent(token), {method, headers: method === 'POST' ? {'content-type': 'application/json', 'x-hoso': '1'} : {}, body: body ? JSON.stringify(body) : undefined});

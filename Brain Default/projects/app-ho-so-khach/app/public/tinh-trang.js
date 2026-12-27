@@ -1,10 +1,11 @@
 // Khách đang ở bộ phận nào (chủ 27/12/2026): dòng trạng thái dưới từng khách trong mọi form,
 // tự hỏi lại máy chủ mỗi 10 giây khi đang mở trang. Lễ tân / tư vấn / điều dưỡng tích chọn khách là báo "đang tiếp nhận".
 const TEN = {le_tan: 'Lễ tân', dv: 'Tư vấn', dd: 'Điều dưỡng'};
-const MUC = {upsale: 'bán dịch vụ', san_pham: 'bán sản phẩm', tai_kham: 'tái khám'};
+const MUC = {upsale: 'bán dịch vụ', san_pham: 'bán sản phẩm', tai_kham: 'tái khám', cong: 'phiếu công'};
 
 export function taoTinhTrang({h, api, gioVN, ngay = () => '', buoc = ''}) {
   let tt = {}, hen = null;
+  const nghe = new Set(); // hàm gọi lại sau mỗi lần nạp tình trạng
   const o = new Map(); // id -> phần tử đang hiện trên màn hình
   const den = new Map(); // id -> ô tích khách đã đến cửa
   const xn = new Map(); // id -> ô tích gọi điều dưỡng lấy mẫu xét nghiệm (form tư vấn)
@@ -17,7 +18,7 @@ export function taoTinhTrang({h, api, gioVN, ngay = () => '', buoc = ''}) {
     if (e.buoc === 'xn') return e.xong ? `Điều dưỡng ${e.dd || ''} đã lấy mẫu xét nghiệm (phòng ${e.phong})` : `Tư vấn ${e.nguoi || ''} gọi điều dưỡng lấy mẫu xét nghiệm ở phòng ${e.phong} (${g})`;
     if (e.buoc === 'le_tan') return e.xong ? `${ai} đã đón ${g}` : `${ai} đang đón (${g})`;
     if (e.buoc === 'dv') return e.xong ? `${ai} tư vấn xong${e.vong === 2 ? ' vòng 2' : ''} ${g}` : `${ai} đang tư vấn (từ ${g})`;
-    return e.xong ? `${ai} xong ${MUC[e.muc] || 'phiếu'} ${g}` : `${ai} đã tiếp nhận ${g}`;
+    return e.xong ? `${ai} xong ${MUC[e.muc] || 'phiếu'} ${g}` : e.muc ? `${ai} đang làm ${MUC[e.muc]} (từ ${g})` : `${ai} đã tiếp nhận ${g}`;
   };
   const ve = (id, el) => {
     const ev = tt[id] || [];
@@ -33,6 +34,7 @@ export function taoTinhTrang({h, api, gioVN, ngay = () => '', buoc = ''}) {
     for (const [id, f] of den) if (f.el.isConnected) f.ve(); else den.delete(id);
     for (const [id, f] of tich) if (f.hop.isConnected) f.ve(); else tich.delete(id);
     for (const [id, f] of xn) if (f.el.isConnected) f.ve(); else xn.delete(id);
+    for (const f of nghe) try { f(); } catch {}
   };
   const lap = () => {
     clearTimeout(hen);
@@ -121,16 +123,34 @@ export function taoTinhTrang({h, api, gioVN, ngay = () => '', buoc = ''}) {
       xn.set(id, {el, ve}); ve(); return el;
     },
     // người khác cùng bộ phận đang nhận khách này (tên), không thì ''
-    khoa(id) { const e = dang(id).find(e => !e.toi); return e ? `${TEN[buoc] || ''} ${e.nguoi || ''}`.trim() : ''; },
+    // điều dưỡng khoá theo mục (chủ 27/12), không khoá cả khách
+    khoa(id) { if (buoc === 'dd') return ''; const e = dang(id).find(e => !e.toi); return e ? `${TEN[buoc] || ''} ${e.nguoi || ''}`.trim() : ''; },
+    // điều dưỡng khác đang giữ mục này của khách: tên, không thì ''
+    mucGiu(id, muc) { const e = dang(id).find(e => !e.toi && e.muc === muc); return e ? e.nguoi || 'khác' : ''; },
+    // mục đã có điều dưỡng gửi phiếu: [{nguoi, luc}]
+    mucXong(id, muc) { return (tt[id] || []).filter(e => e.buoc === 'dd' && e.xong && e.muc === muc); },
+    // điều dưỡng khác đang làm mục nào cho khách này
+    mucKhac(id) { return dang(id).filter(e => !e.toi && e.muc).map(e => `${e.nguoi} đang ${MUC[e.muc]}`); },
+    sau(f) { nghe.add(f); return () => nghe.delete(f); },
     // ô tích trong danh sách: tích khi mình chọn hoặc máy chủ ghi đang có người nhận (chế độ soát thấy được), người khác nhận thì khoá
     tich(id, hop, cuaMinh, khoaSan) {
-      const ten = h('span', {class: 'm'});
-      const ve = () => { const k = this.khoa(id); hop.checked = cuaMinh() || dang(id).length > 0; hop.disabled = !!khoaSan || !!k; hop.title = k ? k + ' đang nhận' : ''; };
-      tich.set(id, {hop, ve}); ve(); return hop;
+            // người khác đã nhận: KHÔNG hiện dấu tích (iPhone ô mờ trông như tích được, chủ 27/12), làm mờ cả dòng + 🔒 tên người nhận
+      const ve = () => {
+        const k = this.khoa(id), dong = hop.closest('.bg-kh');
+        hop.checked = cuaMinh() || dang(id).some(e => e.toi); hop.disabled = !!khoaSan || !!k; hop.title = k ? k + ' đang nhận' : '';
+        hop.hidden = !!k; khoa.hidden = !k; khoa.textContent = k ? '🔒' : ''; khoa.title = hop.title;
+        if (dong) dong.classList.toggle('bg-khoa', !!k);
+        const ma = dong?.querySelector('.tt-khoa-ten'); if (ma) ma.remove();
+        if (k && dong) dong.querySelector('.bg-hang')?.after(h('div', {class: 'tt-khoa-ten', text: '🔒 ' + k + ' đang nhận khách này, bạn không chọn được'}));
+        const mk = buoc === 'dd' ? this.mucKhac(id) : [];
+        if (mk.length && dong) dong.querySelector('.bg-hang')?.after(h('div', {class: 'tt-khoa-ten', text: '🔒 Điều dưỡng ' + mk.join(' · ') + ' (mục này bạn không chọn được)'}));
+      };
+      const khoa = h('span', {class: 'tt-khoa', hidden: true});
+      tich.set(id, {hop, ve}); queueMicrotask(ve); ve(); return h('span', {class: 'tt-o-tich'}, hop, khoa);
     },
     // tích chọn / bỏ chọn khách: báo máy chủ rồi cập nhật ngay. loi(thông báo) khi bị chặn (người khác đang nhận)
-    nhan(truoc, sau, bao, loi) {
-      const gui = (id, bo) => id ? api('POST', '/dang-nhan', {cha_id: id, ...(bo ? {bo: 1} : bao ? {bao} : {})}).catch(e => { if (!bo && loi) loi(e.message); }) : null;
+    nhan(truoc, sau, bao, loi, muc) {
+      const gui = (id, bo) => id ? api('POST', '/dang-nhan', {cha_id: id, ...(muc ? {muc} : {}), ...(bo ? {bo: 1} : bao ? {bao} : {})}).catch(e => { if (!bo && loi) loi(e.message); }) : null;
       Promise.all([truoc && truoc !== sau ? gui(truoc, 1) : null, sau ? gui(sau) : null]).then(nap);
     },
     nap,

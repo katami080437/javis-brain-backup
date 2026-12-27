@@ -95,7 +95,7 @@ export function tepTin(msg) {
 }
 
 // Bot đọc nhóm (long polling). xuLy(bo, layAnh) do server cung cấp.
-export function chayBot({token, nhom, chu = '', api = 'https://api.telegram.org', xuLy, suaTin, offsetGet, offsetSet, bao, laNhom, CHO_CHU = 5 * 60e3, DONG_SAU = 10 * 60e3, log = console.log}) {
+export function chayBot({token, nhom, chu = '', api = 'https://api.telegram.org', xuLy, suaTin, offsetGet, offsetSet, bao, laNhom, hoi, CHO_CHU = 5 * 60e3, DONG_SAU = 10 * 60e3, log = console.log}) {
   const mo = new Map(), chuCuoi = new Map(); let dung = false, loiTu = 0, daBao = false;
   // Ảnh không ghi mã KH: mượn tin chữ CÙNG người gửi đứng sát trước/sau (<= 3 phút) để ghép khách
   const coMa = t => /\d{5}|0\d{9}/.test(String(t || '').replace(/[ .]/g, ''));
@@ -125,6 +125,8 @@ export function chayBot({token, nhom, chu = '', api = 'https://api.telegram.org'
       bao?.(`Nhóm ${msg.chat.title || msg.chat.id} vừa đổi id thành ${msg.migrate_to_chat_id}. Bot đã tự theo, nhớ thêm id mới vào NHOM_ANH.`);
       return;
     }
+    // nhóm hỏi báo cáo (@bot): xử lý riêng, không cất tin (chủ 27/12)
+    if (hoi && /group/.test(msg.chat?.type || '')) { try { if (hoi(msg, goi)) return; } catch (e) { log('[bot] lỗi nhóm hỏi', e.message); return; } }
     const laChu = tuChu(msg);
     if (!laChu && !nhom.includes(String(msg.chat?.id))) { if (/group/.test(msg.chat?.type || '')) laNhom?.(String(msg.chat.id), msg.chat.title || ''); return; }
     // chủ chỉ chuyển tiếp tin, không nhắn lệnh; riêng ghi âm thì gửi thẳng cũng nhận (để chấm)
