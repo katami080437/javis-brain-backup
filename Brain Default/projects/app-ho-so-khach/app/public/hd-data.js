@@ -1165,6 +1165,7 @@ export default {
      "Chọn \"Loại\": Tele bàn giao khách, Lễ tân tiếp nhận khách, Tư vấn bàn giao dịch vụ, Điều dưỡng, Kho (chỉ gửi đề xuất), Phòng HCNS (chỉ gửi đề xuất).",
      "Ô \"Danh sách tên\" điền sẵn người đang làm, sửa lại cho đúng, mỗi dòng 1 người. Bấm \"Tạo link riêng\".",
      "Bấm \"Chép tất cả link riêng\" (hoặc \"Chép tất cả link ...\" của từng bộ phận, hoặc \"Chép link\" từng người) rồi gửi RIÊNG từng dòng cho đúng người.",
+     "Muốn kiểm tra form của ai: ở dòng link người đó bấm \"Soát form\". Form mở ở chế độ chỉ xem (kể cả link đã gắn Telegram), không gửi hay sửa được gì.",
      "Muốn 1 link chung cho cả nhóm (người gửi tự gõ tên) thì mở \"Tạo 1 link dùng chung\", điền \"Tên link (ai dùng)\", chọn Loại, bấm \"Tạo link\".",
      "Người nghỉ việc hoặc lộ link: bấm \"Thu hồi\" ở link đó. Lộ nhiều thì mở \"Đổi khoá\" và bấm \"Đổi khoá ngay\", sau đó phải gửi lại link mới cho tất cả.",
      "Chọn nhóm Telegram ở 3 ô trên cùng để bot báo khi tele gửi phiếu, khi lễ tân tiếp nhận xong, và nhóm BMCM. Chọn \"-- Không báo --\" để tắt."

@@ -53,7 +53,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, NID
 
 ## Ăn uống và sinh hoạt (an-uong-sinh-hoat)
 - [x] Bị trĩ nên ăn gì kiêng gì -> bi-tri-nen-an-gi-kieng-gi
-- [ ] 15 loại rau quả nhiều chất xơ dễ tìm ở Việt Nam
+- [x] 15 loại rau quả nhiều chất xơ dễ tìm ở Việt Nam -> 15-loai-rau-qua-nhieu-chat-xo-de-tim-o-viet-nam
 - [ ] Thực đơn 7 ngày cho người bị trĩ, táo bón
 - [ ] Bị trĩ có nên uống cà phê, rượu bia
 - [ ] Bị trĩ ăn cay được không

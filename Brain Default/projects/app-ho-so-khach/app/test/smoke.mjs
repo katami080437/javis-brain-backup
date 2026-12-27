@@ -1209,6 +1209,11 @@ try {
         t('link đã gắn Telegram: mở ngoài Telegram bị chặn', (await phien().get('/api/bg/' + lt2.token)).code === 401);
         t('link đã gắn Telegram: Telegram người khác bị chặn', (await phien().goiH?.('x')) === undefined && (await fetch(BASE + '/api/bg/' + lt2.token, {headers: {'x-tg': tgInit(502)}})).status === 401);
         t('đúng người trong Telegram mở được form', (await fetch(BASE + '/api/bg/' + lt2.token, {headers: {'x-tg': tgInit(501)}})).status === 200);
+        { const X = {'x-soat': '1'};
+          t('soát: chủ mở được form đã gắn Telegram (chỉ xem)', (await fetch(BASE + '/api/bg/' + lt2.token, {headers: {...X, cookie: [...chu2.hu].map(([k, v]) => k + '=' + v).join('; ')}})).status === 200);
+          t('soát: chủ không gửi được phiếu', (await chu2.post('/api/bg/' + lt2.token + '/ky', {}, X)).code === 403);
+          t('soát: không đăng nhập bị chặn', (await phien().post('/api/bg/' + lt2.token + '/tim', {ma: 'KH77001'}, X)).code === 401);
+          t('soát: lễ tân không soát được', (await lt.post('/api/bg/' + lt2.token + '/tim', {ma: 'KH77001'}, X)).code === 401); }
         const may2 = await C.taoCapKhoa();
         t('máy mới phải xin duyệt lại', (await ng.post('/api/tg/vao', {init: tgInit(501), pub: JSON.stringify(await C.xuatCongKhai(may2.publicKey))})).j?.trang_thai === 'may_moi');
         t('trang /tg cho Telegram web nhúng, app chính vẫn cấm', (await fetch(BASE + '/tg')).headers.get('content-security-policy').includes('frame-ancestors https://web.telegram.org') && !(await fetch(BASE + '/')).headers.get('content-security-policy').includes('telegram'));

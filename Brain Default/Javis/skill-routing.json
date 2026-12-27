@@ -18,17 +18,17 @@
   },
   "security-audit": {
    "learned": [],
-   "shown": 176,
+   "shown": 177,
    "used": 0
   },
   "query-wiki": {
    "learned": [],
-   "shown": 49,
+   "shown": 50,
    "used": 0
   },
   "lint-wiki": {
    "learned": [],
-   "shown": 200,
+   "shown": 201,
    "used": 0
   },
   "ingest-source": {

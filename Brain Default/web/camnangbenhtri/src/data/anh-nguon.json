@@ -1117,5 +1117,27 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 640
+  },
+  "bia-15-loai-rau-qua-nhieu-chat-xo-de-tim-o-viet-nam": {
+    "title": "Fruit Vegetables",
+    "tac_gia": "Jamie Hamel-Smith",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/fruit-vegetables-F8B73CPSBK",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 691
+  },
+  "du-du-chin-cat-doi": {
+    "title": "Fruit Papaya",
+    "tac_gia": "Joe deSousa",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/fruit-papaya-3SWC1TTVYS",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 652
   }
 }

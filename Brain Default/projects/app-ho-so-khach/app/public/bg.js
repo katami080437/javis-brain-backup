@@ -31,8 +31,11 @@ const h = (tag, props, ...kids) => {
 const khongDau = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 // mở từ Mini App Telegram: gửi kèm chữ ký Telegram để máy chủ biết đúng người được duyệt
 const TG_INIT = sessionStorage.getItem('tg_init') || '';
+// chủ / quản lý mở form nhân viên để soát: chỉ xem, máy chủ chặn mọi lệnh gửi
+const SOAT = new URLSearchParams(location.search).has('soat');
+if (SOAT) document.addEventListener('DOMContentLoaded', () => { const b = document.createElement('div'); b.textContent = 'CHẾ ĐỘ SOÁT: anh đang xem form của nhân viên, chỉ xem, không gửi hay sửa được.'; b.style.cssText = 'position:sticky;top:0;z-index:99;background:#fef3c7;color:#92400e;padding:8px 12px;font-weight:600;text-align:center;border-bottom:1px solid #f59e0b'; document.body.prepend(b); });
 const api = async (method, duoi, body) => {
-  const r = await fetch('/api/bg/' + encodeURIComponent(token) + (duoi || ''), {method, headers: {...(method === 'POST' ? {'content-type': 'application/json', 'x-hoso': '1'} : {}), ...(TG_INIT ? {'x-tg': TG_INIT} : {})}, body: body ? JSON.stringify(body) : undefined});
+  const r = await fetch('/api/bg/' + encodeURIComponent(token) + (duoi || ''), {method, headers: {...(method === 'POST' ? {'content-type': 'application/json', 'x-hoso': '1'} : {}), ...(TG_INIT ? {'x-tg': TG_INIT} : {}), ...(SOAT ? {'x-soat': '1'} : {})}, body: body ? JSON.stringify(body) : undefined});
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(j.loi || 'Lỗi ' + r.status); e.code = r.status; throw e; }
   return j;
@@ -40,7 +43,7 @@ const api = async (method, duoi, body) => {
 // Ảnh sản phẩm/vật tư của kho: tải kèm header Telegram nên dùng fetch + blob; bấm ảnh nhỏ thì phóng to
 const ANH_VT = new Map();
 const taiAnhVt = (id, v, lon) => { const k = `${id}:${v}:${lon ? 1 : 0}`;
-  if (!ANH_VT.has(k)) ANH_VT.set(k, fetch(`/api/bg/${encodeURIComponent(token)}/vt-anh/${id}?v=${v}${lon ? '&c=lon' : ''}`, {headers: TG_INIT ? {'x-tg': TG_INIT} : {}}).then(r => r.ok ? r.blob() : Promise.reject()).then(b => URL.createObjectURL(b)));
+  if (!ANH_VT.has(k)) ANH_VT.set(k, fetch(`/api/bg/${encodeURIComponent(token)}/vt-anh/${id}?v=${v}${lon ? '&c=lon' : ''}`, {headers: TG_INIT ? {'x-tg': TG_INIT} : SOAT ? {'x-soat': '1'} : {}}).then(r => r.ok ? r.blob() : Promise.reject()).then(b => URL.createObjectURL(b)));
   return ANH_VT.get(k); };
 function anhVt(v) {
   const id = v?.vt_id ?? v?.id;
@@ -342,7 +345,7 @@ async function mo() {
     if (dl.vai === 'cskh' || TG_INIT) history.replaceState(null, '', location.pathname);
   } catch (e) {
     if (e.code === 401 && TG_INIT) return $.replaceChildren(h('div', {class: 'the dau'}, h('h1', {text: 'Bàn giao khách'}), h('div', {class: 'loi', text: e.message})));
-    if (e.code === 401) return location.replace('/'); return $.replaceChildren(h('div', {class: 'the dau'}, h('h1', {text: 'Bàn giao khách'}), h('div', {class: 'loi', text: e.message}))); }
+    if (e.code === 401 && !SOAT) return location.replace('/'); return $.replaceChildren(h('div', {class: 'the dau'}, h('h1', {text: 'Bàn giao khách'}), h('div', {class: 'loi', text: e.message}))); }
   if (dl.kid !== KID) return $.replaceChildren(h('div', {class: 'the dau'}, h('h1', {text: 'Bàn giao khách'}), h('div', {class: 'loi', text: 'Link này dùng khoá cũ (quản lý đã đổi khoá). Xin quản lý gửi link mới.'})));
   // tab Đề xuất (thu chi, thưởng phạt, công việc). Kho, HCNS chỉ có tab này.
   let dxMo = false, quyMo = false;
@@ -900,7 +903,7 @@ async function mo() {
         const tep = []; for (const f of oTepH.files) { tep.push(await C.niemPhong({src: await tepThanhSrc(f), ten: 'Hoàn tiền - ' + f.name}, pub)); }
         const daHoan = oDaHoan.checked, chi = daHoan ? {ma_kh: ma, nguoi_gui: nguoi, buoc: 'hoan_chi', link: dl.ten, truong: [['Đã hoàn tiền', giaTri(cac[2])], ['Hình thức', giaTri(oHtH)]]} : null;
         const bill = []; if (daHoan) for (const f of oBillH.files) bill.push(await C.niemPhong({src: await tepThanhSrc(f), ten: 'Bill hoàn tiền - ' + f.name}, pub));
-        const r = await api('POST', '/hoan', {nguoi, nguoi_bao: oBao.value, ma_kh: ma, khach_cu: oCu.checked, env: await C.niemPhong(nd, pub), env_k: await maHoaK(nd), tep,
+        const r = await api('POST', '/hoan', {nguoi, nguoi_bao: oBao.value, ma_kh: ma, khach_cu: oCu.checked, bao: {ten: oCu.checked ? oTenCu.value.trim() : oKh.dataset.ten || ''}, env: await C.niemPhong(nd, pub), env_k: await maHoaK(nd), tep,
           ...(daHoan ? {da_hoan: true, chi_env: await C.niemPhong(chi, pub), chi_env_k: await maHoaK(chi), bill} : {})});
         (dl.hoan ||= []).unshift({id: r.id, vai: dl.vai, nguoi, nguoi_bao: oBao.value, luc: Date.now(), trang_thai: r.trang_thai || 'cho_chi', nd, ...(daHoan ? {chi, chi_nguoi: nguoi, chi_luc: Date.now()} : {})}); veHoan();
       } catch (e) { tb.replaceChildren(h('div', {class: 'loi', text: e.message})); n.disabled = false; n.textContent = 'Gửi phiếu hoàn tiền'; }

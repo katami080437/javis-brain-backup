@@ -1089,3 +1089,14 @@
 {"ts": 1798291211.1, "kind": "reminder", "ref": "r_9512709a58", "title": "Clone TRĨ 1 sang TRĨ 2 và TRĨ 3 (script, 2 tiếng/lượt)", "status": "ok", "seconds": 2.5, "mode": "script"}
 {"ts": 1798293669.7, "kind": "reminder", "ref": "r_db87c26fad", "title": "Đẩy khách + tiền kế toán lên app hồ sơ (12h, 21h)", "status": "ok", "seconds": 58.9, "mode": "task"}
 {"ts": 1798298417.7, "kind": "reminder", "ref": "r_9512709a58", "title": "Clone TRĨ 1 sang TRĨ 2 và TRĨ 3 (script, 2 tiếng/lượt)", "status": "ok", "seconds": 2.5, "mode": "script"}
+{"ts": 1798327219.6, "kind": "reminder", "ref": "r_9512709a58", "title": "Clone TRĨ 1 sang TRĨ 2 và TRĨ 3 (script, 2 tiếng/lượt)", "status": "ok", "seconds": 2.4, "mode": "script"}
+{"ts": 1798330026.5, "kind": "reminder", "ref": "r_5a38f92287", "title": "Bảng media Đại Nam - cắt khung đầu + điền chỉ số (7h và 20h)", "status": "ok", "seconds": 407.6, "mode": "task"}
+{"ts": 1798330091.8, "kind": "reminder", "ref": "r_fd535975be", "title": "Ghi chi phí ads Meta mỗi sáng 7h", "status": "ok", "seconds": 472.9, "mode": "task"}
+{"ts": 1798330160.4, "kind": "reminder", "ref": "r_d6d2adae11", "title": "Ghi SĐT CRM theo tele vào file tele mỗi sáng 7h", "status": "ok", "seconds": 541.5, "mode": "task"}
+{"ts": 1798333321.7, "kind": "reminder", "ref": "r_ba2cc56076", "title": "Quét lỗi mỗi sáng 8h hệ thống Checking Ads Telesale", "status": "ok", "seconds": 99.8, "mode": "task"}
+{"ts": 1798333393.4, "kind": "reminder", "ref": "r_bf104205d7", "title": "Chuẩn bị 1 video TRĨ cho YouTube 8h", "status": "ok", "seconds": 171.5, "mode": "task"}
+{"ts": 1798334424.2, "kind": "reminder", "ref": "r_9512709a58", "title": "Clone TRĨ 1 sang TRĨ 2 và TRĨ 3 (script, 2 tiếng/lượt)", "status": "ok", "seconds": 1.4, "mode": "script"}
+{"ts": 1798335097.1, "kind": "reminder", "ref": "r_6f6a9d50e9", "title": "Tự đăng clip Trĩ mới + ghi lịch test vào bảng media", "status": "ok", "seconds": 73.8, "mode": "task"}
+{"ts": 1798337075.2, "kind": "reminder", "ref": "r_1566710762", "title": "Viết 1 bài ByeTrĩ và đưa lên byetri.vn (9h, 15h)", "status": "ok", "seconds": 250.4, "mode": "task"}
+{"ts": 1798337363.8, "kind": "reminder", "ref": "r_e3f9bcc581", "title": "Viết 1 bài web Hi Cô Bé phụ khoa (9h và 15h, 2 bài/ngày)", "status": "ok", "seconds": 539.0, "mode": "task"}
+{"ts": 1798341630.4, "kind": "reminder", "ref": "r_9512709a58", "title": "Clone TRĨ 1 sang TRĨ 2 và TRĨ 3 (script, 2 tiếng/lượt)", "status": "ok", "seconds": 1.4, "mode": "script"}

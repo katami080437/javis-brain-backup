@@ -2019,6 +2019,7 @@ async function manBanGiao() {
         l.thu_hoi || !l.nguoi ? null : h('input', {class: 'bg-link', readOnly: true, value: lienKet(l.token), onclick: e => e.target.select()}),
         l.thu_hoi ? null : h('div', {class: 'row'},
           h('button', {type: 'button', class: 'btn small', text: 'Chép link', onclick: () => chep(l.token)}),
+          l.vai === 'cskh' ? null : h('button', {type: 'button', class: 'btn small sec', text: 'Soát form', title: 'Mở form của người này để kiểm tra (chỉ xem)', onclick: () => window.open(`/bg/${l.token}?soat=1#${dl.khoa.kid}.${K.raw}`, '_blank')}),
           l.tg ? h('button', {type: 'button', class: 'btn small sec', text: 'Gỡ Telegram', onclick: async () => {
             if (!confirm(`Gỡ Telegram khỏi link "${l.ten}"? Người đó phải xin duyệt lại.`)) return;
             try { await api('POST', '/api/bg-ql/tg-go', {token: l.token}); tai(); } catch (e) { alert(e.message); } }}) : null,

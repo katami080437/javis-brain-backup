@@ -127,7 +127,7 @@ export function khoiHoSo(x, khach, layTen) {
           const ly = prompt(`Lý do trả lại "${d.ten}" (vd: thiếu chữ ký bác sĩ, ảnh mờ, chụp thiếu trang):`);
           if (!ly || ly.trim().length < 3) return;
           nutTra.disabled = true;
-          try { await api('POST', '/ky-tra', {goc_id: khach.id, ma_kh: ma, phieu_id: d.phieu_id, ly_do: ly.trim(), nguoi: layTen()}); await xem(); }
+          try { await api('POST', '/ky-tra', {goc_id: khach.id, ma_kh: ma, phieu_id: d.phieu_id, ly_do: ly.trim(), nguoi: layTen(), bao: {ten: tenKhach(khach)}}); await xem(); }
           catch (e) { alert(e.message); nutTra.disabled = false; }
         };
         // lễ tân tự có bản đúng (vd khách đã ký đủ, bác sĩ đã ký): chụp và thay luôn, không cần trả lại cho người khác

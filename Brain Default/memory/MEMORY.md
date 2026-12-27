@@ -463,3 +463,5 @@
 - [Kho có 10 tủ, mỗi món vật tư nằm trong một tủ](facts/kho-10-tu-cat-vat-tu.md) - Chủ có 10 tủ đựng vật tư; app ghi món nào ở tủ số mấy (cột Tủ, chọn 1-10)
 - [Hướng dẫn nhân sự: gom một tab trong app và một PDF tổng](facts/huong-dan-nhan-su-mot-tab-va-pdf.md) - Hướng dẫn cho nhân sự phải phủ mọi form và tài khoản, gom trong một tab app và có bản PDF để giao
 - [App hồ sơ đọc chi phí ads bằng system user chỉ xem](facts/app-ho-so-doc-chi-phi-ads-system-user.md) - Tab Báo cáo app hồ sơ dùng mã Meta chỉ đọc ads_read của system user hoso-baocao (chủ đang tạo, 26/12/2026)
+- [Báo gì về khách cũng kèm mã và tên khách](facts/bao-cao-ve-khach-kem-ma-va-ten.md) - Chủ dặn mọi báo cáo và tin bot liên quan khách đều ghi mã KH và tên khách.
+- [Via 2026 10 bị Meta khoá, bỏ khỏi danh sách mồi](facts/via-2026-10-bi-meta-khoa.md) - Meta báo Via 2026 10 vô hiệu hoá (account_status 2), không dùng để chạy ads.
