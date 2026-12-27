@@ -60,3 +60,5 @@ Câu hỏi wiki chưa trả lời đủ. Format mỗi dòng:
 - [ ] (2026-12-24) [[Lỗi phiếu công gửi sau 19h: form vs server so ngày khác cách (đã sửa)]]: provenance=assistant (Javis tự nói, cần xác minh) - status: open
 
 - [ ] (2026-12-24) [[Tiêu chí cắt ad: tiêu quá 1 triệu không ra SĐT]]: provenance=assistant (Javis tự nói, cần xác minh) - status: open
+
+- [ ] (2026-12-27) [[Lịch làm việc app: sau 19h chuyển sang ngày hôm sau]]: mâu thuẫn với quan điểm mới - status: open

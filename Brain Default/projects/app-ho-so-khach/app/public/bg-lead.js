@@ -1,6 +1,7 @@
 // Tab riêng cho lead dùng link form (chủ 26/12):
 //  - lead tele: báo cáo tháng của team (KPI trừ dần, từng telesale), số lấy từ máy chủ
 //  - lead tư vấn: tổng hợp khách trong ngày, giải mã ngay trên máy từ danh sách form đã tải (không có SĐT)
+import {chiaTien, vndT} from './tien-tele.js';
 const tien = n => Number(n || 0).toLocaleString('vi-VN');
 const tienGon = n => n === null || n === undefined ? '-' : Math.abs(n) >= 1e9 ? (n / 1e9).toLocaleString('vi-VN', {maximumFractionDigits: 2}) + ' tỷ'
   : Math.abs(n) >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', {maximumFractionDigits: 1}) + ' tr' : Math.abs(n) >= 1e3 ? Math.round(n / 1e3).toLocaleString('vi-VN') + 'k' : tien(Math.round(n)) + ' đ';
@@ -84,8 +85,22 @@ export function khachHomNay({el, h, dl, lay, soNo, soTien, gioVN, ngayDep, ddTom
       bill: tien.reduce((a, v) => a + v.tong, 0), thu: tien.reduce((a, v) => a + v.tt, 0), no: tien.reduce((a, v) => a + v.no, 0),
       dd: (x.dd || []).map(ddTom).join(' | '), coDen: den, coTv: vong.length > 0});
   }
+  // Phiếu tư vấn gửi riêng nhưng trùng mã với khách tele đã có dòng: gộp vào dòng đó, không tạo dòng thứ 2 (chủ 27/12)
+  const boQua = new Set();
   for (const x of dl.dv_rieng || []) {
     const t = x.nd ? soNo(x) : {tong: 0, tt: 0, no: 0};
+    const ma = String(x.nd?.ma_kh || '').toUpperCase().trim();
+    const cu = ma && dong.find(d => String(d.ma).toUpperCase().trim() === ma);
+    if (cu) {
+      const o = x.vong === 2 ? 'v2' : 'v1', nhan = `${x.nguoi} ${gioVN(x.luc)}`;
+      const trung = String(cu[o]).startsWith(x.nguoi + ' ');
+      if (!cu[o]) cu[o] = nhan;
+      if (trung) { boQua.add(x); continue; }
+      cu.bill += t.tong; cu.thu += t.tt; cu.no += t.no; cu.coDen = cu.coTv = true;
+      if (!cu.kq || /^(chờ tư vấn|đã tư vấn|chưa đến)$/.test(cu.kq)) cu.kq = kqDv(x) || 'đã tư vấn';
+      if (!cu.chot) cu.chot = lay(x.nd, 'dich vu chot');
+      continue;
+    }
     dong.push({ma: x.nd?.ma_kh || '?', ten: tenKh(x.nd), dv: lay(x.nd, 'dich vu'), tele: '(không qua tele)', hen: '', den: '', lt: '', v1: x.vong === 2 ? '' : `${x.nguoi} ${gioVN(x.luc)}`, v2: x.vong === 2 ? `${x.nguoi} ${gioVN(x.luc)}` : '',
       kq: kqDv(x) || 'đã tư vấn', chot: lay(x.nd, 'dich vu chot'), bill: t.tong, thu: t.tt, no: t.no, dd: '', coDen: true, coTv: true});
   }
@@ -95,7 +110,7 @@ export function khachHomNay({el, h, dl, lay, soNo, soTien, gioVN, ngayDep, ddTom
   const den = dong.filter(d => d.coDen), chot = dong.filter(laChot), fail = dong.filter(laFail);
   const sapXep = [...dong].sort((a, b) => (b.coDen - a.coDen) || String(a.den || a.hen).localeCompare(String(b.den || b.hen)));
   const tv = {};
-  for (const x of [...dl.tele.flatMap(t => [t.dv, t.dv2]), ...(dl.dv_rieng || [])]) if (x?.nd) {
+  for (const x of [...dl.tele.flatMap(t => [t.dv, t.dv2]), ...(dl.dv_rieng || []).filter(x => !boQua.has(x))]) if (x?.nd) {
     const o = tv[x.nguoi] ||= {ten: x.nguoi, khach: 0, chot: 0, thu: 0};
     o.khach++; if (/chot lam|coc/i.test(String(lay(x.nd, 'ket qua')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())) o.chot++; o.thu += soNo(x).tt;
   }
@@ -117,19 +132,24 @@ export function khachHomNay({el, h, dl, lay, soNo, soTien, gioVN, ngayDep, ddTom
 }
 
 // Bàn giao của nhân sự trong team (chủ 27/12): lead tele chọn ngày gửi phiếu, thấy từng khách tele trong team đã bàn giao và khách đang ở đâu.
-// Dữ liệu như lịch hẹn team (phiếu tele mã hoá 60 ngày, máy lead giải mã). Không có SĐT, không có tiền.
+// Dữ liệu như lịch hẹn team (phiếu tele mã hoá 60 ngày, máy lead giải mã). Không có SĐT; có tiền từng khách (chủ 27/12).
 function banGiaoTeam({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
   const oNgay = h('input', {type: 'date', value: hom, max: hom});
   const kq = h('div', {}, h('p', {class: 'm', text: 'Đang tải và giải mã...'}));
   let goc = null, info = null;
+  // tiền từng khách (chủ 27/12): tải theo ngày gửi, máy lead giải mã phiếu lễ tân / tư vấn / điều dưỡng bán thêm rồi chia như form tele
   const nap = async () => {
     kq.replaceChildren(h('p', {class: 'm', text: 'Đang tải và giải mã...'}));
     try {
-      info = await api('GET', '/lich-team'); goc = [];
+      const ngay = oNgay.value || hom;
+      info = await api('GET', '/lich-team?tien=' + ngay); goc = [];
       for (const x of info.ds) {
+        if (x.ngay !== ngay) continue;
         const nd = await giaiK(x.env_k); if (!nd) continue;
+        const lt = [], dv = [], dd = [];
+        for (const c of x.con || []) { const cn = await giaiK(c.env_k); if (cn) (c.buoc === 'le_tan' ? lt : c.buoc === 'dv' ? dv : dd).push(cn); }
         goc.push({ma: String(nd.ma_kh || '?').toUpperCase(), ten: lay(nd, 'ho ten', 'ten khach'), dv: lay(nd, 'dich vu'), ngayHen: String(lay(nd, 'ngay hen') || '').trim(),
-          gioHen: String(lay(nd, 'gio hen') || '').trim(), ngay: x.ngay, luc: x.luc, tele: x.tele, lt: x.lt, tv: x.dv});
+          gioHen: String(lay(nd, 'gio hen') || '').trim(), ngay: x.ngay, luc: x.luc, tele: x.tele, lt: x.lt, tv: x.dv, t: chiaTien(lt, dv, dd)});
       }
       ve();
     } catch (e) { kq.replaceChildren(h('div', {class: 'loi', text: e.message})); }
@@ -139,15 +159,22 @@ function banGiaoTeam({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
     const ngay = oNgay.value || hom, ds = goc.filter(x => x.ngay === ngay).sort((a, b) => a.luc - b.luc);
     if (!ds.length) return kq.replaceChildren(h('div', {class: 'the'}, h('p', {class: 'm', text: `Ngày ${ngayDep(ngay)} team ${info.team} chưa có ai gửi bàn giao (team có ${info.so_tele} tele có link form).`})));
     const tt = x => x.tv ? ['Đã tư vấn', 'dg dg-xanh'] : x.lt ? ['Đã tới lễ tân' + (x.lt.luc ? ' ' + gioVN(x.lt.luc) : ''), 'dg dg-xanh'] : ['Chưa tới', 'dg dg-xam'];
-    const teles = [...new Set(ds.map(x => x.tele || '(chưa rõ)'))].map(t => ({t, n: ds.filter(x => (x.tele || '(chưa rõ)') === t).length, den: ds.filter(x => (x.tele || '(chưa rõ)') === t && (x.lt || x.tv)).length})).sort((a, b) => b.n - a.n);
+    const cua = t => ds.filter(x => (x.tele || '(chưa rõ)') === t), cong = (a, k) => a.reduce((s, x) => s + (x.t?.[k] || 0), 0);
+    const teles = [...new Set(ds.map(x => x.tele || '(chưa rõ)'))].map(t => ({t, n: cua(t).length, den: cua(t).filter(x => x.lt || x.tv).length,
+      dv: cong(cua(t), 'tienDv'), pp: cong(cua(t), 'phuPhi'), tong: cong(cua(t), 'tong')})).sort((a, b) => b.tong - a.tong || b.n - a.n);
+    const tienO = n => n ? vndT(n) : '-';
     kq.replaceChildren(
       h('div', {class: 'the'}, h('h2', {text: `Theo telesale (${ds.length} phiếu)`}),
-        bang(h, [['Telesale', x => x.t], ['Phiếu bàn giao', x => String(x.n), 1], ['Đã tới', x => String(x.den), 1]], teles)),
+        bang(h, [['Telesale', x => x.t], ['Phiếu bàn giao', x => String(x.n), 1], ['Đã tới', x => String(x.den), 1],
+          ['Tiền dịch vụ', x => tienO(x.dv), 1], ['Phụ phí', x => tienO(x.pp), 1], ['Tổng', x => h('b', {text: tienO(x.tong)}), 1]], teles),
+        h('p', {class: 'm', text: `Cả team: Tiền dịch vụ ${vndT(cong(ds, 'tienDv'))} · Phụ phí ${vndT(cong(ds, 'phuPhi'))} · Tổng ${vndT(cong(ds, 'tong'))}`})),
       h('div', {class: 'the'}, h('h2', {text: 'Từng khách'}),
         bang(h, [['Gửi lúc', x => gioVN(x.luc)], ['Telesale', x => x.tele || '-'], ['Mã KH', x => x.ma], ['Tên khách', x => x.ten || '-'], ['Dịch vụ', x => x.dv || '-'],
-          ['Hẹn đến', x => [x.ngayHen, x.gioHen].filter(Boolean).join(' ') || '-'], ['Trạng thái', x => { const [t, c] = tt(x); return h('span', {class: c, text: t}); }]], ds)));
+          ['Hẹn đến', x => [x.ngayHen, x.gioHen].filter(Boolean).join(' ') || '-'], ['Trạng thái', x => { const [t, c] = tt(x); return h('span', {class: c, text: t}); }],
+          ['Tiền dịch vụ', x => tienO(x.t?.tienDv), 1], ['Phụ phí', x => tienO(x.t?.phuPhi), 1], ['Tổng', x => h('b', {text: tienO(x.t?.tong)}), 1]], ds),
+        h('p', {class: 'm', text: 'Tiền tính như form tele: Tiền dịch vụ (tư vấn + lễ tân thu + điều dưỡng bán thêm, đã trừ cọc/khám và tiền xe) · Phụ phí (xét nghiệm, giảm đau, truyền nhiễm, dụng cụ).'})));
   };
-  oNgay.addEventListener('change', ve);
+  oNgay.addEventListener('change', nap);
   el.replaceChildren(h('div', {class: 'the dau'}, h('h1', {text: 'Bàn giao của team'}),
     h('div', {class: 'row'}, h('label', {class: 'o'}, 'Ngày gửi ', oNgay), ' ', h('button', {type: 'button', class: 'btn phu', text: 'Tải lại', onclick: nap})),
     h('p', {class: 'm', text: 'Phiếu bàn giao các tele trong team gửi trong ngày đã chọn (bàn giao từ 19h tính sang hôm sau).'})), kq);

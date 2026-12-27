@@ -199,3 +199,8 @@ input[type=checkbox]:disabled:checked{-webkit-appearance:none;appearance:none;wi
 .tt-ve-nut{margin-left:auto;padding:4px 10px;font-size:13px}
 .tt-ve-nut.huy{color:#b3261e;border-color:#e0a8a3}
 .tt-den-khoi{width:100%}
+.tt-phong{width:110px;padding:6px 8px;margin-top:6px;font-size:14px}
+.vt-khach{margin-top:12px;padding:10px;border:1px dashed var(--p);border-radius:10px}.vt-khach .hai{align-items:center}
+.ghi-am{margin:10px 0}.ghi-am .btn.dang-ghi{background:#c62828;color:#fff;border-color:#c62828}.ga-dong{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ga-dong audio{width:100%;max-width:320px}
+
+.bg-chua-thu{margin:6px 0 2px;padding:6px 10px;border-radius:8px;background:#fde8e8;color:#8a1c1c;font-weight:600;font-size:.92em}

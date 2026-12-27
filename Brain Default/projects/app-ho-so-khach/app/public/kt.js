@@ -9,7 +9,7 @@ export function taoKeToan(U) {
     const lay1 = (nd, ...t) => { for (const x of t) { const v = (nd?.truong || []).find(([n]) => khongDauVN(n).includes(x))?.[1]; if (v) return String(v); } return ''; };
     const soT = v => Number(String(v || '').replace(/\D/g, '')) || 0, vnd = n => n ? n.toLocaleString('vi-VN') : '0';
     const ngayD = d => d ? d.split('-').reverse().join('/') : '';
-    const homNayVN = new Date(Date.now() + 5 * 3600e3).toLocaleDateString('en-CA', {timeZone: 'Asia/Ho_Chi_Minh'});
+    const homNayVN = new Date(Date.now() + 10 * 60e3).toLocaleDateString('en-CA', {timeZone: 'Asia/Ho_Chi_Minh'});
     const tenLoai = x => x.buoc === 'dv' ? (x.vong === 2 ? 'Vòng 2' : 'Tư vấn vòng 1') : x.muc === 'san_pham' ? 'ĐD bán sản phẩm' : 'Điều dưỡng';
     const oTim = h('input', {type: 'search', placeholder: 'Tìm mã KH, tên khách, người thu...'});
     let loc = 'all', ds = [];
@@ -51,7 +51,7 @@ export function taoKeToan(U) {
   }
   // ---------- Kế toán: đối chiếu doanh thu bàn giao theo ngày (không nhập, không tính tay) ----------
   function manDoiChieu() {
-    let ngay = new Date(Date.now() + 5 * 3600e3).toLocaleDateString('en-CA', {timeZone: 'Asia/Ho_Chi_Minh'});
+    let ngay = new Date(Date.now() + 10 * 60e3).toLocaleDateString('en-CA', {timeZone: 'Asia/Ho_Chi_Minh'});
     const kq = h('div', {});
     const giai = U.giai;
     const lay1 = (nd, ...t) => { for (const x of t) { const v = (nd?.truong || []).find(([n]) => khongDauVN(n).includes(x))?.[1]; if (v) return String(v); } return ''; };

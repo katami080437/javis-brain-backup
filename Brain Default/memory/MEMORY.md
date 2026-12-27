@@ -489,3 +489,19 @@
 - [Ô tích trên form dùng màu xanh lá, không dùng xám](facts/tich-o-mau-xanh-la-khong-xam.md) - Chủ chê ô tích xám xấu, yêu cầu tích màu xanh lá kể cả ô đã khoá
 - [Form tele có tab Tháng của tôi để tự theo dõi KPI](facts/tab-thang-cua-toi-theo-doi-kpi-tele.md) - Tele xem danh sách khách và doanh thu theo tháng, so với KPI, để tự theo dõi
 - [Tổng đài đã nối webhook vào app hồ sơ (27/12/2026)](facts/tong-dai-webhook-da-noi-app-27-12.md) - Webhook cuộc gọi đã về app, nhưng chưa có click-to-call và chưa ghép cuộc gọi vào khách
+- [Điều dưỡng tích 'Đã lấy mẫu' không phải chờ tư vấn bàn giao](facts/dieu-duong-tich-lay-mau-khong-can-ban-giao.md) - Lấy mẫu có thể làm trước tư vấn; bot nhắc 3 phút/lần đến khi điều dưỡng tích
+- [Ô 'Vị trí khách hiện tại' đặt cạnh nút gửi form](facts/vi-tri-khach-hien-tai-canh-nut-gui.md) - Lễ tân, tư vấn, điều dưỡng đều có ô vị trí khách ngay trên nút gửi; câu báo nhóm ghi quầy hoặc phòng
+- [Không làm ghi âm trong form tư vấn vì phải thoát form để cho khách xem hình](facts/ghi-am-tu-van-khong-ghi-trong-form.md) - Tư vấn vừa ghi vừa cho khách xem hình nên ghi bằng app Ghi âm của iPhone, không ghi trong form
+- [Gửi ghi âm lên form: Chia sẻ rồi Lưu vào Tệp, tệp tới 150MB](facts/ghi-am-gui-len-form-qua-tep.md) - Nhân viên hay nhầm 'Chuyển vào thư mục' với 'Lưu vào Tệp'; form nhận ghi âm tới 150MB
+- [Nút Gọi khách tạm mở quay số di động cho CSKH, chờ API tổng đài](facts/nut-goi-khach-tam-mo-quay-so-di-dong.md) - Chưa gắn API nên nút gọi phải mở đúng màn quay số của điện thoại, không gọi qua Telegram
+- [Số vòng tư vấn đánh chung, nối tiếp theo thứ tự bill bán của từng khách](facts/vong-so-chung-theo-thu-tu-bill-ban.md) - Tư vấn và điều dưỡng cùng đếm vòng theo bill bán; phiếu cũ giữ số cũ
+- [Tin bot nhóm: mã KH in đậm, tên khách in đậm nghiêng, tên nhân viên in đậm](facts/bot-nhom-in-dam-ma-ten-nguoi.md) - Chủ chọn cách in đậm cho mã KH, tên khách và tên nhân viên trong tin bot ở nhóm BÀN GIAO và BMCM
+- [Form bàn giao của tele chỉ còn dòng tiền, ẩn chi tiết dịch vụ](facts/tele-form-ban-giao-chi-con-dong-tien.md) - Tele không còn thấy chi tiết vòng và dịch vụ, chỉ thấy tiền dịch vụ, phụ phí, tổng
+- [Đổi tên bác sĩ Văn A, Văn B thành Văn 1, Văn 2 trong danh sách kho](facts/bac-si-van-a-van-b-doi-thanh-van-1-van-2.md) - Hai tên bác sĩ trong danh sách phiếu công đổi thành Văn 1 và Văn 2
+- [Form nhân viên giữ ngày hôm nay sau 19h](facts/form-nhan-vien-giu-ngay-hom-nay.md) - Form nhân viên không nhảy sang ngày mai lúc 19h, giữ ngày hôm nay tới mốc chốt ca (23h50, cần xác minh)
+- [Tab Doanh thu của tôi cho nhân viên tư vấn](facts/tab-doanh-thu-cua-tu-van.md) - Nhân viên tư vấn tự tìm lại doanh thu của mình theo ngày hoặc tháng, chỉ thấy mã khách và dịch vụ chốt
+- [Bổ sung ghi âm, ảnh cho phiếu đến hết ngày hôm sau](facts/bo-sung-file-phieu-den-het-ngay-hom-sau.md) - Nhân viên bổ sung tệp cho phiếu của mình tới hết ngày hôm sau; sang ngày kế tiếp thì khoá, muốn sửa phải báo quản lý
+- [Qua 0h giữ tin bàn giao của khách hẹn ngày mai trở đi](facts/bot-giu-tin-ban-giao-ngay-mai-qua-0h.md) - Tin bàn giao của khách hẹn từ ngày mai trở đi được giữ qua 0h, chỉ xoá sau khi hết ngày hẹn
+- [Lịch hẹn xa báo nhóm lúc 20h tối hôm trước ngày hẹn](facts/bao-lich-xa-luc-20h-hom-truoc.md) - Tele lên lịch hẹn từ xa (từ ngày mai trở đi) thì bot hoãn tin tới 20h tối hôm trước ngày hẹn mới báo nhóm BÀN GIAO
+- [Số tiền còn phải thu = tổng bill trừ đã thu và cọc](facts/tien-con-phai-thu-tren-phieu-chot.md) - Dòng chưa thu trên danh sách khách ghi số tiền còn phải thu, không ghi tổng bill
+- [Dòng chưa thu tiền trên danh sách khách ghi rõ số tiền và tên tư vấn](facts/dong-chua-thu-tien-tren-danh-sach-khach.md) - Khách chốt thanh toán sau chưa có bill có dòng đỏ ghi số tiền còn thu và tên tư vấn chốt; tin bot chốt chưa thu bỏ chữ 'ở quầy'

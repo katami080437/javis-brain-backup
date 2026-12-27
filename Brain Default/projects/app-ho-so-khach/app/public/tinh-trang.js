@@ -7,12 +7,14 @@ export function taoTinhTrang({h, api, gioVN, ngay = () => '', buoc = ''}) {
   let tt = {}, hen = null;
   const o = new Map(); // id -> phần tử đang hiện trên màn hình
   const den = new Map(); // id -> ô tích khách đã đến cửa
+  const xn = new Map(); // id -> ô tích gọi điều dưỡng lấy mẫu xét nghiệm (form tư vấn)
   const tich = new Map(); // id -> ô tích chọn khách trong danh sách (hiện cả người khác đang nhận, tự cập nhật)
   const dang = id => (tt[id] || []).filter(e => e.buoc === buoc && !e.xong);
   const chu = e => {
     const g = gioVN(e.luc), ai = `${TEN[e.buoc] || e.buoc} ${e.nguoi || ''}`.trim();
     if (e.buoc === 'den') return `Khách đã tới cửa ${g} (${e.nguoi || 'tele'} báo)`;
     if (e.buoc === 've') return `Khách hủy, không vào ${g} (${e.nguoi || 'tele'} báo)`;
+    if (e.buoc === 'xn') return e.xong ? `Điều dưỡng ${e.dd || ''} đã lấy mẫu xét nghiệm (phòng ${e.phong})` : `Tư vấn ${e.nguoi || ''} gọi điều dưỡng lấy mẫu xét nghiệm ở phòng ${e.phong} (${g})`;
     if (e.buoc === 'le_tan') return e.xong ? `${ai} đã đón ${g}` : `${ai} đang đón (${g})`;
     if (e.buoc === 'dv') return e.xong ? `${ai} tư vấn xong${e.vong === 2 ? ' vòng 2' : ''} ${g}` : `${ai} đang tư vấn (từ ${g})`;
     return e.xong ? `${ai} xong ${MUC[e.muc] || 'phiếu'} ${g}` : `${ai} đã tiếp nhận ${g}`;
@@ -30,6 +32,7 @@ export function taoTinhTrang({h, api, gioVN, ngay = () => '', buoc = ''}) {
     for (const [id, el] of o) if (el.isConnected) ve(id, el); else o.delete(id);
     for (const [id, f] of den) if (f.el.isConnected) f.ve(); else den.delete(id);
     for (const [id, f] of tich) if (f.hop.isConnected) f.ve(); else tich.delete(id);
+    for (const [id, f] of xn) if (f.el.isConnected) f.ve(); else xn.delete(id);
   };
   const lap = () => {
     clearTimeout(hen);
@@ -72,6 +75,50 @@ export function taoTinhTrang({h, api, gioVN, ngay = () => '', buoc = ''}) {
         nutVe.disabled = false; await nap(); ve();
       });
       den.set(id, {el, ve}); ve(); return el;
+    },
+    // tư vấn: ô "Gọi điều dưỡng lấy mẫu xét nghiệm" + số phòng (chủ 27/12). Tích là bot báo nhóm điều dưỡng, 3 phút nhắc lại tới khi điều dưỡng tích "Đã lấy mẫu"
+    oXn(id, bao) {
+      const goi = () => [...(tt[id] || [])].reverse().find(e => e.buoc === 'xn');
+      const hop = h('input', {type: 'checkbox'}), chu = h('span', {}), tb = h('span', {class: 'm'});
+      const phong = h('input', {type: 'text', class: 'tt-phong', placeholder: 'Số phòng', maxlength: '20', inputmode: 'text', autocomplete: 'off'});
+      const el = h('div', {class: 'tt-den-khoi', onclick: e => e.stopPropagation()}, h('label', {class: 'tt-den'}, hop, chu), phong, tb);
+      const ve = () => {
+        const g = goi(), dang = g && !g.xong;
+        hop.checked = !!dang;
+        if (dang && document.activeElement !== phong) phong.value = g.phong || '';
+        phong.disabled = !!dang;
+        chu.textContent = dang ? ' Đã gọi điều dưỡng lấy mẫu xét nghiệm (bot nhắc 3 phút/lần)' : g?.xong ? ` Điều dưỡng ${g.dd || ''} đã lấy mẫu. Tích lại nếu cần gọi lần nữa` : ' Gọi điều dưỡng lấy mẫu xét nghiệm';
+      };
+      hop.addEventListener('change', async () => {
+        const bat = hop.checked;
+        if (bat && !phong.value.trim()) { hop.checked = false; tb.textContent = ' Điền số phòng khách đang ở trước'; phong.focus(); return; }
+        if (!bat && !confirm('Bỏ gọi điều dưỡng lấy mẫu? Bot dừng nhắc.')) { hop.checked = true; return; }
+        hop.disabled = true; tb.textContent = ' đang gửi...';
+        try { const r = await api('POST', '/goi-xn', {cha_id: id, ...(bat ? {bao, phong: phong.value.trim()} : {bo: 1})}); tb.textContent = bat && r.co_nhom === false ? ' (chưa cài nhóm điều dưỡng, bot chưa báo được)' : ''; }
+        catch (e) { tb.textContent = ' ' + e.message; hop.checked = !bat; }
+        hop.disabled = false; await nap(); ve();
+      });
+      xn.set(id, {el, ve}); ve(); return el;
+    },
+    // điều dưỡng: khách tư vấn gọi lấy mẫu thì hiện ô "Đã lấy mẫu xét nghiệm (phòng B)", tích là bot dừng nhắc (chủ 27/12)
+    oXnDd(id, bao) {
+      const goi = () => [...(tt[id] || [])].reverse().find(e => e.buoc === 'xn');
+      const hop = h('input', {type: 'checkbox'}), chu = h('span', {}), tb = h('span', {class: 'm'});
+      const el = h('div', {class: 'tt-den-khoi', onclick: e => e.stopPropagation()}, h('label', {class: 'tt-den'}, hop, chu), tb);
+      const ve = () => {
+        const g = goi(); el.hidden = !g; if (!g) return;
+        hop.checked = !!g.xong;
+        chu.textContent = g.xong ? ` Đã lấy mẫu xét nghiệm (${g.dd || ''}, phòng ${g.phong})` : ` 🧪 Tư vấn ${g.nguoi || ''} gọi lấy mẫu ở phòng ${g.phong}: tích khi đã lấy mẫu`;
+      };
+      hop.addEventListener('change', async () => {
+        const bat = hop.checked;
+        if (!bat && !confirm('Bỏ tích đã lấy mẫu?')) { hop.checked = true; return; }
+        hop.disabled = true; tb.textContent = ' đang gửi...';
+        try { await api('POST', '/goi-xn', {cha_id: id, ...(bat ? {da_lay: 1, bao: bao || {}} : {bo: 1})}); tb.textContent = ''; }
+        catch (e) { tb.textContent = ' ' + e.message; hop.checked = !bat; }
+        hop.disabled = false; await nap(); ve();
+      });
+      xn.set(id, {el, ve}); ve(); return el;
     },
     // người khác cùng bộ phận đang nhận khách này (tên), không thì ''
     khoa(id) { const e = dang(id).find(e => !e.toi); return e ? `${TEN[buoc] || ''} ${e.nguoi || ''}`.trim() : ''; },

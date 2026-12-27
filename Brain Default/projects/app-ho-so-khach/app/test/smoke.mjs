@@ -947,6 +947,13 @@ try {
         t('tele báo khách đến cửa, báo lần 2 không gửi lại', d1?.ok && !d1.da_bao && d2?.ok && d2.da_bao && !d2.bao);
         t('tình trạng có khách đã tới cửa', ((await nv.get(`/api/bg/${ldv.token}/tinh-trang`)).j?.tt?.[id] || []).some(e => e.buoc === 'den' && e.xong === 1));
         t('bỏ tích đến cửa', (await nv.post(`/api/bg/${lt2.token}/da-den`, {cha_id: id, bo: 1})).j?.ok && !((await nv.get(`/api/bg/${lt2.token}/tinh-trang`)).j?.tt?.[id] || []).some(e => e.buoc === 'den'));
+        t('gọi lấy mẫu XN: chưa điền phòng bị chặn', (await nv.post(`/api/bg/${ldv.token}/goi-xn`, {cha_id: id, bao: {ma: 'KH77001', ten: 'Khách thử'}})).code === 400);
+        t('gọi lấy mẫu XN: tele không gọi được', (await nv.post(`/api/bg/${lt2.token}/goi-xn`, {cha_id: id, phong: '3', bao: {ma: 'KH77001'}})).code === 403);
+        t('gọi lấy mẫu XN: sai mã bị chặn', (await nv.post(`/api/bg/${ldv.token}/goi-xn`, {cha_id: id, phong: '3', bao: {ma: 'KH77002'}})).code === 400);
+        t('tư vấn gọi điều dưỡng lấy mẫu XN phòng 3', (await nv.post(`/api/bg/${ldv.token}/goi-xn`, {cha_id: id, phong: '3', bao: {ma: 'KH77001', ten: 'Khách thử'}})).j?.ok);
+        t('tình trạng hiện đang gọi lấy mẫu phòng 3', ((await nv.get(`/api/bg/${ldv.token}/tinh-trang`)).j?.tt?.[id] || []).some(e => e.buoc === 'xn' && e.phong === '3' && e.xong === 0));
+        t('điều dưỡng (link tư vấn khác vai) không tích hộ: tele bị chặn', (await nv.post(`/api/bg/${lt2.token}/goi-xn`, {cha_id: id, da_lay: 1})).code === 403);
+        t('tư vấn bỏ gọi lấy mẫu', (await nv.post(`/api/bg/${ldv.token}/goi-xn`, {cha_id: id, bo: 1})).j?.ok && !((await nv.get(`/api/bg/${ldv.token}/tinh-trang`)).j?.tt?.[id] || []).some(e => e.buoc === 'xn'));
         t('bỏ tích thì hết trạng thái đang tư vấn', (await nv.post(`/api/bg/${ldv.token}/dang-nhan`, {cha_id: id, bo: 1})).j?.ok && !((await nv.get(`/api/bg/${ldv.token}/tinh-trang`)).j?.tt?.[id]));
       }
       {
@@ -1074,7 +1081,7 @@ try {
       t('người bàn giao sau bị báo lỗi, ghi rõ ai làm trước', d2.code === 409 && /Lan/.test(d2.j.loi) && /báo quản lý/.test(d2.j.loi));
       t('danh sách tư vấn thấy đã có người nhận', (await nv.get('/api/bg/' + ldv.token)).j.tele[0].dv?.nguoi === 'Lan');
       const guiV2 = async nguoi => nv.post('/api/bg/' + ldv.token, {nguoi, ma_kh: 'KH77001', cha_id: fd.tele[0].id, vong: 2, env: await C.niemPhong(ndD, {chu: pubs.chu}), env_k: await maK(ndD)});
-      t('upsale vòng 2 gửi được sau vòng 1', (await guiV2('Linh')).j?.ok);
+      { const v2 = (await guiV2('Linh')).j; t('upsale vòng 2 gửi được sau vòng 1', v2?.ok); t('tư vấn chốt thêm được đánh số vòng theo bill', v2?.stt >= 2); }
       const v2t = await guiV2('Mai');
       t('vòng 2 trùng bị báo lỗi ghi rõ vòng', v2t.code === 409 && /Linh/.test(v2t.j.loi) && /vòng 2/.test(v2t.j.loi));
       const fdv = (await nv.get('/api/bg/' + ldv.token)).j.tele[0];
@@ -1107,7 +1114,7 @@ try {
       { const g0 = (await nv.get('/api/bg/' + lt2.token)).j, gc = (await nv.get('/api/bg/' + lt2.token + '?ngay=2020-01-01')).j, gt = (await nv.get('/api/bg/' + lt2.token + '?ngay=2999-01-01')).j;
         t('tele chọn ngày cũ: xem phiếu ngày đó, vẫn giữ ngày làm việc và phiếu sửa được hôm nay', gc.ngay_xem === '2020-01-01' && gc.tele.length === 0 && gc.ngay === g0.ngay && gc.cua_toi.length === g0.cua_toi.length);
         t('tele chọn ngày tương lai: về hôm nay', gt.ngay_xem === g0.ngay && gt.tele.length === g0.tele.length);
-        t('tư vấn không chọn ngày được', (await nv.get('/api/bg/' + ldv.token + '?ngay=2020-01-01')).j.ngay_xem === g0.ngay); }
+        { const tv = (await nv.get('/api/bg/' + ldv.token + '?ngay=2020-01-01')).j; t('tư vấn không chọn ngày được', tv.ngay_xem === tv.ngay && tv.ngay !== '2020-01-01'); } }
       { const r = (await globalThis.__cs1.s.post('/api/bg/' + globalThis.__tokCs + '/tim', {ma: 'KH77001'})).j;
         t('CSKH tra mã thấy cả tư vấn 2 vòng, không có env_k phần tư vấn', r.dv?.nguoi && r.dv2?.nguoi === 'Linh' && !r.dv.env_k && !r.dv2.env_k && r.dv_ds?.length === 2); }
       { const S1 = globalThis.__cs1.s, tk = globalThis.__tokCs, g = (await S1.get('/api/bg/' + tk)).j;
@@ -1233,8 +1240,20 @@ try {
       const gelId = fdd.kho_vt.find(v => v.ten === 'Gel thử DD').id, chaDd = fdd.tele.find(x => x.buoc === 'tele');
       const ndDd = async (muc) => ({env: await C.niemPhong({ma_kh: 'KH77001', muc}, {chu: pubs.chu}), env_k: await maK({ma_kh: 'KH77001', muc})});
       const guiDd = async (muc, x = {}) => nv.post('/api/bg/' + lDd.token, {nguoi: 'ĐD Thu', ma_kh: 'KH77001', cha_id: chaDd.id, muc, ...(await ndDd(muc)), ...x});
+      { t('điều dưỡng tích đã lấy mẫu khi chưa gọi bị chặn', (await nv.post(`/api/bg/${lDd.token}/goi-xn`, {cha_id: chaDd.id, da_lay: 1})).code === 409);
+        t('tư vấn gọi lấy mẫu phòng 5', (await nv.post(`/api/bg/${ldv.token}/goi-xn`, {cha_id: chaDd.id, phong: '5', bao: {ma: 'KH77001', ten: 'Khách thử'}})).j?.ok);
+        t('điều dưỡng tích đã lấy mẫu', (await nv.post(`/api/bg/${lDd.token}/goi-xn`, {cha_id: chaDd.id, da_lay: 1})).j?.ok);
+        const ev = ((await nv.get(`/api/bg/${lDd.token}/tinh-trang`)).j?.tt?.[chaDd.id] || []).filter(e => e.buoc === 'xn');
+        t('tình trạng: đã lấy mẫu, ghi tên điều dưỡng', ev.length === 1 && ev[0].xong === 1 && ev[0].dd === 'ĐD Thu' && ev[0].phong === '5');
+        t('điều dưỡng bỏ tích đã lấy mẫu', (await nv.post(`/api/bg/${lDd.token}/goi-xn`, {cha_id: chaDd.id, bo: 1})).j?.ok && ((await nv.get(`/api/bg/${lDd.token}/tinh-trang`)).j?.tt?.[chaDd.id] || []).some(e => e.buoc === 'xn' && e.xong === 0));
+        await nv.post(`/api/bg/${ldv.token}/goi-xn`, {cha_id: chaDd.id, bo: 1}); }
       t('điều dưỡng thiếu việc bị chặn', (await nv.post('/api/bg/' + lDd.token, {nguoi: 'ĐD Thu', ma_kh: 'KH77001', ...(await ndDd())})).code === 400);
-      t('điều dưỡng upsale gửi được', (await guiDd('upsale', {co_tien: 1, con_no: 1, hen_thu: '2027-01-05'})).j?.ok);
+      { const r1 = (await guiDd('upsale', {co_tien: 1, con_no: 1, hen_thu: '2027-01-05'})).j;
+        t('điều dưỡng upsale gửi được', r1?.ok);
+        const soDv = (await nv.get('/api/bg/' + lDd.token)).j.tele.find(x => x.id === chaDd.id), truoc = (soDv.dv ? 1 : 0) + (soDv.dv2 ? 1 : 0);
+        t('upsale điều dưỡng đánh vòng theo thứ tự bill', r1?.vong === truoc + 1);
+        const r2 = (await guiDd('upsale', {bao: {kq: 'Chốt'}})).j;
+        t('lần bán thứ 2 của điều dưỡng lên vòng kế tiếp', r2?.vong === truoc + 2); }
       t('upsale còn nợ vào chờ thu của điều dưỡng', (await nv.get('/api/bg/' + lDd.token)).j.cho_thu.some(x => x.muc === 'upsale'));
       const k0 = (await chu2.get('/api/kho')).j.vt?.find(v => v.id === gelId) || {}, tonTruoc = k0.ton_mini ?? 0, tongTruoc = k0.ton ?? 0;
       t('bán sản phẩm không có trong kho bị chặn', (await guiDd('san_pham', {sp: [{vt_id: 999999, sl: 1}]})).code === 400);
@@ -1264,7 +1283,7 @@ try {
       t('tái khám có ảnh gửi được', (await guiDd('tai_kham', {tk_loai: ['Tái khám cắt chỉ', 'Tái khám trĩ lần 1'], tep: [await C.niemPhong({src: 'tk'}, {chu: pubs.chu})]})).j?.ok);
       { const cg = (await chu2.get('/api/kho/cong')).j; t('công tái khám tính cho điều dưỡng', cg.ds.find(x => x.nguoi === 'ĐD Thu')?.vai['Tái khám cắt chỉ'] === 1); }
       t('tele thấy phần điều dưỡng của khách mình', (await nv.get('/api/bg/' + ldv.token)).j.tele.some(x => (x.dd || []).length >= 3));
-      t('chủ thấy điều dưỡng trong bàn giao ngày', (await chu2.get('/api/bg-ql')).j.ds.filter(x => x.buoc === 'dd').length === 3);
+      t('chủ thấy điều dưỡng trong bàn giao ngày', (await chu2.get('/api/bg-ql')).j.ds.filter(x => x.buoc === 'dd').length === 4);
       t('form điều dưỡng có phiếu công, có vai HSCC', fdd.cong?.vai.includes('HSCC') && fdd.cong.dieu_duong.includes('ĐD Thu'));
       const guiCong = x => nv.post('/api/bg/' + lDd.token + '/cong', {nguoi: 'ĐD Thu', ma_kh: 'KH77001', dich_vu: 'Laser trĩ', ...x});
       t('phiếu công thiếu người làm bị chặn', (await guiCong({cong: []})).code === 400);
@@ -1410,6 +1429,16 @@ try {
       t('nhóm BMCM sai dạng bị chặn', (await chu2.post('/api/bg-ql/nhom-bmcm', {nhom_tg: 'abc'})).code === 400);
       t('nhân viên không đổi được nhóm BMCM', [401, 403].includes((await nv.post('/api/bg-ql/nhom-bmcm', {nhom_tg: '-1234567'})).code));
       t('tele gửi phiếu kèm phần báo nhóm vẫn lưu bình thường', (await nv.post('/api/bg/' + lt2.token, {nguoi: 'Tele Bốn', ma_kh: 'KH77060', env: await C.niemPhong({}, {chu: pubs.chu}), env_k: await maK({}), bao: {ten: 'x', dv: 'Trĩ', gio: '09:30'}})).j?.ok);
+      { // chủ 27/12: lịch xa (sau ngày mai) bot hoãn tới 20h tối hôm trước ngày hẹn, lịch ngày mai báo ngay
+        const nVN = k => new Date(Date.now() + 7 * 3600e3 + k * 864e5).toISOString().slice(0, 10);
+        TG.gui = [];
+        t('tele lên lịch xa vẫn lưu', (await nv.post('/api/bg/' + lt2.token, {nguoi: 'Tele Bốn', ma_kh: 'KH77061', env: await C.niemPhong({}, {chu: pubs.chu}), env_k: await maK({}), bao: {ten: 'Khách Hẹn Xa Zq', dv: 'Trĩ', gio: '09:30', ngay: nVN(5)}})).j?.ok);
+        await new Promise(r => setTimeout(r, 300));
+        t('lịch xa: bot chưa báo nhóm ngay', !TG.gui.some(x => /KH77061/.test(x)));
+        await nv.post('/api/bg/' + lt2.token, {nguoi: 'Tele Bốn', ma_kh: 'KH77062', env: await C.niemPhong({}, {chu: pubs.chu}), env_k: await maK({}), bao: {ten: 'y', dv: 'Trĩ', gio: '08:00', ngay: nVN(1)}});
+        await new Promise(r => setTimeout(r, 300));
+        t('lịch ngày mai: bot báo ngay', TG.gui.some(x => /KH77062/.test(x)));
+      }
       const lr = (await chu2.post('/api/bg-ql/link', {vai: 'tele', ds: ['Tele Một', 'Tele Hai', ' ', 'tele một']})).j;
       t('tạo link riêng hàng loạt, bỏ tên trùng', lr.tao === 2);
       t('tạo lại người đã có link thì bỏ qua', (await chu2.post('/api/bg-ql/link', {vai: 'tele', ds: ['Tele Hai']})).j.bo[0] === 'Tele Hai');

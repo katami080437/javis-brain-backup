@@ -1903,7 +1903,7 @@ async function manBanGiao() {
       h('p', {class: 'sub', text: 'Tin bot trong các nhóm chỉ giữ trong ngày: qua 0h bot tự xoá hết tin của ngày hôm trước.'}),
       h('p', {class: 'sub', text: 'Tele mở link tele để bàn giao khách. Lễ tân mở link lễ tân khi khách tới: chọn khách tele, chụp CCCD, thu phí. Tư vấn mở link dịch vụ, chọn khách trong danh sách tele của ngày rồi điền phần dịch vụ. Nhân viên chỉ thấy danh sách trong ngày làm việc (từ 19h sang hôm sau), không thấy hồ sơ cũ.'}),
       dl.link.length ? (() => { const dongLink = l => h('div', {class: 'kho-cho kho-dong' + (l.thu_hoi ? ' kho-huy' : '')},
-        h('b', {text: l.ten}), l.lead ? [' ', h('span', {class: 'dg dg-xanh', text: l.vai === 'tele' ? 'Lead · team ' + (l.team || '?') : 'Lead tư vấn'})] : null, l.ctv ? [' ', h('span', {class: 'dg dg-xanh', text: 'Tele CTV'})] : null, h('span', {class: 'muted', text: ` · ${TEN_VAI[l.vai]}${l.nguoi ? ' · riêng' : ' · dùng chung'}${l.tg ? ' · Telegram: ' + (l.tg_ten || 'đã gắn') : ''} · ${l.luot} lượt${l.gui_cuoi ? ' · gửi cuối ' + gio(l.gui_cuoi) : ''}${l.thu_hoi ? ' · ĐÃ THU HỒI' : ''}`}),
+        h('b', {text: l.ten}), l.lead ? [' ', h('span', {class: 'dg dg-xanh', text: l.vai === 'tele' ? 'Lead · team ' + (l.team || '?') : 'Lead tư vấn'})] : null, l.ctv ? [' ', h('span', {class: 'dg dg-xanh', text: 'Tele CTV'})] : null, l.c2c ? [' ', h('span', {class: 'dg dg-xanh', text: '📞 Tổng đài'})] : null, h('span', {class: 'muted', text: ` · ${TEN_VAI[l.vai]}${l.nguoi ? ' · riêng' : ' · dùng chung'}${l.tg ? ' · Telegram: ' + (l.tg_ten || 'đã gắn') : ''} · ${l.luot} lượt${l.gui_cuoi ? ' · gửi cuối ' + gio(l.gui_cuoi) : ''}${l.thu_hoi ? ' · ĐÃ THU HỒI' : ''}`}),
         l.thu_hoi || !l.nguoi ? null : h('input', {class: 'bg-link', readOnly: true, value: lienKet(l.token), onclick: e => e.target.select()}),
         l.thu_hoi ? null : h('div', {class: 'row'},
           h('button', {type: 'button', class: 'btn small', text: 'Chép link', onclick: () => chep(l.token)}),
@@ -1919,6 +1919,9 @@ async function manBanGiao() {
           l.vai === 'tele' ? h('button', {type: 'button', class: 'btn small sec', text: l.ctv ? 'Chuyển về Telesale' : 'Chuyển sang CTV', title: 'Tele cộng tác viên: form có thêm tab Doanh thu của tôi, chỉ tính tiền dịch vụ tư vấn', onclick: async () => {
             if (!l.ctv && !confirm(`Đặt "${l.ten}" là tele CTV? Form sẽ có thêm tab "Doanh thu của tôi", chỉ cộng ô Tiền dịch vụ của tư vấn (không tính phí khám, xét nghiệm, phụ phí, sản phẩm).`)) return;
             try { await api('POST', '/api/bg-ql/link/ctv', {token: l.token, ctv: !l.ctv}); tai(); } catch (e) { alert(e.message); } }}) : null,
+          l.vai === 'cskh' ? h('button', {type: 'button', class: 'btn small sec', text: l.c2c ? 'Đổi/gỡ tổng đài' : 'Gắn tổng đài', title: 'Dán link click-to-call FasterCRM của nhân viên này (trang nhân viên, mục Tổng đài). Để trống để gỡ.', onclick: async () => {
+            const url = prompt(`Dán link click-to-call FasterCRM của "${l.ten}" (dạng https://...fastercrm.com/c2c/c2c_...). Để trống rồi OK để gỡ.`, ''); if (url === null) return;
+            try { await api('POST', '/api/bg-ql/link/c2c', {token: l.token, url}); tai(); } catch (e) { alert(e.message); } }}) : null,
           h('button', {type: 'button', class: 'btn small sec', text: 'Thu hồi', onclick: async () => {
             if (!confirm(`Thu hồi link "${l.ten}"? Người đang giữ link sẽ không gửi được nữa.`)) return;
             try { await api('POST', '/api/bg-ql/link/thu-hoi', {token: l.token}); tai(); } catch (e) { alert(e.message); } }})));

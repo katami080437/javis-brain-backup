@@ -1,0 +1,53 @@
+// Tab "Doanh thu của tôi" cho tư vấn (chủ 27/12/2026): xem lại doanh thu mình chốt theo ngày hoặc theo tháng.
+// Chỉ hiện mã khách, dịch vụ chốt và tiền. Không tên khách, không SĐT. Máy chủ gửi phiếu tư vấn (mã hoá) của chính link này, máy tư vấn giải mã.
+// Doanh thu = Tiền dịch vụ + Tiền xét nghiệm + Phụ phí của phiếu tư vấn (theo ngày gửi phiếu, sang ngày lúc 0h).
+const vnd = n => (Number(n) || 0).toLocaleString('vi-VN') + ' đ';
+const soT = v => Number(String(v || '').replace(/\D/g, '')) || 0;
+
+export function moDoanhThuTv({el, h, api, giaiK, lay, khongDau, ngayDep, hom}) {
+  const o = (nd, dau) => soT((nd?.truong || []).find(([n]) => khongDau(n).trim().startsWith(dau))?.[1]);
+  const homNay = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  const oKieu = h('select', {}, h('option', {value: 'ngay', text: 'Theo ngày'}), h('option', {value: 'thang', text: 'Theo tháng'}));
+  const oNgay = h('input', {type: 'date', value: homNay, max: homNay});
+  const oThang = h('input', {type: 'month', value: homNay.slice(0, 7), max: homNay.slice(0, 7), hidden: true});
+  const kq = h('div', {});
+  const tai = async () => {
+    const thang = oKieu.value === 'thang';
+    oNgay.hidden = thang; oThang.hidden = !thang;
+    const tu = thang ? (oThang.value || homNay.slice(0, 7)) + '-01' : oNgay.value || homNay;
+    const den = thang ? (oThang.value || homNay.slice(0, 7)) + '-31' : tu;
+    kq.replaceChildren(h('p', {class: 'm', text: 'Đang tải và giải mã...'}));
+    try {
+      const r = await api('GET', `/tv-dt?tu=${tu}&den=${den}`);
+      const dong = [];
+      for (const d of r.ds) {
+        const nd = await giaiK(d.env_k); if (!nd) continue;
+        const dv = o(nd, 'tien dich vu'), xn = o(nd, 'tien xet nghiem'), pp = o(nd, 'phu phi'), tong = dv + xn + pp;
+        if (!tong) continue;
+        let ma = nd.ma_kh;
+        if (!ma && d.cha_env) ma = (await giaiK(d.cha_env))?.ma_kh;
+        dong.push({ma: String(ma || '?').toUpperCase(), chot: lay(nd, 'dich vu chot') || '-', ngay: d.ngay, luc: d.luc, stt: d.stt, dv, xn, pp, tong, no: d.con_no});
+      }
+      dong.sort((a, b) => b.luc - a.luc);
+      const cong = (a, k) => a.reduce((s, x) => s + x[k], 0);
+      const the = ds => ds.map(d => h('div', {class: 'pg-dong'},
+        h('b', {text: `${d.ma} · ${d.chot}`}),
+        h('div', {class: 'm', text: `${ngayDep(d.ngay).slice(0, 5)} · vòng ${d.stt || 1}${d.xn || d.pp ? ` · dịch vụ ${vnd(d.dv)}${d.xn ? ', xét nghiệm ' + vnd(d.xn) : ''}${d.pp ? ', phụ phí ' + vnd(d.pp) : ''}` : ''}`}),
+        h('div', {}, h('b', {text: vnd(d.tong)}), d.no ? h('span', {class: 'loi', text: ' · khách còn nợ'}) : null)));
+      const ngays = [...new Set(dong.map(d => d.ngay))];
+      kq.replaceChildren(
+        h('div', {class: 'the'}, h('h2', {text: `Tổng doanh thu: ${vnd(cong(dong, 'tong'))}`}),
+          h('div', {class: 'm', text: `${new Set(dong.map(d => d.ma)).size} khách · ${dong.length} phiếu · ${thang ? 'tháng ' + tu.slice(5, 7) + '/' + tu.slice(0, 4) : 'ngày ' + ngayDep(tu)}`}),
+          h('div', {class: 'm', text: `Tiền dịch vụ ${vnd(cong(dong, 'dv'))} · Xét nghiệm ${vnd(cong(dong, 'xn'))} · Phụ phí ${vnd(cong(dong, 'pp'))}`})),
+        !dong.length ? h('p', {class: 'm', text: 'Chưa có phiếu chốt có tiền trong thời gian này.'})
+          : thang ? h('div', {}, ...ngays.map(n => { const ds = dong.filter(d => d.ngay === n);
+            return h('div', {class: 'the'}, h('h2', {text: `${ngayDep(n)} · ${vnd(cong(ds, 'tong'))}`}), ...the(ds)); }))
+          : h('div', {class: 'the'}, ...the(dong)),
+        h('p', {class: 'm', text: 'Doanh thu = Tiền dịch vụ + Tiền xét nghiệm + Phụ phí trên phiếu tư vấn bạn gửi. Chỉ hiện mã khách và dịch vụ chốt.'}));
+    } catch (e) { kq.replaceChildren(h('div', {class: 'loi', text: e.message})); }
+  };
+  for (const x of [oKieu, oNgay, oThang]) x.addEventListener('change', tai);
+  el.replaceChildren(h('div', {class: 'the'}, h('h2', {text: 'Doanh thu của tôi'}),
+    h('div', {class: 'row'}, oKieu, ' ', oNgay, oThang)), kq);
+  tai();
+}
