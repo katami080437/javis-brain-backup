@@ -1192,5 +1192,60 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 640
+  },
+  "viem-nang-long-mot-not-mu": {
+    "title": "File:Isolated folliculitis.jpg",
+    "tac_gia": "Jmarchn",
+    "giay_phep": "CC BY-SA 3.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/3.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Isolated_folliculitis.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": true,
+    "rong": 647,
+    "cao": 591
+  },
+  "viem-nang-long-sau-cao": {
+    "title": "File:Folliculitis post shaving SV1.jpg",
+    "tac_gia": "Dr. Shyam Verma, MBBS, DVD, FRCP, FAAD",
+    "giay_phep": "CC BY 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Folliculitis_post_shaving_SV1.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 800,
+    "cao": 835
+  },
+  "viem-nang-long-nhieu-not-mu": {
+    "title": "File:Folliculitis2.jpg",
+    "tac_gia": "Da pacem Domine",
+    "giay_phep": "CC0",
+    "link_giay_phep": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Folliculitis2.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": true,
+    "rong": 1200,
+    "cao": 900
+  },
+  "may-laser-diode-tay-long": {
+    "title": "depilation-808nm-diode-laser-hair-removal-machine",
+    "tac_gia": "Fiona Beauty Equipment Supplier",
+    "giay_phep": "Public domain",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "trang_commons": "https://www.flickr.com/photos/142839617@N05/45121755862",
+    "nguon_ten": "Flickr",
+    "lam_sang": true,
+    "rong": 354,
+    "cao": 500
+  },
+  "bia-tay-long-vung-kin-an-toan": {
+    "title": "Bath Soap",
+    "tac_gia": "Healthy Living",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/bath-soap-BAP2TUBT3D",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 640
   }
 }

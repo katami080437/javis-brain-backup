@@ -117,6 +117,7 @@ async function mo() {
     nhapDx?.luu();
     chonLoai.replaceChildren(...[['quy_chi', 'Ghi khoản đã chi từ quỹ'], ['de_xuat', 'Đề xuất cần duyệt']].map(([k, t]) => h('button', {type: 'button', class: k === loai ? 'on' : '', text: t, onclick: () => { loai = k; veLoai(); }})));
     khoiDm.hidden = loai !== 'quy_chi';
+    lTep.replaceChildren(loai === 'quy_chi' ? 'Ảnh bill / hoá đơn' : 'Ảnh / hoá đơn / bill đính kèm', loai === 'quy_chi' ? h('span', {class: 'bat', text: ' * (bắt buộc)'}) : '');
     lTieu.replaceChildren(loai === 'quy_chi' ? 'Nội dung chi' : 'Cần đề xuất gì', h('span', {class: 'bat', text: ' *'}));
     nut.textContent = loai === 'quy_chi' ? 'Ghi khoản chi' : 'Gửi đề xuất';
   };
@@ -127,6 +128,7 @@ async function mo() {
       const ten = iTen.value.trim(); if (ten.length < 2) throw new Error('Ghi họ tên người gửi');
       if (!iTieu.value.trim()) throw new Error('Ghi nội dung');
       if (!soTien(iTien.value)) throw new Error('Ghi số tiền');
+      if (loai === 'quy_chi' && !iTep.files.length) throw new Error('Chụp ảnh bill / hoá đơn rồi mới ghi được khoản chi quỹ');
       localStorage.setItem(KHOA_TEN, ten);
       const kq = await api('POST', '', {nguoi: ten, loai, tieu_de: iTieu.value.trim(), noi_dung: iNd.value.trim(), tien: soTien(iTien.value), danh_muc: loai === 'quy_chi' ? iDm.value : null, tep: await goiTep(iTep.files)});
       nhapDx?.xoa(); alert(`Đã gửi ${kq.so}`); mo();

@@ -55,7 +55,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, CDC
 - [x] Băng vệ sinh, tampon, cốc nguyệt san: ưu nhược điểm -> bang-ve-sinh-tampon-coc-nguyet-san-uu-nhuoc-diem
 - [x] Vệ sinh trong kỳ kinh nguyệt -> ve-sinh-trong-ky-kinh-nguyet
 - [x] Vệ sinh trước và sau quan hệ -> ve-sinh-truoc-va-sau-quan-he
-- [ ] Tẩy lông vùng kín an toàn
+- [x] Tẩy lông vùng kín an toàn -> tay-long-vung-kin-an-toan
 - [ ] Ăn uống tốt cho sức khoẻ vùng kín
 - [ ] Khám phụ khoa định kỳ: bao lâu một lần, khám những gì
 - [ ] Khám phụ khoa lần đầu: cần chuẩn bị gì

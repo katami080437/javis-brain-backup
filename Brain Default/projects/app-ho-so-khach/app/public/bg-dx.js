@@ -108,6 +108,7 @@ export function moDeXuat({el, h, api, K, KID, dl, che}) {
       chonLoai.hidden = true; chonNhom.hidden = laQuy;
       khoiDm.hidden = !quy; khoiTp.hidden = nhom !== 'thuong_phat'; khoiTien.hidden = nhom === 'cong_viec' || nhom === 'nghi_phep'; khoiNp.hidden = nhom !== 'nghi_phep';
       lTien.replaceChildren(nhom === 'thuong_phat' ? 'Số tiền (nếu có)' : 'Số tiền', nhom === 'thu_chi' ? h('span', {class: 'bat', text: ' *'}) : '');
+      lTep.replaceChildren(quy ? 'Ảnh bill / hoá đơn' : 'Ảnh / hoá đơn / tệp đính kèm', quy ? h('span', {class: 'bat', text: ' * (bắt buộc)'}) : '');
       lTieu.replaceChildren(quy ? 'Nội dung chi' : nhom === 'thuong_phat' ? 'Lý do thưởng / phạt' : nhom === 'cong_viec' ? 'Đề xuất công việc gì' : nhom === 'nghi_phep' ? 'Lý do nghỉ' : 'Cần đề xuất chi gì', h('span', {class: 'bat', text: ' *'}));
       nut.textContent = quy ? 'Ghi khoản chi' : nhom === 'nghi_phep' ? 'Gửi đơn nghỉ phép' : 'Gửi đề xuất';
     };
@@ -118,6 +119,7 @@ export function moDeXuat({el, h, api, K, KID, dl, che}) {
         const ten = iTen.value.trim(); if (ten.length < 2) throw new Error('Ghi họ tên người gửi');
         if (!iTieu.value.trim()) throw new Error('Ghi nội dung');
         if (nhom === 'thu_chi' && !soTien(iTien.value)) throw new Error('Ghi số tiền');
+        if (laQuy && !iTep.files.length) throw new Error('Chụp ảnh bill / hoá đơn rồi mới ghi được khoản chi quỹ');
         if (nhom === 'thuong_phat' && iDoi.value.trim().length < 2) throw new Error('Ghi tên người được đề xuất thưởng / phạt');
         if (nhom === 'nghi_phep' && (!iTu.value || !iDen.value || iDen.value < iTu.value)) throw new Error('Chọn ngày nghỉ (đến ngày phải sau hoặc bằng từ ngày)');
         if (!coTen) localStorage.setItem(KHOA_TEN, ten);

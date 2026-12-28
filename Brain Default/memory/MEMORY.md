@@ -510,3 +510,13 @@
 - [Tin tổng hợp hồ sơ chưa đóng lúc 22h](facts/tin-tong-hop-22h-ho-so-chua-dong.md) - Một tin 22h/ngày, chỉ vào nhóm có bộ phận đang thiếu; cảm ơn khi đủ hồ sơ, không chúc tối nếu sang ngày
 - [Nút gọi tổng đài chỉ có ở form CSKH](facts/goi-tong-dai-chi-form-cskh.md) - Chủ chọn chỉ CSKH có nút gọi qua tổng đài; mỗi nhân viên một link riêng, chưa có cuộc gọi thật nào
 - [Bot nhóm 123 trả lời báo cáo khi được gọi @bot](facts/bot-nhom-123-bao-cao-lenh-mau-va-gemini.md) - Chủ chọn cả lệnh mẫu lẫn hỏi tự do Gemini; Gemini chỉ nhận số tổng
+- [form.1conbot.com đã trỏ về máy chủ app, form cũ vẫn chạy song song](facts/form-nhan-vien-1conbot-dns-da-tro.md) - Chủ đã mua 1conbot.com và chọn form.1conbot.com cho form nhân viên; hs.byetri.vn chưa tắt
+- [Lead điều dưỡng là link Trang Mai, không phải Mai Trang](facts/lead-dieu-duong-la-trang-mai.md) - Trang Mai đang hoạt động và đã gắn Telegram, nên Lead điều dưỡng chuyển sang link này
+- [Nút ngắt Telegram nằm trên thanh đầu app, chỉ hiện sau khi mở khoá](facts/nut-ngat-telegram-thanh-tren-cung.md) - Chủ muốn một nút ngắt toàn bộ Telegram dễ bấm nhanh nhưng không bấm nhầm
+- [Nhóm Telegram 123 toàn là chủ, cách cấp quyền xem hồ sơ chưa chốt](facts/nhom-telegram-123-toan-chu.md) - Mọi người trong nhóm 123 đều là chủ; mức xem hồ sơ cho từng máy chưa được chốt
+- [Chủ không muốn đăng nhập lặp lại khi tra cứu hồ sơ trên Telegram](facts/khong-dang-nhap-nhieu-lan-tra-cuu.md) - Chủ muốn duyệt máy một lần rồi bấm nút là vào, như CSKH, không gõ mật khẩu mỗi lần
+- [Số tiền trên phiếu được mở riêng, không mã hoá như tên và SĐT](facts/so-tien-phieu-mo-rieng-khong-ma-hoa.md) - Chủ yêu cầu mở riêng số tiền để bot và màn đối chiếu đọc được doanh thu
+- [Khách tái khám do CSKH đẩy lên chỉ báo vào nhóm Tái khám](facts/tai-kham-cskh-day-len-chi-vao-nhom-tai-kham.md) - Mọi tin của khách tái khám chỉ vào nhóm Tái khám, không vào nhóm Bàn giao
+- [Khách đã chốt dịch vụ luôn phải có phiếu bán sản phẩm](facts/phieu-ban-san-pham-bat-buoc-ca-khach-ve-khong-tu-van.md) - Kể cả khách về không tư vấn; ô Kết quả có lựa chọn 'Khách về, không tư vấn'
+- [Tin 22h tag điều dưỡng còn thiếu phiếu vào nhóm BMCM](facts/tin-tong-hop-22h-tag-dieu-duong-thieu-phieu.md) - Thiếu phiếu công hoặc phiếu bán sản phẩm: tag điều dưỡng, chưa rõ ai làm thì tag Trang Mai
+- [Khách quay lại ngày khác: app tự tạo lượt mới, không chặn](facts/khach-quay-lai-ngay-khac-tu-tao-luot-moi.md) - Khách đã tiếp nhận hôm trước quay lại thì lễ tân gửi được lượt mới của hôm nay

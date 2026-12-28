@@ -412,7 +412,7 @@ const ICON_TAB = {'Tra cứu': '🔎', 'Chờ ghép': '🧩', 'Nạp dữ liệu
   'Kho': '📦', 'Đề xuất': '📝', 'Phiếu kho': '🧾', 'Thu chi': '💰', 'Cài đặt': '⚙️', 'Báo cáo': '📊', 'Dịch vụ': '💉', 'Ghi hồ sơ': '📝', 'Khách đến': '🚶', 'Lịch hẹn': '🗓️', 'Mã KH': '🏷️',
   'Mật khẩu': '🔑', 'Nhà cung cấp': '🚚', 'Bảo hành': '🛠️', 'Hướng dẫn': '📘', 'Nhân sự': '👥', 'HCNS': '🗂️', 'Hành chính': '🏢', 'Tài khoản': '🔐', 'Nhắc việc': '⏰', 'Cảnh báo': '🚨', 'Nhật ký': '📜', 'Số tiền': '💵', 'Thu tiền': '💳', 'Tiền khách của tôi': '💵', 'Người dùng': '👤'};
 function khungThe(tabs) {
-  let hien = 0;
+  let hien = sessionStorage.getItem('dx_mo') && ['chu', 'quanly'].includes(S.me?.role) ? Math.max(0, tabs.findIndex(t => t[0] === 'Đề xuất')) : 0;
   const chon = i => { hien = i; document.querySelector('.menu-phu')?.remove(); if (S.me?.role !== 'ketoan') document.body.classList.remove('rong'); ve(); scrollTo(0, 0); };
   const o = (t, i) => h('button', {type: 'button', class: i === hien ? 'on' : '', onclick: () => chon(i)},
     h('span', {class: 'ic', text: ICON_TAB[t[0]] || '•'}), h('span', {class: 'nh', text: t[0]}));
@@ -2074,6 +2074,10 @@ async function manBanGiao() {
     const lt = new Map(dl.ds.filter(x => x.buoc === 'le_tan' && x.cha_id).map(x => [x.cha_id, x]));
     const tele = dl.ds.filter(x => x.buoc === 'tele' || (x.buoc === 'le_tan' && !x.cha_id)), rieng = dl.ds.filter(x => (x.buoc === 'dv' || x.buoc === 'dd') && !x.cha_id);
     const ddCua = new Map(); for (const x of dl.ds) if (x.buoc === 'dd' && x.cha_id) ddCua.set(x.cha_id, [...(ddCua.get(x.cha_id) || []), x]);
+    const congMa = new Map(); for (const c of dl.cong || []) { const m = chuanMa(c.ma_kh); congMa.set(m, [...(congMa.get(m) || []), c]); }
+    const congDs = ma => (congMa.get(chuanMa(ma || '')) || []).map(c => [h('div', {class: 'muted', text: `--- Phiếu công ${c.so} · ${String(c.nguoi_lap || '').replace(/ \(điều dưỡng\)$/, '')} ${gioPhut(c.luc)} ---`}),
+      [['Dịch vụ đã làm', c.dich_vu], ['Giờ vào - ra', c.gio_vao || c.gio_ra ? `${c.gio_vao || '?'} - ${c.gio_ra || '?'}` : ''], ...c.cong.map(x => [x.vai, x.nguoi]), ['Bán sản phẩm', c.nguoi_ban]]
+        .filter(([, v]) => v).map(([n, v]) => h('div', {}, h('span', {class: 'muted', text: n + ': '}), v))]);
     const MUC_DD = {upsale: 'Điều dưỡng bán dịch vụ', san_pham: 'Điều dưỡng bán sản phẩm (doanh thu riêng)', tai_kham: 'Điều dưỡng tái khám'};
     const oNgay = nhap('ngay', {type: 'date', value: ngay, onchange: e => { ngay = e.target.value; tai(); }});
     const truongDs = nd => nd ? [...nd.truong.map(([n, v]) => h('div', {style: 'white-space:pre-line'}, h('span', {class: 'muted', text: n + ': '}), v)), oLichSuSua(nd)].filter(Boolean) : [h('div', {class: 'muted', text: 'Khoá cũ: mở ở Tra cứu theo mã.'})];
@@ -2133,8 +2137,9 @@ async function manBanGiao() {
         x.buoc === 'le_tan' ? null : truongDs(x.nd), l ? [h('div', {class: 'muted', text: '--- Lễ tân ---'}), truongDs(l.nd)] : null, d ? [h('div', {class: 'muted', text: '--- Dịch vụ vòng 1 ---'}), truongDs(d.nd)] : null,
         d2 ? [h('div', {class: 'muted', text: '--- Vòng 2 ---'}), truongDs(d2.nd)] : null,
         (ddCua.get(x.id) || []).map(e => [h('div', {class: 'muted', text: `--- ${MUC_DD[e.muc] || 'Điều dưỡng'} · ${e.nguoi} ${gioPhut(e.luc)}${thuTxt(e)} ---`}), truongDs(e.nd)]),
+        congDs(x.nd?.ma_kh),
         tongKetHoan(x.nd?.ma_kh, l, [d, d2, ...(ddCua.get(x.id) || []).filter(e => e.muc === 'upsale')].filter(Boolean))); })
-        .concat(rieng.map(x => h('div', {class: 'ev den'}, h('b', {text: `${x.nd?.ma_kh || '?'} · Khách không qua tele · ${x.buoc === 'dd' ? (MUC_DD[x.muc] || 'Điều dưỡng') : x.vong === 2 ? 'Vòng 2' : 'Tư vấn'} ${x.nguoi} ${gioPhut(x.luc)}${x.buoc === 'dd' ? thuTxt(x) : ''}`}), truongDs(x.nd))))
+        .concat(rieng.map(x => h('div', {class: 'ev den'}, h('b', {text: `${x.nd?.ma_kh || '?'} · Khách không qua tele · ${x.buoc === 'dd' ? (MUC_DD[x.muc] || 'Điều dưỡng') : x.vong === 2 ? 'Vòng 2' : 'Tư vấn'} ${x.nguoi} ${gioPhut(x.luc)}${x.buoc === 'dd' ? thuTxt(x) : ''}`}), truongDs(x.nd), congDs(x.nd?.ma_kh))))
         : h('p', {class: 'muted', text: 'Chưa có bàn giao nào.'}),
       h('p', {class: 'sub', text: 'Ảnh, ghi âm gửi kèm xem ở Tra cứu theo mã khách. 21h mỗi ngày bot báo anh nếu còn khách tele chưa có phần tư vấn.'}));
     // phiếu khách ký: danh mục + hồ sơ bị chặn đóng vì thiếu phiếu
@@ -2357,7 +2362,7 @@ function manDeXuat() {
     if (['cho_duyet', 'cho_hang', 'cho_chi'].includes(x.trang_thai)) nut.push(nutGui('Từ chối', () => lyDo('tu_choi', 'Lý do từ chối?'), true));
     if (x.loai === 'quy_chi' && x.trang_thai === 'da_ghi' && !x.bu_id) nut.push(nutGui('Huỷ khoản ghi sai', () => lyDo('huy', 'Lý do huỷ khoản chi này?'), true));
     const mau = {cho_duyet: 'cho', cho_hang: 'cho', cho_chi: 'cho', tu_choi: 'fail', huy: 'fail'}[x.trang_thai] || 'ok';
-    return h('div', {class: 'dx-dong dx-' + mau},
+    const el = h('div', {class: 'dx-dong dx-' + mau},
       h('div', {}, h('b', {text: `${x.so}${thuChi || x.tien ? ' · ' + vnd(x.tien) : ''}`}), ' ', h('span', {class: 'tag', text: x.nhom_ten || 'Thu chi'}), ' ', h('span', {class: 'tag', text: x.tt_ten})),
       h('div', {text: `${thuChi ? LOAI[x.loai] + ' · ' : x.tp ? (x.tp === 'phat' ? 'Đề xuất phạt · ' : 'Đề xuất thưởng · ') : ''}${x.phong_ten} · ${x.nguoi} · ${gio(x.luc)}`}),
       x.doi_tuong ? h('div', {}, 'Áp dụng cho: ', h('b', {text: x.doi_tuong})) : '',
@@ -2368,6 +2373,7 @@ function manDeXuat() {
       x.chi_luc ? h('div', {class: 'muted', text: `Đã chi: ${x.chi_nguoi} · ${gio(x.chi_luc)}${x.ghi_chu_chi ? ' · ' + x.ghi_chu_chi : ''}`}) : !thuChi && x.ghi_chu_chi ? h('div', {class: 'muted', text: 'Ghi chú duyệt: ' + x.ghi_chu_chi}) : '',
       x.loai === 'bu_quy' && x.bu_cho ? h('div', {class: 'muted', text: `Bù cho ${JSON.parse(x.bu_cho).length} khoản đã chi từ quỹ`}) : '',
       tep.length ? h('div', {class: 'dx-tep'}, tep) : '', nut.length ? h('div', {class: 'dx-tep'}, nut) : '', vung);
+    el.dataset.so = x.so; return el;
   }
   function veQuy() {
     const q = d.quy;
@@ -2438,7 +2444,19 @@ function manDeXuat() {
     } catch (e) { noi.replaceChildren(loi(e.message)); }
   };
   const mo = async () => { noi.replaceChildren(h('p', {class: 'muted', text: 'Đang tải...'})); try { d = await api('GET', '/api/dx-ql'); } catch (e) { noi.replaceChildren(loi(e.message)); return; } await ve(); };
-  mo();
+  const moDau = async () => {
+    await mo();
+    const so = sessionStorage.getItem('dx_mo'); if (!so || !d) return;
+    sessionStorage.removeItem('dx_mo');
+    const x = d.ds.find(y => y.so === so);
+    if (!x) return alert(`Không thấy phiếu ${so} (có thể đã quá 45 ngày).`);
+    tab = ['cho_duyet', 'cho_chi', 'cho_hang'].includes(x.trang_thai) ? 'cho' : x.loai === 'quy_chi' ? 'quy' : 'xong';
+    await ve();
+    const el = noi.querySelector(`[data-so="${so}"]`);
+    if (el) { el.scrollIntoView({block: 'center'}); el.style.outline = '3px solid #f59e0b'; setTimeout(() => { el.style.outline = ''; }, 6000); }
+    if (tab !== 'cho') alert(`Phiếu ${so} đã được xử lý rồi (${x.tt_ten}).`);
+  };
+  moDau();
   return [card(h('h2', {text: 'Đề xuất'}), h('p', {class: 'muted', text: 'Nhân sự gửi đề xuất ở tab 📝 Đề xuất trong form của mình (thu chi, thưởng phạt, công việc). Quản lý duyệt, chi và gửi bill lại. Kho và HCNS: tạo link loại Kho / HCNS ở mục Bàn giao.'}), nav), noi];
 }
 function manKho(chiTab) {
@@ -3187,6 +3205,9 @@ function manCaiDatChu() {
       h('li', {text: 'Mất điện thoại OTP của chủ: cần vào máy chủ để gỡ (xem CAI-DAT.md).'})))];
 }
 
+// link "Mở phiếu để duyệt" từ bot: ?duyet=DX...; nhớ qua bước đăng nhập rồi mở thẳng phiếu ở tab Đề xuất
+{ const so = new URLSearchParams(location.search).get('duyet');
+  if (so && /^DX\d{6}-\d{1,4}$/.test(so)) { sessionStorage.setItem('dx_mo', so); history.replaceState(null, '', location.pathname); } }
 khoiDong();
 
 // ---------- HCNS: hồ sơ nhân sự, giấy tờ và hạn, nghỉ phép, thủ tục nghỉ việc (chủ 25/12) ----------

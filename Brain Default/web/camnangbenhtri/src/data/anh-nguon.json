@@ -1150,5 +1150,38 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 717
+  },
+  "bia-bi-tri-co-nen-uong-ca-phe-ruou-bia": {
+    "title": "Coffee Cup",
+    "tac_gia": "Daria Nepriakhina",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/coffee-cup-VX0DV94HHX",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 541
+  },
+  "pha-ca-phe-pour-over": {
+    "title": "Coffee Cup",
+    "tac_gia": "Matt Bango",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/coffee-cup-WUNOWNH63Z",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 640
+  },
+  "ly-bia-tren-quay": {
+    "title": "Beer Bar",
+    "tac_gia": "Jay Mantri",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/beer-bar-FADBC51B8C",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 636
   }
 }

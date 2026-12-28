@@ -518,36 +518,36 @@ export default {
   ]
  },
  "hcns": {
-  "tieu": "Hướng dẫn dùng tài khoản HCNS",
+  "tieu": "Hướng dẫn form Phòng HCNS",
   "mo_dau": [
-   "Tài khoản HCNS dùng để quản lý hồ sơ nhân sự và giấy tờ, hạn giấy tờ, nghỉ phép, nghỉ việc, tuyển dụng, bảo hiểm, chấm công, bảng lương, khen thưởng kỷ luật, và việc hành chính (công văn, tài sản, giấy phép, hợp đồng, mượn con dấu).",
+   "Form HCNS dùng để quản lý hồ sơ nhân sự và giấy tờ, hạn giấy tờ, nghỉ phép, nghỉ việc, tuyển dụng, bảo hiểm, chấm công, bảng lương, khen thưởng kỷ luật, và việc hành chính (công văn, tài sản, giấy phép, hợp đồng, mượn con dấu).",
    "Thông tin riêng của nhân sự (CCCD, SĐT, số tài khoản, lương, ảnh giấy tờ) được khoá, chỉ chủ và HCNS mở được. Lương chỉ chủ và HCNS xem. HCNS không xem được hồ sơ khách."
   ],
   "muc": [
    {
-    "id": "dang-nhap",
-    "tieu": "1. Đăng nhập lần đầu",
+    "id": "mo-form",
+    "tieu": "1. Mở form",
     "buoc": [
-     "Mở link app quản lý, gõ \"Tên đăng nhập\" và \"Mật khẩu\" tạm được cấp, bấm \"Đăng nhập\".",
-     "Lần đầu app bắt đổi mật khẩu: điền \"Mật khẩu tạm\", \"Mật khẩu mới\" (ít nhất 8 ký tự), \"Nhập lại mật khẩu mới\" rồi bấm \"Lưu mật khẩu mới\".",
-     "Máy chưa được duyệt sẽ hiện ô \"Mã đăng nhập do chủ cấp (8 số)\". Nhắn chủ bấm \"Cấp mã đăng nhập\", nhập mã 8 số rồi bấm \"Đăng nhập\". Mỗi máy chỉ làm 1 lần.",
-     "Khi tải lại trang, app hiện \"Mở khoá dữ liệu\": gõ lại mật khẩu, bấm \"Mở khoá\"."
+     "Cách 1 (nên dùng): mở bot Telegram công ty, bấm nút \"Mở phiếu\". Lần đầu chọn \"Phòng HCNS\", gửi xin duyệt máy, chờ chủ duyệt là xong. Từ lần sau bấm \"Mở phiếu\" là vào thẳng.",
+     "Cách 2: mở link form quản lý gửi riêng cho bạn. Không chuyển link cho người khác.",
+     "Form tự mở app HCNS, KHÔNG cần tên đăng nhập hay mật khẩu. Nếu app chưa tự mở, bấm nút \"Mở app HCNS\" ở đầu trang.",
+     "App hiện \"Chưa mở được khoá nhân sự\" thì nhắn chủ mở tab Bàn giao trong app một lần để cấp khoá, xong mở lại form."
     ],
     "luu": [
-     "Mã chủ cấp dùng 1 lần, hết hạn sau 30 phút.",
-     "Rời máy quá 15 phút không bấm gì thì app tự khoá, phải nhập lại mật khẩu.",
-     "Nhập sai mật khẩu 5 lần liền thì tài khoản bị khoá 15 phút.",
-     "Dùng máy chung thì xong việc bấm \"Thoát\"."
+     "Mọi thao tác đều ghi tên bạn theo link form, nên không đưa máy hoặc link cho người khác dùng.",
+     "Đóng app, tải lại trang hoặc để lâu bị thoát thì chỉ cần bấm lại \"Mở phiếu\" (hoặc mở lại link), không phải đăng nhập.",
+     "Link báo lỗi hoặc bị vô hiệu thì báo quản lý gửi link mới."
     ]
    },
    {
     "id": "tong-quan",
     "tieu": "2. Các mục trên màn hình",
     "buoc": [
-     "Thanh trên cùng có 3 mục: \"Nhân sự\", \"Hành chính\", \"Mật khẩu\".",
+     "Thanh trên cùng có 4 mục: \"Nhân sự\", \"Hành chính\", \"Hướng dẫn\", \"Đề xuất\".",
      "Trong \"Nhân sự\" có các tab: Danh sách nhân sự, Hạn giấy tờ, Nghỉ phép, Nghỉ việc, Tuyển dụng, Bảo hiểm, Chấm công, Bảng lương, Khen thưởng - Kỷ luật.",
      "Trong \"Hành chính\" có các tab: Việc cần làm, Công văn, Tài sản, thiết bị, Giấy phép, Hợp đồng, chi phí, Mượn dấu, hồ sơ.",
-     "Số trong ngoặc trên tên tab là số việc đang chờ xử lý."
+     "Số trong ngoặc trên tên tab là số việc đang chờ xử lý.",
+     "Mục cuối \"Đề xuất\" đưa bạn về trang Đề xuất của form: gửi đề xuất mua hàng, \"Gửi hàng + hoá đơn lên\", thu chi, thưởng phạt, công việc, nghỉ phép. Muốn vào lại app thì bấm \"Mở app HCNS\" ở đầu trang."
     ]
    },
    {
@@ -934,19 +934,8 @@ export default {
     ]
    },
    {
-    "id": "mat-khau",
-    "tieu": "32. Đổi mật khẩu",
-    "buoc": [
-     "Bấm \"Mật khẩu\". Điền \"Mật khẩu hiện tại\", \"Mật khẩu mới\" (ít nhất 8 ký tự), \"Nhập lại mật khẩu mới\".",
-     "Bấm \"Lưu mật khẩu mới\"."
-    ],
-    "luu": [
-     "Quên mật khẩu thì nhờ chủ đặt lại mật khẩu tạm."
-    ]
-   },
-   {
     "id": "hang-ngay",
-    "tieu": "33. Việc hằng ngày",
+    "tieu": "32. Việc hằng ngày",
     "buoc": [
      "Đọc tin bot trong nhóm HCNS mỗi sáng.",
      "Mở \"Hạn giấy tờ\": up giấy sắp hết hạn, giấy còn thiếu; chưa kịp thì xin gia hạn.",
@@ -2354,36 +2343,34 @@ export default {
   ]
  },
  "kho": {
-  "tieu": "Hướng dẫn dùng tài khoản Kho",
+  "tieu": "Hướng dẫn form Kho",
   "mo_dau": [
-   "Tài khoản Kho dùng để theo dõi toàn bộ hàng trong bệnh viện: nhập hàng theo hoá đơn, xuất bán, xuất dùng, chuyển hàng sang kho mini lễ tân, xử lý phiếu đề xuất, kiểm kê, quản lý nhà cung cấp và sổ bảo hành thiết bị.",
+   "Form Kho dùng để theo dõi toàn bộ hàng trong bệnh viện: nhập hàng theo hoá đơn, xuất bán, xuất dùng, chuyển hàng sang kho mini lễ tân, xử lý phiếu đề xuất, kiểm kê, quản lý nhà cung cấp và sổ bảo hành thiết bị.",
    "Ảnh minh hoạ trong hướng dẫn này dùng dữ liệu mẫu, số liệu thật trên máy của bạn sẽ khác."
   ],
   "muc": [
    {
-    "id": "dang-nhap",
-    "tieu": "1. Đăng nhập lần đầu",
-    "anh": [
-     "01-dang-nhap",
-     "02-doi-mat-khau-lan-dau"
-    ],
+    "id": "mo-form",
+    "tieu": "1. Mở form",
     "buoc": [
-     "Mở link app quản lý gửi cho bạn, gõ Tên đăng nhập và Mật khẩu tạm được cấp, bấm Đăng nhập.",
-     "Lần đầu app bắt đổi mật khẩu: nhập mật khẩu mới (ít nhất 8 ký tự), nhập lại lần nữa rồi bấm \"Lưu mật khẩu mới\".",
-     "Từ lần sau chỉ cần tên đăng nhập và mật khẩu mới."
+     "Cách 1 (nên dùng): mở bot Telegram công ty, bấm nút \"Mở phiếu\". Lần đầu chọn \"Kho\", gửi xin duyệt máy, chờ chủ duyệt là xong. Từ lần sau bấm \"Mở phiếu\" là vào thẳng.",
+     "Cách 2: mở link form quản lý gửi riêng cho bạn. Không chuyển link cho người khác.",
+     "Form tự mở app Kho, KHÔNG cần tên đăng nhập hay mật khẩu. Nếu app chưa tự mở, bấm nút \"Mở app Kho\" ở đầu trang."
     ],
     "luu": [
-     "Không đưa mật khẩu cho người khác. Mọi thao tác trong kho đều ghi tên tài khoản của bạn.",
-     "Quên mật khẩu thì báo quản lý cấp lại mật khẩu tạm."
+     "Mọi thao tác đều ghi tên bạn theo link form, nên không đưa máy hoặc link cho người khác dùng.",
+     "Đóng app, tải lại trang hoặc để lâu bị thoát thì chỉ cần bấm lại \"Mở phiếu\" (hoặc mở lại link), không phải đăng nhập.",
+     "Link báo lỗi hoặc bị vô hiệu thì báo quản lý gửi link mới."
     ]
    },
    {
     "id": "tong-quan",
     "tieu": "2. Các mục trên màn hình",
     "buoc": [
-     "Thanh trên cùng có 5 mục lớn: Kho, Nhà cung cấp, Bảo hành, Hướng dẫn, Mật khẩu.",
+     "Thanh trên cùng có 5 mục lớn: Kho, Nhà cung cấp, Bảo hành, Hướng dẫn, Đề xuất.",
      "Trong mục Kho có 8 tab nhỏ: Tồn kho, Nhập kho, Xuất kho, Kho mini lễ tân, Phiếu đề xuất, Kiểm kê, Cảnh báo hết hàng, Danh mục.",
-     "Trên điện thoại, bấm nút \"Tất cả\" để mở đủ các mục."
+     "Trên điện thoại, bấm nút \"Tất cả\" để mở đủ các mục.",
+     "Mục cuối \"Đề xuất\" đưa bạn về trang Đề xuất của form: gửi đề xuất mua hàng, \"Gửi hàng + hoá đơn lên\", thu chi, thưởng phạt, công việc, nghỉ phép. Muốn vào lại app thì bấm \"Mở app Kho\" ở đầu trang."
     ]
    },
    {
@@ -2568,18 +2555,8 @@ export default {
     ]
    },
    {
-    "id": "mat-khau",
-    "tieu": "14. Đổi mật khẩu",
-    "anh": [
-     "16-mat-khau"
-    ],
-    "buoc": [
-     "Bấm mục \"Mật khẩu\", nhập mật khẩu cũ, mật khẩu mới, nhập lại rồi lưu."
-    ]
-   },
-   {
     "id": "hang-ngay",
-    "tieu": "15. Việc hằng ngày của kho",
+    "tieu": "14. Việc hằng ngày của kho",
     "buoc": [
      "Đầu ngày: xem Tồn kho, xử lý dòng đỏ (tồn âm) và cam (sắp hết). Mở \"Chờ xuất\" xem phiếu đề xuất.",
      "Trong ngày: hàng về thì nhập ngay theo hoá đơn kèm ảnh. Xuất hàng thì lập phiếu xuất. Bù hàng cho kho mini lễ tân.",

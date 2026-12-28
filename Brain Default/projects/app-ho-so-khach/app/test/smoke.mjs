@@ -924,6 +924,11 @@ try {
           t('link tele thường không lấy được lịch team', (await nv.get(`/api/bg/${ldv.token}/lich-team`)).code === 403); }
         t('báo cáo form: tháng sai bị chặn', (await nv.get(`/api/bg/${lt2.token}/bao-cao?thang=2026-13`)).code === 400);
         t('đặt lead tư vấn', (await chu2.post('/api/bg-ql/link/lead', {token: ldv.token, lead: 1})).j?.ok && (await nv.get('/api/bg/' + ldv.token)).j.lead === 1);
+        { const r1 = await nv.get(`/api/bg/${ldv.token}/tv-dt`);
+          t('lead tư vấn: tab doanh thu là của tất cả tư vấn, có tên tư vấn', r1.code === 200 && r1.j.lead === true && r1.j.ds.every(x => 'tv' in x), r1.code + ' ' + JSON.stringify(r1.j).slice(0, 200));
+          await chu2.post('/api/bg-ql/link/lead', {token: ldv.token, lead: 0}); const r2 = await nv.get(`/api/bg/${ldv.token}/tv-dt`);
+          t('tư vấn thường: chỉ doanh thu của mình', r2.code === 200 && r2.j.lead === false && r2.j.ds.every(x => !('tv' in x)));
+          await chu2.post('/api/bg-ql/link/lead', {token: ldv.token, lead: 1}); }
         { const th = (await nv.get(`/api/bg/${ldv.token}/thieu-hs`)).j;
           t('lead tư vấn xem nhân sự thiếu hồ sơ, chỉ bộ phận mình', th?.vai === 'dv' && Array.isArray(th.ds) && th.ds.every(x => x.dong.every(d => d.vai === 'dv')));
           const ldd = (await chu2.post('/api/bg-ql/link', {ten: 'Điều dưỡng Trang', vai: 'dd'})).j;
@@ -982,6 +987,10 @@ try {
       t('tư vấn chưa nhận được khách chưa qua lễ tân', chuaLt.code === 400 && /lễ tân/.test(chuaLt.j.loi));
       t('gõ mã tay cũng không lách được lễ tân', (await guiD('Lan', null)).code === 400);
       const llt = (await chu2.post('/api/bg-ql/link', {ten: 'Lễ tân Hoa', vai: 'le_tan'})).j;
+      { const g = b => nv.post('/api/bg/' + llt.token + '/dx', {nguoi: 'Hoa', nhom: 'thu_chi', loai: 'quy_chi', tieu_de: 'Mua nước', tien: 50000, danh_muc: 'Khác', ...b});
+        { const k = await g({}); t('chi quỹ lễ tân thiếu ảnh bill bị chặn', k.code === 400 && /bill/.test(k.j?.loi)); }
+        const co = await g({tep: [{iv: 'aaaaaaaaaaaaaaaa', ct: 'bbbb'}]});
+        t('chi quỹ lễ tân có ảnh bill thì ghi được ' + (co.code === 200 && co.j?.so ? '' : co.code + ' ' + JSON.stringify(co.j)), co.code === 200 && !!co.j?.so); }
       const flt = (await nv.get('/api/bg/' + llt.token)).j;
       t('link lễ tân thấy khách tele và mẫu lễ tân', flt.vai === 'le_tan' && flt.tele.length >= 1 && flt.mau.some(f => f.id === 'loai_phi'));
       const chaLt = flt.tele.find(x => x.buoc === 'tele');
@@ -1079,8 +1088,16 @@ try {
       const guiL = (ma, x = {}) => nv.post('/api/bg/' + llt.token, {nguoi: 'Hoa', ma_kh: ma, env: '', env_k: null, ...x});
       const ndL = async ma => ({env: await C.niemPhong({ma_kh: ma}, {chu: pubs.chu}), env_k: await maK({ma_kh: ma})});
       t('lễ tân tích đã thu mà không bill bị chặn', (await guiL('KH77001', {cha_id: chaLt.id, co_tien: 1, ...(await ndL('KH77001'))})).code === 400);
-      const lt1 = await guiL('KH77001', {cha_id: chaLt.id, co_tien: 1, loai_phi: 'Phí khám', tu_van: 'Lan', bill: [await C.niemPhong({src: 'x'}, {chu: pubs.chu})], tep: [await C.niemPhong({src: 'cccd'}, {chu: pubs.chu})], ...(await ndL('KH77001'))});
+      const lt1 = await guiL('KH77001', {cha_id: chaLt.id, khong_gt: true, co_tien: 1, loai_phi: 'Phí khám', tu_van: 'Lan', bill: [await C.niemPhong({src: 'x'}, {chu: pubs.chu})], tep: [await C.niemPhong({src: 'cccd'}, {chu: pubs.chu})], ...(await ndL('KH77001'))});
       t('lễ tân tiếp nhận khách tele', lt1.j?.ok);
+      { await chu2.post('/api/bg-ql/link/lead', {token: llt.token, lead: 1});
+        const coCccd = async () => (await nv.get(`/api/bg/${llt.token}/thieu-hs`)).j?.ds.some(x => x.dong.some(d => d.vai === 'le_tan' && d.nguoi === 'Hoa' && [].concat(d.muc).some(m => /CCCD/.test(m))));
+        const th = (await nv.get(`/api/bg/${llt.token}/thieu-hs`)).j;
+        t('lead lễ tân xem được nhân sự thiếu hồ sơ của bộ phận mình', th?.vai === 'le_tan' && th.ds.every(x => x.dong.every(d => d.vai === 'le_tan')));
+        t('khách không mang giấy tờ: lead lễ tân thấy mục thiếu ảnh CCCD', await coCccd(), JSON.stringify(th).slice(0, 300));
+        const sg = await guiL('KH77001', {cha_id: chaLt.id, sua_id: lt1.j.id, sua_muc: 'all', co_gt: true, co_tien: 1, loai_phi: 'Phí khám', tu_van: 'Lan', bill: [await C.niemPhong({src: 'x'}, {chu: pubs.chu})], tep: [await C.niemPhong({src: 'cccd'}, {chu: pubs.chu})], ...(await ndL('KH77001'))});
+        t('lễ tân sửa phiếu bổ sung ảnh CCCD thì hết mục thiếu', sg.j?.ok && !(await coCccd()), sg.code + ' ' + JSON.stringify(sg.j).slice(0, 200));
+        await chu2.post('/api/bg-ql/link/lead', {token: llt.token, lead: 0}); }
       t('tư vấn bàn giao dịch vụ sau khi lễ tân nhận', (await guiD('Lan', fd.tele[0].id)).j?.ok);
       const d2 = await guiD('Mai', fd.tele[0].id);
       t('người bàn giao sau bị báo lỗi, ghi rõ ai làm trước', d2.code === 409 && /Lan/.test(d2.j.loi) && /báo quản lý/.test(d2.j.loi));
@@ -1563,6 +1580,15 @@ try {
       const lKho = (await chu2.post('/api/bg-ql/link', {vai: 'kho', ds: ['Kho Minh']})).j;
       const tKho = (await chu2.get('/api/bg-ql')).j.link.find(l => l.nguoi === 'Kho Minh');
       t('link kho chỉ có đề xuất', (await nv.get('/api/bg/' + tKho.token)).j?.chi_dx === true);
+      { const X = {'x-soat': '1'};
+        t('soát form kho: chủ xem được', (await chu2.get('/api/bg/' + tKho.token, X)).j?.chi_dx === true && (await chu2.get('/api/bg/' + tKho.token + '/dx', X)).code === 200);
+        t('soát form kho: không vào app, không gửi đề xuất', (await chu2.post('/api/bg/' + tKho.token + '/vao-app', {}, X)).code === 403 && (await chu2.post('/api/bg/' + tKho.token + '/dx', {nguoi: 'x'}, X)).code === 403);
+        await chu2.post('/api/bg-ql/link', {vai: 'ketoan', ds: ['KT Soát']});
+        const tKt = (await chu2.get('/api/bg-ql')).j.link.find(l => l.nguoi === 'KT Soát');
+        const sk = await chu2.get('/api/bg/' + tKt.token + '/kt/ngay?ngay=2026-01-01', X);
+        t('soát form kế toán: chủ xem được đối chiếu', sk.code === 200, sk.code + ' ' + JSON.stringify(sk.j).slice(0, 120));
+        t('soát form kế toán: không đối chiếu được', (await chu2.post('/api/bg/' + tKt.token + '/kt/doi-chieu', {}, X)).code === 403);
+        await chu2.post('/api/bg-ql/link/thu-hoi', {token: tKt.token}); }
       t('link kho không gửi được bàn giao', [400, 403].includes((await nv.post('/api/bg/' + tKho.token, {nguoi: 'Kho Minh', ma_kh: 'KH77051', env: {}, env_k: {}})).code));
       // kho, HCNS vào app bằng link form (chủ 27/12)
       t('link kho báo mở được app', (await nv.get('/api/bg/' + tKho.token)).j?.app === true);
