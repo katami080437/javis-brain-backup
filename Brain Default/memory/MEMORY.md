@@ -546,3 +546,14 @@
 - [Tên khách trong tin nhóm lấy theo tên CCCD trên phiếu lễ tân](facts/ten-khach-trong-tin-nhom-lay-theo-cccd-le-tan.md) - Một khách một tên xuyên suốt các nhóm, không lấy tên tele tự xưng
 - [Phiếu thiếu tên thì nhắc chính người gửi bổ sung ngay](facts/nhac-nguoi-gui-bo-sung-thieu-ten-khach.md) - Chủ muốn lỗi được sửa tại người gây ra: tin nhóm kèm dòng nhắc người gửi sửa phiếu
 - [Khách fail vòng tư vấn báo vào nhóm bàn giao, tag tele và ghi lý do](facts/bao-khach-fail-tu-van-vao-nhom-ban-giao-tag-tele.md) - Tele phụ trách được tag kéo khách; lý do fail hiện trong form của tele
+- [Nhắc bù tệp thiếu theo bốn bậc](facts/nhac-bu-tep-thieu-bon-bac.md) - Thiếu ghi âm, ảnh hoặc tệp của phiếu thì bot nhắc bù 2 lần riêng cách 30 phút, rồi báo lead, lần 4 nhắc trên nhóm
+- [Mỗi vòng tư vấn phải có ghi âm riêng](facts/moi-vong-tu-van-can-ghi-am-rieng.md) - Ghi âm của vòng 2 không che vòng 1; khách có nhiều vòng thì nhắc rõ vòng nào thiếu ghi âm
+- [Vòng 2 không up được v2 không tính là fail](facts/vong-2-khong-chot-khong-tinh-la-fail.md) - Khách vòng 2 không chốt vẫn giữ dịch vụ vòng 1, báo nhóm và form tele không tô đỏ như khách fail
+- [Bot chỉ nhắn riêng được người đã kết nối Telegram trong form](facts/bot-nhan-rieng-can-ket-noi-telegram-trong-form.md) - Người có form nhưng chưa bấm kết nối Telegram thì bot không nhắn riêng được
+- [Quy tắc hoa hồng tư vấn (chưa chốt đủ)](facts/quy-tac-hoa-hong-tu-van-chua-chot.md) - Chủ nêu luật tính doanh số và hoa hồng tư vấn; app chưa có tab tính, còn 4 điểm chờ chủ trả lời
+- [Khách tái khám chỉ cần ảnh tái khám](facts/tai-kham-chi-can-anh-tai-kham.md) - Khách tái khám chỉ cần ảnh tái khám, bot không nhắc ảnh trước, ảnh sau hay hồ sơ giấy
+- [Báo kết quả khách CTV vào nhóm Legacy chỉ gồm tổng tiền hoặc lý do fail](facts/bao-ket-qua-ctv-nhom-legacy.md) - Khách CTV (mã TR hoặc KHTR) chỉ báo chốt hoặc fail vào nhóm Khách Hàng Legacy - Đại Nam
+- [Bổ sung hồ sơ thì sửa tin nhắc cũ, không nhắn thêm](facts/bo-sung-ho-so-sua-tin-cu-khong-nhan-them.md) - Khách bổ sung đủ hồ sơ thì bot sửa tin nhắc cũ, không gửi tin mới gây phiền
+- [Chủ hỏi 'có chuẩn chưa' thì nêu căn cứ kiểm trước](facts/kiem-co-chuan-truoc-khi-bao-loi.md) - Khi chủ hỏi căn cứ kiểm lỗi, nêu rõ bộ hồ sơ đã đối chiếu, không khẳng định khi chưa đối chiếu
+- [Bot nhắc thiếu hồ sơ lúc 8h sáng hôm sau, chỉ ngày hôm trước](facts/nhac-thieu-8h-sang-hom-sau-chi-ngay-truoc.md) - Chỉ check và nhắc thiếu hồ sơ sau khi lễ tân bấm Hoàn thiện; nhắc lúc 8h sáng hôm sau, chỉ hồ sơ của ngày hôm trước
+- [Tin nhắc của bot kết thúc bằng câu xin thông cảm khi máy mới chạy](facts/cau-thong-cam-cuoi-tin-nhac-bot.md) - Mọi tin nhắc hồ sơ của bot có câu xin thông cảm vì bot mới chạy, cần vài ngày để quen quy trình

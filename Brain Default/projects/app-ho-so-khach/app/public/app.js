@@ -3224,8 +3224,40 @@ function khungSaoLuu() {
     h('p', {class: 'sub', text: 'Bản sao lưu là dữ liệu đã mã hoá, Google Drive hay NAS giữ cũng không đọc được. Chỉ mật khẩu chủ hoặc mã khôi phục mới mở được, nên luôn giữ mã khôi phục giấy.'}),
     tt, buoc);
 }
+// chủ 28/12: gỡ mã hoá dữ liệu cũ. Mở khoá từng gói bằng khoá chủ, bọc lại cho máy chủ ("may"). Nội dung không tải về, chỉ gửi khoá nhỏ.
+function khungKhoaMay() {
+  const tt = h('p', {text: ''});
+  const nut = h('button', {text: 'Gỡ mã hoá dữ liệu cũ', onclick: async () => {
+    nut.disabled = true;
+    let tong = 0, bo = 0;
+    try {
+      if (!S.privChu) throw new Error('Khoá chủ đang đóng, đăng nhập lại rồi bấm');
+      const pubMay = await C.nhapCongKhai(await api('GET', '/api/khoa-may'));
+      const {bang} = await api('GET', '/api/chu/khoa-may/bang');
+      for (const [b, c] of bang) {
+        let sau = 0;
+        for (;;) {
+          const r = await api('GET', `/api/chu/khoa-may/can?bang=${encodeURIComponent(b)}&cot=${encodeURIComponent(c)}&sau=${sau}`);
+          const ds = [];
+          for (const x of r.ds) {
+            try { const raw = await crypto.subtle.decrypt(C.RSA, S.privChu, C.unb64(x.k)); ds.push({rid: x.rid, k: C.b64(await crypto.subtle.encrypt(C.RSA, pubMay, raw))}); } catch { bo++; }
+          }
+          if (ds.length) tong += (await api('POST', '/api/chu/khoa-may', {bang: b, cot: c, ds})).n || 0;
+          tt.textContent = `Đang gỡ (${b})... đã xong ${tong} gói${bo ? `, ${bo} gói không mở được` : ''}. Giữ nguyên trang này.`;
+          if (r.het) break;
+          sau = r.sau;
+        }
+      }
+      tt.textContent = `Xong: đã gỡ ${tong} gói dữ liệu cũ${bo ? `, ${bo} gói không mở được bằng khoá chủ` : ''}. Máy chủ giờ đọc được toàn bộ hồ sơ.`;
+    } catch (e) { tt.textContent = 'Lỗi: ' + e.message + (tong ? ` (đã xong ${tong} gói, bấm lại để làm tiếp)` : ''); }
+    finally { nut.disabled = false; }
+  }});
+  return card(h('h2', {text: 'Gỡ mã hoá dữ liệu cũ'}),
+    h('p', {text: 'Hồ sơ mới máy chủ đã tự đọc được. Hồ sơ cũ chỉ khoá chủ mở được: bấm nút dưới 1 lần, giữ trang mở đến khi báo Xong. Bấm lại nhiều lần không sao, gói đã gỡ sẽ bỏ qua.'}),
+    nut, tt);
+}
 function manCaiDatChu() {
-  return [manDoiMatKhau(false), khungPasskey(), khungSaoLuu(), khungMeta(), khungCrm(), khungGemini(), khungTongDai(), khungBotRieng(), card(h('h2', {text: 'Ghi nhớ an toàn'}),
+  return [khungKhoaMay(), manDoiMatKhau(false), khungPasskey(), khungSaoLuu(), khungMeta(), khungCrm(), khungGemini(), khungTongDai(), khungBotRieng(), card(h('h2', {text: 'Ghi nhớ an toàn'}),
     h('ul', {}, h('li', {text: 'Mã khôi phục giấy là đường lui duy nhất khi quên mật khẩu chủ.'}),
       h('li', {text: 'Không đăng nhập tài khoản chủ trên máy dùng chung. Rời máy 15 phút khoá tự xoá khỏi bộ nhớ.'}),
       h('li', {text: 'Mất điện thoại OTP của chủ: cần vào máy chủ để gỡ (xem CAI-DAT.md).'})))];

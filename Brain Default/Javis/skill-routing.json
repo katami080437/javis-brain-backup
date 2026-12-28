@@ -3,37 +3,37 @@
  "skills": {
   "html-to-webcake": {
    "learned": [],
-   "shown": 117,
+   "shown": 119,
    "used": 0
   },
   "javis-builder": {
    "learned": [],
-   "shown": 106,
+   "shown": 111,
    "used": 0
   },
   "notes": {
    "learned": [],
-   "shown": 110,
+   "shown": 115,
    "used": 0
   },
   "security-audit": {
    "learned": [],
-   "shown": 201,
+   "shown": 211,
    "used": 0
   },
   "query-wiki": {
    "learned": [],
-   "shown": 61,
+   "shown": 66,
    "used": 0
   },
   "lint-wiki": {
    "learned": [],
-   "shown": 255,
+   "shown": 266,
    "used": 0
   },
   "ingest-source": {
    "learned": [],
-   "shown": 41,
+   "shown": 42,
    "used": 0
   },
   "deploy-cloudflare": {

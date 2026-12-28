@@ -397,7 +397,7 @@
       "id": "r_9512709a58",
       "text": "chạy script fb_clone_tri.py",
       "mode": "script",
-      "due_at": 1798456800.0,
+      "due_at": 1798500000.0,
       "chat_id": "web:61e4be667ed14f3bad67ab7dfc277bba",
       "repeat_min": 0,
       "cron": "20 6-22/2 * * *",
@@ -410,10 +410,10 @@
       "call": false,
       "created_by": "javis_schedule",
       "created_at": 1797324981.2889917,
-      "fired_at": 1798449609.8348925,
+      "fired_at": 1798471212.6583943,
       "result": "Clone Trĩ (script):\n- TRĨ 2: đã đăng xong toàn bộ hàng đợi.\n- TRĨ 2: còn 0 video, 0 bài ảnh.\n- TRĨ 3: đã đăng xong toàn bộ hàng đợi.\n- TRĨ 3: còn 0 video, 0 bài ảnh.\n",
       "error": "",
-      "last_slot": 1798449600.0
+      "last_slot": 1798471200.0
     },
     {
       "id": "r_e3f9bcc581",
@@ -441,7 +441,7 @@
       "id": "r_6f6a9d50e9",
       "text": "Đọc file /brains/Brain Default/bao-cao/media-sheet/QUY-TRINH-DANG-CLIP-TRI.md rồi làm ĐÚNG đủ 3 bước trong đó: (1) đọc ads trên Meta và ghi lịch test vào cột P, trạng thái cột B của tab TRĨ; (2) tự đăng clip Trĩ mới trong bảng media lên page, không cần chủ duyệt caption, trừ clip có hình lâm sàng thật hoặc cần cắt thì KHÔNG đăng mà báo chủ; (3) xếp lịch test cho clip vừa đăng và gửi lệnh. Meta Ads chỉ đọc, không bật, tắt, sửa. Lỗi nào báo rõ là lỗi, không đoán số, không bịa post ID. Báo cáo theo mục Báo cáo trong file.",
       "mode": "task",
-      "due_at": 1798453800.0,
+      "due_at": 1798507800.0,
       "chat_id": "web:1751b5ec4d7b4403aa0efb268a661e8e",
       "repeat_min": 0,
       "cron": "30 8,17 * * *",
@@ -454,11 +454,11 @@
       "call": false,
       "created_by": "javis_schedule",
       "created_at": 1797762719.6157303,
-      "fired_at": 1798422468.7585168,
-      "result": "Em đã đăng 3 clip Trĩ mới lên page và ghi lại vào bảng. Em chưa gửi được lệnh test cho 3 clip này, vì bước đó cần người lên camp tay (Meta em chỉ đọc). Em chỉ xếp lịch và soạn sẵn nội dung lệnh bên dưới.\n\n**Cần anh quyết hoặc xử lý trước**\n- **TCA014 chưa đăng.** Clip nói về rò hậu môn, không phải trĩ. Ghi chú trong bảng dặn hỏi anh nên đăng page Trĩ hay page khác. Anh chốt giúp em, em đăng ở lượt sau.\n- **Ad quá hạn 2 ngày vẫn đang ACTIVE (đọc từ Meta, em không tắt):**\n  - TKT012 (Via 2026 3): chạy từ 20/12, đã chi 7.588.385.\n  - TCA029 (NHA): chạy từ 23/12, đã chi 3.999.501.\n  - TCA043 (NHA): chạy từ 26/12, đang chạy 960k/ngày chứ không phải 800k, đã chi 1.963.748.\n  - Hoài Nam 09 (TKT004, TCA028): theo ghi chú 27/12 vẫn ACTIVE, em chưa kiểm lại.\n  - Anh tắt tay giúp em để trả slot test. Lịch TCA022 phía dưới giả định TKT012 đã tắt.\n- Mấy tài khoản đã bị khoá nhưng ad vẫn báo ACTIVE: Via 2026 6 (6 ad), Via 2026 8 (TKT026), Via 2026 9 (TFB017, TCA028).\n- Không có bài nào bị Meta từ chối trong lượt này.\n\n**Clip đã đăng**\n\n| Mã | Page | Tài khoản test | Bắt đầu | Kết thúc | Post ID | Link bài |\n|---|---|---|---|---|---|---|\n| TCA022 | Trĩ 1 | Via 2026 3 | 29/12 | 31/12 00:00 | 891648370695417_122150111211088670 | https://www.facebook.com/891648370695417_122150111211088670 |\n| TKT037 | TRĨ 2 | NHA | 30/12 | 01/01 00:00 | 1363645636830786_122132705565506051 | https://www.facebook.com/1363645636830786_122132705565506051 |\n| TCA038 | Trĩ 1 | NHA | 30/12 | 01/01 00:00 | 891648370695417_122150111145088670 | https://www.facebook.com/891648370695417_122150111145088670 |\n\nCả 3 đã gắn nút Gửi tin nhắn. Chữ đăng kèm khớp với caption đã soạn. Trong bảng em đã ghi cột AB và AC, ghi lịch vào cột P, bỏ tô đỏ và bỏ ô tick cột Q cho 3 dòng này. Em đọc lại AB, AC đúng; ô tick cột Q đã trống.\n\n**Nội dung lệnh test** (mỗi clip 800k/ngày, ABO, mỗi ad một nhóm quảng cáo, tuổi 28-50, vị trí chạy theo tỉnh như các camp test trước)\n- **TCA022**, lên camp 29/12 trên Via 2026 3.\n  - Camp: VIA3 - TRĨ 1 - 29/12 - TEST TCA022.\n  - Nhóm quảng cáo: 800k/ngày.\n  - Bài: post ID ở bảng trên.\n  - Clip Drive: https://drive.google.com/file/d/1NRp01vYOrBm27TAZTGZR18Dd5cuIrZGb/view\n- **TKT037**, lên camp 30/12 trên NHA.\n  - Camp: NHA - TRĨ 2 - 30/12 - TEST TKT037.\n  - Nhóm quảng cáo: 800k/ngày.\n  - Bài: post ID ở bảng trên.\n  - Clip Drive: https://drive.google.com/file/d/1dxWKzYZRv1aOW3VM3JWxWHJI3iS3J2Na/view\n- **TCA038**, lên camp 30/12 trên NHA.\n  - Camp: NHA - TRĨ 1 - 30/12 - TEST TCA038.\n  - Nhóm quảng cáo: 800k/ngày.\n  - Bài: post ID ở bảng trên.\n  - Clip Drive: https://drive.google.com/file/d/1Czhl4RF4tLpyXQfist4q0WOzr44NIlOJ/view\n\nLý do chọn tài khoản: NHA đã đủ 2 test cho 28-29/12 (TCA002, TTK008), Via 2026 3 có TCA019. Vì vậy NHA mở lại từ 30/12 và Via 3 từ 29/12.\n\n**Ghi chú cho media (VPCS chỉ để tham khảo, clip vẫn đăng và test)**\n- TCA022: file vẫn là bản cũ, media chưa sửa. Lỗi ở màn hình nội soi và bệnh nhân nằm sát mép khung (0:00-0:08, 1:08-1:53), icon giọt máu (1:24-1:40) và hình búi trĩ có phân (1:50-1:53).\n- TKT037: bản mới vẫn thấy khăn phủ vàng và chân bệnh nhân gác cao ở nửa dưới khung (đã mờ).\n- TCA038: nhiều hình giải phẫu búi trĩ đỏ, hình ống tiêm (~0:48, 1:20), đầu laser đỏ và mũi tên.\n\n**Cập nhật trạng thái**\n- TTC023 (Via 3) đã test xong, ad đang tắt, tổng chi 1.649.242.\n- TCA043 được ghi lại là chạy 960k/ngày theo Meta, quá mốc 28/12.\n\nCác clip mới còn lại cho lượt sau: TCA039, TTK040, TCA041, TKT042, TKT044, TFB045, TKT047, TKT048, TKT049.",
+      "fired_at": 1798455284.3193123,
+      "result": "Em đã xử lý xong 3 bước. Trong lần này có 3 clip mới đăng, 3 clip em giữ lại chờ anh duyệt vì trùng nội dung, và 1 clip chưa đăng vì sai chủ đề.\n\n**Chờ anh duyệt (chưa đăng, chưa xếp test):**\n- **TCA039** trùng nội dung với TCA002: cùng ca bệnh nhân HIV, cùng lời thoại, chỉ dựng lại.\n- **TTK040** trùng TTK008: cùng thời lượng 1:27, cùng phụ đề, chỉ crop lại.\n- **TCA041** trùng TCA022: cùng thời lượng và phụ đề, chỉ đổi ảnh minh hoạ sang xám.\n- **TCA014** em không đăng vì cả clip nói về rò hậu môn, không phải trĩ. Anh cho biết đăng page nào hoặc bỏ. Em chưa ghi gì vào dòng này.\n\nBa dòng TCA039, TTK040, TCA041 đã ghi \"Chờ chủ duyệt\" vào cột P, ghi chú VPCS cũ giữ nguyên phía sau.\n\n**Đã đăng và gắn nút Gửi tin nhắn (cả 3 đều khớp caption và ở trạng thái published):**\n\n| Mã | Page | Tài khoản test | Bắt đầu | Kết thúc | Post ID |\n|---|---|---|---|---|---|\n| TKT042 | Trĩ 2 | Via 2026 3 | 00:00 30/12 | 00:00 01/01 | 1363645636830786_122132832837506051 |\n| TKT044 | Trĩ 1 | Via 2026 3 | 00:00 31/12 | 00:00 02/01 | 891648370695417_122150153943088670 |\n| TFB045 | Trĩ 2 | NHA | 00:00 01/01 | 00:00 03/01 | 1363645636830786_122132835021506051 |\n\nLink bài là `https://www.facebook.com/` ghép với post ID ở bảng trên. Em đã ghi AB, AC và P vào đúng dòng, bỏ tô đỏ và bỏ ô tích cột Q. Các clip này đều là dòng \"CẦN SỬA\", nên ghi chú VPCS cũ nằm sau \"VPCS tham khảo\" trong cột P và em không tự cắt gì.\n\n**Lệnh test cho anh** (mỗi clip chạy 2 ngày, ngân sách 800.000/ngày):\n- **Camp:** ABO, mỗi ad một nhóm QC. Tên camp theo mẫu \"<TK> - <PAGE> - <ngày lên> - TEST <mã>\".\n- **Target:** tỉnh theo mẫu cũ, vị trí Facebook feed và reels, tuổi 28-50.\n- **Link clip Drive:** link ở cột I của bảng.\n\n| Mã | Ngày lên camp | Tài khoản, page | Link bài |\n|---|---|---|---|\n| TKT042 | 29/12 | Via 2026 3, Trĩ 2 | link bài theo post ID ở bảng trên |\n| TKT044 | 30/12 | Via 2026 3, Trĩ 1 | link bài theo post ID ở bảng trên |\n| TFB045 | 31/12 | NHA, Trĩ 2 | link bài theo post ID ở bảng trên |\n\nEm xếp lịch dựa trên các dòng \"Kế hoạch test\" đang có để mỗi tài khoản không quá 2 bài một ngày. Em chưa kiểm tra trực tiếp xem Via 2026 3 và NHA có chọn được từng page không, anh kiểm khi lên camp.\n\n**Meta Ads (chỉ đọc):** không có ad nào bị từ chối hay báo lỗi, nên không phải đổi gì ở bước 1.\n\n**Việc anh cần làm tay:**\n- Tắt ad NHA TCA043 (đã chi 1.963.748, quá 00:00 28/12) và các ad Hoài Nam 09 TKT004, TCA028, vì chưa đặt giờ kết thúc.\n- Lượt sau còn TKT047, TKT048, TKT049, TCA050 chưa đăng.",
       "error": "",
       "origin_chat": "web:1751b5ec4d7b4403aa0efb268a661e8e",
-      "last_slot": 1798421400.0
+      "last_slot": 1798453800.0
     },
     {
       "id": "r_e261191ae0",
@@ -509,7 +509,7 @@
       "id": "r_db87c26fad",
       "text": "Đẩy danh sách khách (mã KH + tên) và tiền kế toán lên app hồ sơ https://hs.byetri.vn để app tự ghép tin/ảnh nhóm Telegram vào đúng khách. BẢO MẬT: tuyệt đối không in, không ghi ra báo cáo tên khách, SĐT hay nội dung dòng nào; chỉ báo SỐ ĐẾM.\n\nBước 1. Đọc bằng Google Sheets connector (mcp__claude_ai_Google_Sheets__get_values). Chỉ lấy dòng có ngày trong 10 ngày gần nhất tính tới hôm nay (giờ Việt Nam), năm theo tháng của tab:\n- 3 bảng team, tab tháng hiện tại (tên tab dạng 'Tháng 12'; nếu hôm nay là ngày 1-10 thì đọc thêm tab tháng trước), range 'Tháng N'!B2:F2500. Cột B = ngày (d/m), D = mã KH, F = tên khách. Spreadsheet: 14lA5Xj7OOLlQ1SuZrYtbJb_EqWu_wYPz0G3-EYubvcc, 1fTAp5995SrJLHLSw3MMXH7UJCj50H2dFx2cBXb41yYg, 1IAKgQ3HcEM3zjam2RQTfm76sVlxzL58eflbDVEZ7Eag. Bỏ dòng thiếu mã hoặc tên. Mỗi dòng -> {\"ma_kh\":..., \"ngay\":\"YYYY-MM-DD\", \"ten\":...}.\n- Sheet KẾ TOÁN 1tmRBbVZbaEoWQeJbJQs0JQB9nT-m66WRIP9UXPHpa3Y, range Tong_hop!A3:L3000 (tháng hiện tại, 3 team). Cột: A Team, B Ngày hẹn, C Giờ hẹn, D Mã KH, E Tên KH, F Dịch vụ, G TELE, H Trạng thái, I Cọc, J Doanh thu, K XN + GĐVC. Bỏ dòng thiếu mã KH hoặc ngày. Mỗi dòng -> {\"ma_kh\",\"ngay_hen\":\"YYYY-MM-DD\",\"gio\",\"ten\",\"dich_vu\",\"tele\",\"trang_thai\",\"coc\",\"doanh_thu\",\"xn_gdvc\"} (giữ nguyên chuỗi số tiền như trên sheet).\n\nBước 2. Ghi một file JSON {\"ten_ma\":[...],\"tien\":[...]} vào /tmp/hs-day.json (quyền 600) rồi chạy:\nnode \"/brains/Brain Default/projects/app-ho-so-khach/app/scripts/day-lich.mjs\" /tmp/hs-day.json\nScript tự đẩy lên app, tự xoá file và chỉ in số đếm. Không gọi API app bằng cách khác, không đọc token ra màn hình.\n\nBước 3. Báo lại ngắn bằng tiếng Việt, xưng em gọi anh, không dùng ký tự gạch dài: số dòng tên-mã đã đẩy (thêm mới bao nhiêu), số dòng tiền (mới / sửa / giữ / ghép thêm / lỗi). Nếu Google Sheets báo lỗi quyền hoặc script lỗi (HTTP khác 200, loi_chay) thì nêu đúng lỗi đó.",
       "mode": "task",
-      "due_at": 1798466400.0,
+      "due_at": 1798520400.0,
       "chat_id": "web:b543ed5485cd42008d11c9cdb0bcdb13",
       "repeat_min": 0,
       "cron": "0 12,21 * * *",
@@ -522,12 +522,12 @@
       "call": false,
       "created_by": "javis_schedule",
       "created_at": 1797905617.9534118,
-      "fired_at": 1798434088.412849,
-      "result": "Em đã đẩy lên app hồ sơ xong, không có lỗi (HTTP 200, file tạm đã tự xoá).\n\n- **Tên và mã khách:** đẩy 68 dòng, thêm mới 2, bỏ 0, ghép thêm 0. App còn lưu 65 họ tên.\n- **Tiền kế toán:** 68 dòng, mới 2, sửa 4, giữ nguyên 62, ghép thêm 0, lỗi 0.\n\nEm lấy các dòng có ngày từ 18/12 đến 28/12, đọc từ sheet kế toán. Bảng team thứ ba trả về trống nên không có dòng nào từ đó. Hai bảng team còn lại có dữ liệu trong khoảng này và trùng với sheet kế toán, nên em lấy tên và mã theo sheet kế toán.",
+      "fired_at": 1798466471.1861532,
+      "result": "Em đã đẩy xong lên app hồ sơ, HTTP 200, không có lỗi. File tạm đã được xoá.\n\n- **Tên và mã KH:** đẩy 69 dòng (từ 18/12 đến 28/12), thêm mới 2, bỏ 0, ghép thêm 0. Họ tên cũng cập nhật 66 dòng, bỏ 0.\n- **Tiền kế toán:** đẩy 69 dòng, gồm 1 mới, 3 sửa, 65 giữ nguyên, 0 ghép thêm, 0 lỗi.\n\nBảng team thứ ba trả về rỗng ở tab Tháng 12. Tên và mã KH em lấy từ bảng team 1 và 2 (bản đọc được) và đối chiếu với sheet kế toán.",
       "error": "",
       "origin_chat": "web:b543ed5485cd42008d11c9cdb0bcdb13",
-      "last_slot": 1798434000.0
+      "last_slot": 1798466400.0
     }
   ],
-  "updated": 1798449609.8355978
+  "updated": 1798471212.6593852
 }

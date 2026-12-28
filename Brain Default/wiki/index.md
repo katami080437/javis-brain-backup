@@ -89,3 +89,4 @@ Tên, model, serial, vị trí đặt, nhà cung cấp, hóa đơn, ngày mua
 - [[Quản lý nhà cung cấp]] - ## Thông tin lưu
 Tên, nhóm, mặt hàng, liên hệ, SĐT, email, mã số thuế, địa chỉ,
 - [[Bàn giao khách qua nhóm chat: tích nhận, nhắc và huỷ tin]] - Mỗi bước bàn giao khách (lễ tân, tư vấn, điều dưỡng, tele) là một ô tích trên fo
+- [[Nhắc bù tệp thiếu theo bốn bậc]] - Khi khách thiếu tệp đính kèm (ảnh giấy tờ ký, CCCD, bill, ghi âm), bot nhắc bù t

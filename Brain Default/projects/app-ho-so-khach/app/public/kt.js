@@ -68,13 +68,13 @@ export function taoKeToan(U) {
       kq.replaceChildren(card('Đang tải và giải mã...'));
       const dl = await U.get('/ngay?ngay=' + ngay);
       if (dl.kid && dl.kid !== U.kid) return kq.replaceChildren(card(loi('Chủ đã đổi khoá bàn giao. ' + U.doiKhoa)));
-      for (const x of [...dl.ds, ...dl.thu_no]) { x.nd = await giai(x.env_k); x.thu = await giai(x.da_thu_k); x.cccd = lay1(await giai(x.lt_env), 'ho ten'); }
+      for (const x of [...dl.ds, ...dl.thu_no]) { x.nd = await giai(x.env_k); x.thu = await giai(x.da_thu_k); x.cccd = lay1(await giai(x.lt_env), 'ho ten'); if (x.goc_env) x.gocNd = await giai(x.goc_env); }
       for (const x of dl.hoan) { x.nd = await giai(x.env_k); x.chi = await giai(x.chi_k); }
       const goc = new Map(dl.ds.filter(x => x.buoc === 'tele' || (x.buoc === 'le_tan' && !x.cha_id)).map(x => [x.id, x]));
       // mỗi dòng = 1 phiếu có tiền
       const dong = [];
       for (const x of dl.ds) {
-        const g = x.cha_id ? goc.get(x.cha_id) : (x.buoc === 'le_tan' ? x : null);
+        const g = (x.cha_id && goc.get(x.cha_id)) || (x.goc_buoc ? {buoc: x.goc_buoc, nguoi: x.goc_nguoi, nd: x.gocNd} : (x.buoc === 'le_tan' ? x : null));
         const loai = x.buoc === 'le_tan' ? 'le_tan' : x.buoc === 'dv' ? (x.vong === 2 ? 'dv2' : 'dv1') : x.buoc === 'dd' && (x.muc === 'upsale' || x.muc === 'san_pham') ? x.muc : null;
         if (!loai) continue;
         const nd = x.nd, ma = chuanMa(nd?.ma_kh || g?.nd?.ma_kh || '?'), ten = lay1(g?.nd, 'ho ten', 'ten khach') || lay1(nd, 'ho ten', 'ten khach');
@@ -90,7 +90,7 @@ export function taoKeToan(U) {
       }
       // điền tên lễ tân / tư vấn của khách vào từng dòng
       const theoGoc = new Map(); for (const x of dl.ds) if (x.cha_id) theoGoc.set(x.cha_id, [...(theoGoc.get(x.cha_id) || []), x]);
-      for (const d of dong) { const gid = d.x.cha_id || d.x.id, con = theoGoc.get(gid) || []; d.le_tan = (con.find(y => y.buoc === 'le_tan') || (d.x.buoc === 'le_tan' ? d.x : null))?.nguoi || ''; d.tu_van = con.filter(y => y.buoc === 'dv').map(y => y.nguoi).filter((v, i, a) => a.indexOf(v) === i).join(', '); }
+      for (const d of dong) { const gid = d.x.cha_id || d.x.id, con = theoGoc.get(gid) || []; d.le_tan = (con.find(y => y.buoc === 'le_tan') || (d.x.buoc === 'le_tan' ? d.x : null))?.nguoi || d.x.goc_lt || ''; d.tu_van = con.filter(y => y.buoc === 'dv').map(y => y.nguoi).filter((v, i, a) => a.indexOf(v) === i).join(', ') || d.x.goc_tv || ''; }
       // tổng hợp
       const cong = (m, k, v) => { if (!k) k = '(không qua tele)'; m.set(k, (m.get(k) || 0) + v); };
       const dtTele = new Map(), dtTv = new Map(), dtDd = new Map(), dtCtv = new Map();

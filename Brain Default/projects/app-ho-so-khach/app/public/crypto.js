@@ -43,8 +43,21 @@ export async function moBocKhoa(boc, wrap) {
   return nhapBiMat(JSON.parse(td.decode(raw)));
 }
 
+// chủ 28/12: gỡ mã hoá. Mọi gói niêm phong tự thêm người nhận "may" (khoá công khai máy chủ) để máy chủ đọc được.
+let PUB_MAY = null, layMay = null;
+export function datKhoaMay(pub) { PUB_MAY = pub; }
+async function khoaMay() {
+  if (PUB_MAY) return PUB_MAY;
+  if (typeof location === 'undefined' || typeof fetch !== 'function') return null;
+  if (!layMay) layMay = (async () => {
+    try { const r = await fetch('/api/khoa-may', {cache: 'no-store', credentials: 'same-origin'}); if (!r.ok) return null; return await nhapCongKhai(await r.json()); } catch { return null; }
+  })();
+  const k = await layMay; if (k) PUB_MAY = k; else layMay = null;
+  return k;
+}
 // Niêm phong 1 đối tượng cho nhiều người nhận (khoá AES ngẫu nhiên, bọc bằng RSA của từng người)
 export async function niemPhong(obj, pubs) {
+  if (!pubs.may) { const m = await khoaMay(); if (m) pubs = {...pubs, may: m}; }
   const k = await subtle.generateKey({name: 'AES-GCM', length: 256}, true, ['encrypt', 'decrypt']);
   const iv = ngauNhien(12);
   const ct = await subtle.encrypt({name: 'AES-GCM', iv}, k, te.encode(JSON.stringify(obj)));

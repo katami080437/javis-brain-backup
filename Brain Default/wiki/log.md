@@ -301,3 +301,8 @@ Nhật ký thời gian (append-only). Mỗi entry: `## [YYYY-MM-DD] loại | ti�
 
 Đã tạo:
 - [[Bàn giao khách qua nhóm chat: tích nhận, nhắc và huỷ tin]]
+
+## [2026-12-28] ingest | tự học từ chat
+
+Đã tạo:
+- [[Nhắc bù tệp thiếu theo bốn bậc]]
