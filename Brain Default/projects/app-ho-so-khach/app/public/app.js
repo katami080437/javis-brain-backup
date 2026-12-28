@@ -141,10 +141,31 @@ async function khoiDong() {
   }
   // nút ngắt Telegram chỉ hiện khi chủ đã mở khoá dữ liệu bằng mật khẩu (khoá lại sau 15 phút là ẩn)
   if (me.role === 'chu' && S.privChu) $ai.prepend(nutNgatTg());
-  ({chu: manChu, hcns: () => khungThe([['Nhân sự', manNs], ['Hành chính', manHc], ['Hướng dẫn', () => HD.ve(h, 'hcns')], tabCuoi()]), tele: manTele, letan: manLeTan, ketoan: manKeToan, bacsi: manBacSi, quanly: manQuanLy, cskh: () => { if (!me.bg_token) return man(card(loi('Tài khoản CSKH chưa gắn form, báo chủ tạo lại.'))); location.replace(`/bg/${me.bg_token}#${hashCs(S.csK)}`); }, lead: () => khungThe([['Báo cáo', manBaoCao], ['Hướng dẫn', () => HD.ve(h, 'lead')], ['Mật khẩu', () => manDoiMatKhau(false)]]), kho: () => khungThe([['Kho', () => manKho()], ['Nhà cung cấp', () => manKho('ncc')], ['Bảo hành', () => manKho('bh_tb')], ['Hướng dẫn', () => HD.ve(h, 'kho')], tabCuoi()])})[me.role]();
+  ({chu: manChu, hcns: () => khungThe([['Nhân sự', manNs], ['Hành chính', manHc], ...(me.tp_kho ? [['Kho', () => manKho()], ['Nhà cung cấp', () => manKho('ncc')], ['Bảo hành', () => manKho('bh_tb')]] : []), ['Thông báo', manThongBao], ['Hướng dẫn', () => HD.ve(h, me.tp_kho ? ['hcns', 'kho'] : 'hcns')], tabCuoi()]), tele: manTele, letan: manLeTan, ketoan: manKeToan, bacsi: manBacSi, quanly: manQuanLy, cskh: () => { if (!me.bg_token) return man(card(loi('Tài khoản CSKH chưa gắn form, báo chủ tạo lại.'))); location.replace(`/bg/${me.bg_token}#${hashCs(S.csK)}`); }, lead: () => khungThe([['Báo cáo', manBaoCao], ['Hướng dẫn', () => HD.ve(h, 'lead')], ['Mật khẩu', () => manDoiMatKhau(false)]]), kho: () => khungThe([['Kho', () => manKho()], ['Nhà cung cấp', () => manKho('ncc')], ['Bảo hành', () => manKho('bh_tb')], ['Hướng dẫn', () => HD.ve(h, 'kho')], tabCuoi()])})[me.role]();
 }
 // tài khoản form không có mật khẩu: tab cuối là quay lại Đề xuất trên form
-const tabCuoi = () => S.me?.form ? ['Đề xuất', () => { const u = sessionStorage.getItem('form_url'); if (u) location.href = u.replace('#', '?dx=1#'); return card(h('p', {text: u ? 'Đang mở Đề xuất...' : 'Mở lại link form để vào Đề xuất.'})); }] : ['Mật khẩu', () => manDoiMatKhau(false)];
+// chủ 28/12: kho, HCNS chỉ thấy FORM. Tab Đề xuất nhúng ngay trong trang, không chuyển trang
+const khungDx = () => {
+  const u = sessionStorage.getItem('form_url');
+  if (!u) return card(h('p', {text: 'Mở lại form từ bot Telegram để gửi đề xuất.'}));
+  const f = h('iframe', {src: u.replace('#', '?dx=1&nhung=1#'), title: 'Đề xuất', style: 'width:100%;border:0;display:block;min-height:70vh;background:transparent'});
+  const co = () => { try { const d = f.contentDocument; if (d?.documentElement) f.style.height = Math.max(400, d.documentElement.scrollHeight) + 'px'; } catch {} };
+  f.addEventListener('load', () => { co(); try { new ResizeObserver(co).observe(f.contentDocument.body); } catch { setInterval(co, 1000); } });
+  return f;
+};
+// chủ 28/12: soát form kho/HCNS hiện đủ các tab như nhân sự thấy (Đề xuất chỉ xem; các tab khác mở bằng quyền chủ)
+function soatFormApp(l, hash) {
+  const tp = l.vai === 'hcns' && !!l.lead, tieu = tp ? 'Trưởng phòng HCNS' : l.vai === 'hcns' ? 'Phòng HCNS' : 'Kho';
+  const dx = () => { const f = h('iframe', {src: `/bg/${l.token}?soat=1&nhung=1#${hash}`, title: 'Đề xuất', style: 'width:100%;border:0;display:block;min-height:70vh;background:transparent'});
+    const co = () => { try { const d = f.contentDocument; if (d?.documentElement) f.style.height = Math.max(400, d.documentElement.scrollHeight) + 'px'; } catch {} };
+    f.addEventListener('load', () => { co(); try { new ResizeObserver(co).observe(f.contentDocument.body); } catch { setInterval(co, 1000); } }); return f; };
+  const bao = nd => () => { const x = nd(); const dau = card(h('p', {class: 'err', style: 'background:#fff8e1;color:#8a5a00;border-color:#f0d58a', text: `Đang soát form "${l.ten}" (${tieu}): đúng các tab nhân sự này thấy. Tab Đề xuất chỉ xem; các tab khác đang mở bằng quyền của anh nên vẫn sửa được, cẩn thận khi bấm.`}),
+    h('button', {type: 'button', class: 'btn small sec', text: '← Thoát soát', onclick: () => (S.me?.role === 'quanly' ? manQuanLy : manChu)()})); return x instanceof Promise ? x.then(y => [dau, ...[y].flat()]) : [dau, ...[x].flat()]; };
+  const tabs = [['Đề xuất', dx], ...(l.vai === 'hcns' ? [['Nhân sự', manNs], ['Hành chính', manHc]] : []), ...(tp || l.vai === 'kho' ? [['Kho', () => manKho()], ['Nhà cung cấp', () => manKho('ncc')], ['Bảo hành', () => manKho('bh_tb')]] : []),
+    ...(l.vai === 'hcns' ? [['Thông báo', manThongBao]] : []), ['Hướng dẫn', () => HD.ve(h, tp ? ['hcns', 'kho'] : l.vai)]];
+  khungThe(tabs.map(([t, f]) => [t, bao(f)]));
+}
+const tabCuoi = () => S.me?.form ? ['Đề xuất', khungDx] : ['Mật khẩu', () => manDoiMatKhau(false)];
 async function moKhoaCaNhan(k) {
   try {
     if (S.me.role === 'chu') {
@@ -408,10 +429,13 @@ async function manBatOtpMa() {
 }
 
 // ---------- khung có thẻ ----------
-const ICON_TAB = {'Tra cứu': '🔎', 'Chờ ghép': '🧩', 'Nạp dữ liệu': '📥', 'Theo ngày': '📅', 'Ngày': '📅', 'Số tổng': '📊', 'Chấm ghi âm': '🎙️', 'Bàn giao': '🤝',
+const ICON_TAB = {'Thông báo': '📢', 'Tra cứu': '🔎', 'Chờ ghép': '🧩', 'Nạp dữ liệu': '📥', 'Theo ngày': '📅', 'Ngày': '📅', 'Số tổng': '📊', 'Chấm ghi âm': '🎙️', 'Bàn giao': '🤝',
   'Kho': '📦', 'Đề xuất': '📝', 'Phiếu kho': '🧾', 'Thu chi': '💰', 'Cài đặt': '⚙️', 'Báo cáo': '📊', 'Dịch vụ': '💉', 'Ghi hồ sơ': '📝', 'Khách đến': '🚶', 'Lịch hẹn': '🗓️', 'Mã KH': '🏷️',
   'Mật khẩu': '🔑', 'Nhà cung cấp': '🚚', 'Bảo hành': '🛠️', 'Hướng dẫn': '📘', 'Nhân sự': '👥', 'HCNS': '🗂️', 'Hành chính': '🏢', 'Tài khoản': '🔐', 'Nhắc việc': '⏰', 'Cảnh báo': '🚨', 'Nhật ký': '📜', 'Số tiền': '💵', 'Thu tiền': '💳', 'Tiền khách của tôi': '💵', 'Người dùng': '👤'};
 function khungThe(tabs) {
+  if (S.me?.form) { const i = tabs.findIndex(t => t[0] === 'Đề xuất'); if (i > 0) tabs = [tabs[i], ...tabs.slice(0, i), ...tabs.slice(i + 1)];
+    const tieu = S.me.tp_kho ? 'Trưởng phòng HCNS' : S.me.role === 'hcns' ? 'Phòng HCNS' : 'Kho'; document.title = tieu;
+    const h1 = document.querySelector('header h1'); if (h1) h1.textContent = tieu; $ai.replaceChildren(h('span', {text: S.me.ten_hien || ''})); }
   let hien = sessionStorage.getItem('dx_mo') && ['chu', 'quanly'].includes(S.me?.role) ? Math.max(0, tabs.findIndex(t => t[0] === 'Đề xuất')) : 0;
   const chon = i => { hien = i; document.querySelector('.menu-phu')?.remove(); if (S.me?.role !== 'ketoan') document.body.classList.remove('rong'); ve(); scrollTo(0, 0); };
   const o = (t, i) => h('button', {type: 'button', class: i === hien ? 'on' : '', onclick: () => chon(i)},
@@ -424,7 +448,7 @@ function khungThe(tabs) {
   };
   const ve = () => {
     $nav.replaceChildren(...tabs.map(o), tabs.length > 4 ? h('button', {type: 'button', class: 'tat-ca', onclick: moTatCa}, h('span', {class: 'ic', text: '☰'}), h('span', {class: 'nh', text: 'Tất cả'})) : '');
-    $nav.querySelector('.on')?.scrollIntoView({inline: 'center', block: 'nearest'});
+    if (hien === 0) $nav.scrollLeft = 0; else $nav.querySelector('.on')?.scrollIntoView({inline: 'center', block: 'nearest'});
     const nd = tabs[hien][1]();
     if (nd instanceof Promise) { man(card('Đang tải...')); nd.then(x => x && man(...[x].flat())).catch(e => man(card(loi(e.message)))); }
     else man(...[nd].flat());
@@ -586,7 +610,7 @@ function manTienTele() {
   return [card(f), card(kq)];
 }
 function manLeTan() { khungThe([['Khách đến', manNhanVien('letan')], ['Phiếu kho', manPhieuKho], ['Hướng dẫn', () => HD.ve(h, ['letan', 'bg_letan', 'dx'])]]); }
-function manKeToan() { document.body.classList.add('rong'); khungThe([['Đối chiếu', manDoiChieu], ['Công nợ', manCongNo], ['Hướng dẫn', () => HD.ve(h, 'ketoan')], ['Mật khẩu', () => manDoiMatKhau(false)]]); }
+function manKeToan() { document.body.classList.add('rong'); khungThe([['Đối chiếu', manDoiChieu], ['Công nợ', manCongNo], ...(Date.now() < Date.parse('2027-01-01T00:00:00+07:00') ? [['Tính lương', () => taoKeToan(KT_U()).manLuong()]] : []), ['Hướng dẫn', () => HD.ve(h, 'ketoan')], ['Mật khẩu', () => manDoiMatKhau(false)]]); }
 // ---------- Kế toán: danh sách khách còn nợ / đã ghi tiền nhưng chưa có bill ----------
 const KT_U = () => ({h, card, loi, nutGui, truong, nhap, chuanMa, khongDauVN, gioPhut, kid: S.kt?.kid,
   doiKhoa: 'Nhờ chủ vào tab Người dùng bấm Đặt lại mật khẩu cho tài khoản này để cấp khoá mới.',
@@ -647,10 +671,10 @@ function manTraCuu() {
 
 // ---------- CHỦ ----------
 function manQuanLy() {
-  khungThe([['Tra cứu', manTraKhach], ['Báo cáo', manBaoCao], ['Chấm ghi âm', manChamGhiAm], ['Thu chi', manThuChi], ['Đề xuất', manDeXuat], ['Bàn giao', manBanGiao], ['Kho', () => manKho()], ['Nhà cung cấp', () => manKho('ncc')], ['Bảo hành', () => manKho('bh_tb')], ['Nhân sự', manNs], ['Hành chính', manHc], ['Nhắc việc', manNhac], ['Hướng dẫn', () => HD.ve(h, HD.TAT_CA())], ['Mật khẩu', () => manDoiMatKhau(false)]]);
+  khungThe([['Tra cứu', manTraKhach], ['Báo cáo', manBaoCao], ['Chấm ghi âm', manChamGhiAm], ['Thu chi', manThuChi], ['Đề xuất', manDeXuat], ['Bàn giao', manBanGiao], ['Kho', () => manKho()], ['Nhà cung cấp', () => manKho('ncc')], ['Bảo hành', () => manKho('bh_tb')], ['Nhân sự', manNs], ['Hành chính', manHc], ['Thông báo', manThongBao], ['Nhắc việc', manNhac], ['Hướng dẫn', () => HD.ve(h, HD.TAT_CA())], ['Mật khẩu', () => manDoiMatKhau(false)]]);
 }
 function manChu() {
-  khungThe([['Tra cứu', manTraKhach], ['Chờ ghép', manChoGhep], ['Nạp dữ liệu', manNapDuLieu], ['Theo ngày', manHoSo], ['Báo cáo', manBaoCao], ['Số tổng', manSoTong], ['Chấm ghi âm', manChamGhiAm], ['Thu chi', manThuChi], ['Đề xuất', manDeXuat], ['Bàn giao', manBanGiao], ['Kho', () => manKho()], ['Nhà cung cấp', () => manKho('ncc')], ['Bảo hành', () => manKho('bh_tb')], ['Nhân sự', manNs], ['Hành chính', manHc], ['Nhắc việc', manNhac], ['Cảnh báo', manCanhBao], ['Nhật ký', manNhatKy], ['Tài khoản', manNhanSu], ['Cài đặt', manCaiDatChu], ['Hướng dẫn', () => HD.ve(h, HD.TAT_CA())]]);
+  khungThe([['Tra cứu', manTraKhach], ['Chờ ghép', manChoGhep], ['Nạp dữ liệu', manNapDuLieu], ['Theo ngày', manHoSo], ['Báo cáo', manBaoCao], ['Số tổng', manSoTong], ['Chấm ghi âm', manChamGhiAm], ['Thu chi', manThuChi], ['Đề xuất', manDeXuat], ['Bàn giao', manBanGiao], ['Kho', () => manKho()], ['Nhà cung cấp', () => manKho('ncc')], ['Bảo hành', () => manKho('bh_tb')], ['Nhân sự', manNs], ['Hành chính', manHc], ['Thông báo', manThongBao], ['Nhắc việc', manNhac], ['Cảnh báo', manCanhBao], ['Nhật ký', manNhatKy], ['Tài khoản', manNhanSu], ['Cài đặt', manCaiDatChu], ['Hướng dẫn', () => HD.ve(h, HD.TAT_CA())]]);
 }
 function oKhoang(tu = dauThang(), den = homNay()) {
   return h('div', {class: 'row'}, h('div', {}, truong('Từ ngày', nhap('tu', {type: 'date', value: tu}))), h('div', {}, truong('Đến ngày', nhap('den', {type: 'date', value: den}))));
@@ -1548,7 +1572,7 @@ function manThuChi() {
     S.me.role === 'chu' ? card(oNapThuChi()) : null].filter(Boolean);
 }
 // ---------- ảnh đại diện vật tư: ảnh nhỏ đầu dòng, bấm phóng to; kho/chủ/quản lý thêm, đổi, xoá ----------
-const coSuaAnhVt = () => ['chu', 'quanly', 'kho'].includes(S.me?.role);
+const coSuaAnhVt = () => ['chu', 'quanly', 'kho'].includes(S.me?.role) || !!S.me?.tp_kho;
 async function thuNhoAnh(file, max, cl) {
   const bmp = await createImageBitmap(file), tl = Math.min(1, max / Math.max(bmp.width, bmp.height)), cv = document.createElement('canvas');
   cv.width = Math.round(bmp.width * tl); cv.height = Math.round(bmp.height * tl);
@@ -1991,17 +2015,18 @@ async function manBanGiao() {
       h('p', {class: 'sub', text: 'Tin bot trong các nhóm chỉ giữ trong ngày: qua 0h bot tự xoá hết tin của ngày hôm trước.'}),
       h('p', {class: 'sub', text: 'Tele mở link tele để bàn giao khách. Lễ tân mở link lễ tân khi khách tới: chọn khách tele, chụp CCCD, thu phí. Tư vấn mở link dịch vụ, chọn khách trong danh sách tele của ngày rồi điền phần dịch vụ. Nhân viên chỉ thấy danh sách trong ngày làm việc (từ 19h sang hôm sau), không thấy hồ sơ cũ.'}),
       dl.link.length ? (() => { const dongLink = l => h('div', {class: 'kho-cho kho-dong' + (l.thu_hoi ? ' kho-huy' : '')},
-        h('b', {text: l.ten}), l.lead ? [' ', h('span', {class: 'dg dg-xanh', text: l.vai === 'tele' ? 'Lead · team ' + (l.team || '?') : 'Lead tư vấn'})] : null, l.ctv ? [' ', h('span', {class: 'dg dg-xanh', text: 'Tele CTV'})] : null, l.c2c ? [' ', h('span', {class: 'dg dg-xanh', text: '📞 Tổng đài'})] : null, h('span', {class: 'muted', text: ` · ${TEN_VAI[l.vai]}${l.nguoi ? ' · riêng' : ' · dùng chung'}${l.tg ? ' · Telegram: ' + (l.tg_ten || 'đã gắn') : ''} · ${l.luot} lượt${l.gui_cuoi ? ' · gửi cuối ' + gio(l.gui_cuoi) : ''}${l.thu_hoi ? ' · ĐÃ THU HỒI' : ''}`}),
+        h('b', {text: l.ten}), l.lead ? [' ', h('span', {class: 'dg dg-xanh', text: l.vai === 'tele' ? 'Lead · team ' + (l.team || '?') : l.vai === 'hcns' ? 'Trưởng phòng (HCNS + Kho)' : 'Lead ' + (TEN_VAI[l.vai] || '').toLowerCase()})] : null, l.ctv ? [' ', h('span', {class: 'dg dg-xanh', text: 'Tele CTV'})] : null, l.c2c ? [' ', h('span', {class: 'dg dg-xanh', text: '📞 Tổng đài'})] : null, h('span', {class: 'muted', text: ` · ${TEN_VAI[l.vai]}${l.nguoi ? ' · riêng' : ' · dùng chung'}${l.tg ? ' · Telegram: ' + (l.tg_ten || 'đã gắn') : ''} · ${l.luot} lượt${l.gui_cuoi ? ' · gửi cuối ' + gio(l.gui_cuoi) : ''}${l.thu_hoi ? ' · ĐÃ THU HỒI' : ''}`}),
         l.thu_hoi || !l.nguoi ? null : h('input', {class: 'bg-link', readOnly: true, value: lienKet(l.token, l.vai), onclick: e => e.target.select()}),
         l.thu_hoi ? null : h('div', {class: 'row'},
           h('button', {type: 'button', class: 'btn small', text: 'Chép link', onclick: () => chep(l.token, l.vai)}),
-          h('button', {type: 'button', class: 'btn small sec', text: 'Soát form', title: 'Mở form của người này để kiểm tra (chỉ xem)', onclick: () => window.open(`/bg/${l.token}?soat=1#${dl.khoa.kid}.${K.raw}`, '_blank')}),
+          h('button', {type: 'button', class: 'btn small sec', text: 'Soát form', title: 'Mở form của người này để kiểm tra (chỉ xem)', onclick: () => ['kho', 'hcns'].includes(l.vai) ? soatFormApp(l, `${dl.khoa.kid}.${K.raw}`) : window.open(`/bg/${l.token}?soat=1#${dl.khoa.kid}.${K.raw}`, '_blank')}),
           l.tg ? h('button', {type: 'button', class: 'btn small sec', text: 'Gỡ Telegram', onclick: async () => {
             if (!confirm(`Gỡ Telegram khỏi link "${l.ten}"? Người đó phải xin duyệt lại.`)) return;
             try { await api('POST', '/api/bg-ql/tg-go', {token: l.token}); tai(); } catch (e) { alert(e.message); } }}) : null,
-          ['tele', 'dv', 'dd', 'le_tan'].includes(l.vai) ? h('button', {type: 'button', class: 'btn small sec', text: l.lead ? 'Bỏ Lead' : 'Đặt làm Lead', onclick: async () => {
+          ['tele', 'dv', 'dd', 'le_tan', 'hcns'].includes(l.vai) ? h('button', {type: 'button', class: 'btn small sec', text: l.vai === 'hcns' ? (l.lead ? 'Bỏ Trưởng phòng' : 'Đặt làm Trưởng phòng (HCNS + Kho)') : l.lead ? 'Bỏ Lead' : 'Đặt làm Lead', onclick: async () => {
             let team = null;
             if (!l.lead && l.vai === 'tele') { team = prompt(`Lead team nào? Ghi đúng tên team như cột Team trong KPI tháng (vd Thơm). Link "${l.ten}" sẽ có thêm tab Báo cáo của team này.`, l.team || ''); if (team === null) return; }
+            else if (!l.lead && l.vai === 'hcns') { if (!confirm(`Đặt "${l.ten}" làm Trưởng phòng HCNS? Bấm "Mở app HCNS" trên form sẽ có thêm tab Kho, Nhà cung cấp, Bảo hành với đủ quyền của Kho (nhập, xuất, duyệt phiếu, kiểm kê).`)) return; }
             else if (!l.lead && !confirm(`Đặt "${l.ten}" làm Lead ${TEN_VAI[l.vai] || ''}? Link này sẽ có thêm tab "Nhân sự thiếu hồ sơ"${l.vai === 'dv' ? ' và tab "Khách hôm nay"' : ''}${l.vai === 'dd' ? ' và xem được thông tin chốt của mọi điều dưỡng' : ''}.`)) return;
             try { await api('POST', '/api/bg-ql/link/lead', {token: l.token, lead: !l.lead, team}); tai(); } catch (e) { alert(e.message); } }}) : null,
           l.vai === 'tele' ? h('button', {type: 'button', class: 'btn small sec', text: l.ctv ? 'Chuyển về Telesale' : 'Chuyển sang CTV', title: 'Tele cộng tác viên: form có thêm tab Doanh thu của tôi, chỉ tính tiền dịch vụ tư vấn', onclick: async () => {
@@ -2149,8 +2174,9 @@ async function manBanGiao() {
       const oT = h('input', {type: 'text', value: x.ten || '', placeholder: 'vd Phiếu cam kết thủ thuật'});
       const oV = h('select', {}, h('option', {value: '', text: '- Bộ phận -'}), Object.entries(TEN_BP).map(([v, t]) => h('option', {value: v, text: t, selected: x.vai === v})));
       const oB = h('input', {type: 'checkbox', checked: x.id ? !!x.bat : true});
-      const tr = h('tr', {}, h('td', {}, oT), h('td', {}, oV), h('td', {}, h('label', {}, oB, ' Bắt buộc')), h('td', {}, h('button', {type: 'button', class: 'btn phu', text: 'Xoá', onclick: () => tr.remove()})));
-      tr.lay = () => ({id: x.id, ten: oT.value.trim(), vai: oV.value, bat: oB.checked});
+      const oL = h('input', {type: 'checkbox', checked: x.ls != null ? !!x.ls : /^anh\b|lam sang/.test(String(x.ten || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase())});
+      const tr = h('tr', {}, h('td', {}, oT), h('td', {}, oV), h('td', {}, h('label', {}, oB, ' Bắt buộc'), h('br'), h('label', {title: 'CSKH xem được ảnh này cho khách mình đã nhận chăm'}, oL, ' Ảnh lâm sàng (CSKH xem)')), h('td', {}, h('button', {type: 'button', class: 'btn phu', text: 'Xoá', onclick: () => tr.remove()})));
+      tr.lay = () => ({id: x.id, ten: oT.value.trim(), vai: oV.value, bat: oB.checked, ls: oL.checked});
       hangKy.append(tr);
     };
     (dl.phieu_ky || []).forEach(motKy); if (!(dl.phieu_ky || []).length) motKy();
@@ -2463,7 +2489,7 @@ function manKho(chiTab) {
   document.body.classList.add('rong');
   const nav = h('div', {class: 'kho-nav'}), noi = h('div', {});
   let tab = chiTab || 'ton', tom = null, dsVt = [];
-  const laKho = S.me?.role === 'kho';
+  const laKho = S.me?.role === 'kho' || !!S.me?.tp_kho;
   const TABS = laKho ? [['ton', 'Tồn kho'], ['nhap', 'Nhập kho'], ['xuat', 'Xuất kho'], ['mini', 'Kho mini lễ tân'], ['de_xuat', 'Phiếu đề xuất'], ['kiem_ke', 'Kiểm kê'], ['canh', 'Cảnh báo hết hàng'], ['danh_muc', 'Danh mục']] : [['ton', 'Tồn kho'], ['mini', 'Kho mini lễ tân'], ['de_xuat', 'Phiếu đề xuất'], ['xu_ly', 'Cần xử lý'], ['tin', 'Tin nhóm kho'], ['nhap', 'Nhập kho (hoá đơn)'], ['phieu', 'Phiếu tay'], ['kiem_ke', 'Kiểm kê'], ['cong', 'Bảng công'], ['mau', 'Mẫu phiếu'], ['danh_muc', 'Danh mục'], ['canh', 'Cảnh báo hết hàng']];
   const veNav = () => nav.replaceChildren(...TABS.map(([k, t]) => {
     const n = !tom ? 0 : k === 'xu_ly' ? tom.cho_ghep + tom.can_nhap : k === 'de_xuat' ? tom.cho_xuat + (tom.cho_duyet || 0) : 0;
@@ -4185,6 +4211,38 @@ const HC_COT = {
   hd: [['Hợp đồng / khoản chi', m => [m.tieu_de, m.data.doi_tac || '']], ['Mỗi kỳ', m => m.data.gia_tri ? nsVnd(m.data.gia_tri) : '']],
   muon: [['Vật mượn', m => [m.tieu_de, m.data.muc_dich || '']], ['Người mượn', m => m.data.nguoi_muon || ''], ['Ngày mượn', m => nsNgay(m.data.ngay_muon)]]};
 
+// Thông báo tổng (chủ 28/12): HCNS / quản lý / chủ soạn ở đây, bot đăng lên nhóm THÔNG BÁO TỔNG
+function manThongBao() {
+  const o = h('textarea', {rows: 8, maxlength: 3500, placeholder: 'Nội dung thông báo gửi toàn công ty...'});
+  const ghim = h('input', {type: 'checkbox'}), kq = h('div', {}), ds = h('div', {});
+  const oTep = h('input', {type: 'file', multiple: true, accept: 'image/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,video/*'});
+  const doc64 = f => new Promise((ok, loiF) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => loiF(new Error('Không đọc được tệp ' + f.name)); r.readAsDataURL(f); });
+  const tg = x => new Date(x).toLocaleString('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'});
+  const nap = () => api('GET', '/api/thong-bao-tong').then(r => ds.replaceChildren(...(r.ds.length ? r.ds.map(x => h('div', {class: 'card'},
+    h('div', {class: 'hint', text: `${tg(x.luc)} · ${x.nguoi}${x.ghim ? ' · đã ghim' : ''}${x.tep_msgs ? ' · ' + JSON.parse(x.tep_msgs).length + ' tệp kèm' : ''}`}), h('div', {style: 'white-space:pre-wrap;margin:6px 0', text: x.text}),
+    h('button', {type: 'button', class: 'btn sec', text: 'Thu hồi tin', onclick: async e => { if (!confirm('Xoá thông báo này khỏi nhóm?')) return; e.target.disabled = true;
+      try { await api('POST', `/api/thong-bao-tong/${x.id}/xoa`); nap(); } catch (z) { e.target.disabled = false; alert(z.message); } }}))) : [h('p', {class: 'hint', text: 'Chưa gửi thông báo nào.'})]))).catch(e => ds.replaceChildren(loi(e.message)));
+  const gui = h('button', {type: 'button', class: 'btn', text: 'Gửi lên nhóm THÔNG BÁO TỔNG', onclick: async () => {
+    if (o.value.trim().length < 3) return kq.replaceChildren(loi('Nhập nội dung thông báo'));
+    if (!confirm('Bot sẽ đăng thông báo này lên nhóm THÔNG BÁO TỔNG. Gửi?')) return;
+    gui.disabled = true; kq.replaceChildren();
+    try {
+      const fs = [...oTep.files];
+      if (fs.length > 10) throw new Error('Tối đa 10 tệp mỗi thông báo');
+      if (fs.some(f => f.size > 20e6)) throw new Error('Mỗi tệp tối đa 20 MB');
+      const tep = []; for (const f of fs) tep.push({ten: f.name, kieu: f.type, du_lieu: await doc64(f)});
+      const r = await api('POST', '/api/thong-bao-tong', {text: o.value, ghim: ghim.checked, tep});
+      o.value = ''; ghim.checked = false; oTep.value = '';
+      kq.replaceChildren(r.loi_tep ? loi(r.loi_tep) : h('div', {class: 'hint', text: `✅ Bot đã đăng lên nhóm${r.so_tep ? ' kèm ' + r.so_tep + ' tệp' : ''}.`})); nap();
+    }
+    catch (e) { kq.replaceChildren(loi(e.message)); } finally { gui.disabled = false; }
+  }});
+  nap();
+  return [card(h('h2', {text: 'Gửi thông báo toàn công ty'}), h('p', {class: 'hint', text: 'Bot đăng nguyên văn lên nhóm THÔNG BÁO TỔNG. Không ghi số điện thoại, tiền hay thông tin khách vào đây.'}),
+    o, truong('Ảnh / tệp đính kèm (không bắt buộc, tối đa 10 tệp)', oTep, 'Ảnh gửi dạng album ngay dưới thông báo; PDF, Word, Excel gửi dạng tệp.'),
+    h('label', {style: 'display:flex;gap:8px;align-items:center;margin:8px 0'}, ghim, 'Ghim lên đầu nhóm'), gui, kq),
+    card(h('h2', {text: 'Đã gửi gần đây'}), ds)];
+}
 function manHc() {
   document.body.classList.add('rong');
   const nav = h('div', {class: 'kho-nav'}), noi = h('div', {});

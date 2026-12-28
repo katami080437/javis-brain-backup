@@ -40,6 +40,7 @@ export async function moKeToan({GOC, thanhTab, $, h, api, K, KID, dl, HDN}) {
   $.replaceChildren(h('div', {class: 'the dau'}, h('h1', {text: 'Kế toán'}), h('div', {class: 'm', text: dl.nguoi || dl.ten})), goc);
   $.hidden = false;
   const TAB = [['dc', 'Đối chiếu', 'Doanh thu theo ngày', () => M.manDoiChieu()], ['cn', 'Công nợ', 'Khách còn nợ, thiếu bill', () => M.manCongNo()],
+    ...(Date.now() < Date.parse('2027-01-01T00:00:00+07:00') ? [['luong', 'Tính lương', 'Khách đã làm cả tháng (tạm)', () => M.manLuong()]] : []),
     ['dx', 'Đề xuất', 'Thu chi, công việc', () => { if (!dxEl) { dxEl = h('div', {}); import('./bg-dx.js').then(m => m.moDeXuat({el: dxEl, h, api, K, KID, dl})).catch(e => dxEl.replaceChildren(loi(e.message))); } return dxEl; }],
     ['hd', 'Hướng dẫn', 'Cách dùng', () => HDN.ve(h, 'ketoan')]];
   let dxEl = null;

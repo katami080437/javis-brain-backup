@@ -56,7 +56,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, CDC
 - [x] Vệ sinh trong kỳ kinh nguyệt -> ve-sinh-trong-ky-kinh-nguyet
 - [x] Vệ sinh trước và sau quan hệ -> ve-sinh-truoc-va-sau-quan-he
 - [x] Tẩy lông vùng kín an toàn -> tay-long-vung-kin-an-toan
-- [ ] Ăn uống tốt cho sức khoẻ vùng kín
+- [x] Ăn uống tốt cho sức khoẻ vùng kín -> an-uong-tot-cho-suc-khoe-vung-kin
 - [ ] Khám phụ khoa định kỳ: bao lâu một lần, khám những gì
 - [ ] Khám phụ khoa lần đầu: cần chuẩn bị gì
 - [ ] Tầm soát ung thư cổ tử cung: Pap và HPV

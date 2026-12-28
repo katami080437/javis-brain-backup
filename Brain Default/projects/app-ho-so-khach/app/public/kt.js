@@ -17,15 +17,15 @@ export function taoKeToan(U) {
     const chip = h('div', {class: 'kho-nav'});
     const ve = () => {
       const q = khongDauVN(oTim.value.trim());
-      const hien = ds.filter(d => (loc === 'all' || d.tt === loc || (loc === 'qua' && d.qua)) && (!q || khongDauVN(`${d.ma} ${d.ten} ${d.nguoi} ${d.tele}`).includes(q)));
+      const hien = ds.filter(d => (loc === 'all' || d.tt === loc || (loc === 'qua' && d.qua)) && (!q || khongDauVN(`${d.ma} ${d.ten} ${d.cccd || ''} ${d.nguoi} ${d.tele}`).includes(q)));
       const dem = k => ds.filter(d => k === 'all' || d.tt === k || (k === 'qua' && d.qua)).length;
       chip.replaceChildren(...[['all', 'Tất cả'], ['no', 'Còn nợ'], ['qua', 'Quá hẹn thu'], ['bill', 'Chưa có bill']].map(([k, t]) => h('button', {type: 'button', class: 'btn small ' + (k === loc ? '' : 'sec'), text: `${t} (${dem(k)})`, onclick: () => { loc = k; ve(); }})));
       const tong = hien.reduce((a, d) => a + d.no, 0);
       kq.replaceChildren(
         h('div', {class: 'tot'}, h('div', {}, h('span', {class: 'muted', text: 'Số khoản'}), h('b', {text: String(hien.length)})), h('div', {}, h('span', {class: 'muted', text: 'Tổng còn phải thu'}), h('b', {text: vnd(tong) + ' đ'}))),
         hien.length ? h('div', {class: 'bang-cuon'}, h('table', {class: 'bang-kh'},
-          h('thead', {}, h('tr', {}, ['Mã KH', 'Tên khách', 'Ngày phiếu', 'Khoản', 'Người thu', 'Tele', 'Tổng tiền', 'Đã thu', 'Cọc', 'Còn phải thu', 'Hẹn thu', 'Trạng thái'].map(t => h('th', {text: t})))),
-          h('tbody', {}, hien.map(d => h('tr', {}, h('td', {text: d.ma}), h('td', {text: d.ten || '-'}), h('td', {text: ngayD(d.x.ngay)}), h('td', {text: d.loai}), h('td', {text: d.nguoi}), h('td', {text: d.tele || ''}),
+          h('thead', {}, h('tr', {}, ['Mã KH', 'Tên khách', 'Tên trên CCCD', 'Ngày phiếu', 'Khoản', 'Người thu', 'Tele', 'Tổng tiền', 'Đã thu', 'Cọc', 'Còn phải thu', 'Hẹn thu', 'Trạng thái'].map(t => h('th', {text: t})))),
+          h('tbody', {}, hien.map(d => h('tr', {}, h('td', {text: d.ma}), h('td', {text: d.ten || '-'}), h('td', {text: d.cccd || '-'}), h('td', {text: ngayD(d.x.ngay)}), h('td', {text: d.loai}), h('td', {text: d.nguoi}), h('td', {text: d.tele || ''}),
             h('td', {class: 'so', text: vnd(d.tong)}), h('td', {class: 'so', text: d.daThu ? vnd(d.daThu) : '-'}), h('td', {class: 'so', text: d.coc ? vnd(d.coc) : '-'}), h('td', {class: 'so err', text: vnd(d.no)}),
             h('td', {class: d.qua ? 'err' : '', text: d.hen ? ngayD(d.hen) + (d.qua ? ' (quá hẹn)' : '') : '-'}), h('td', {text: d.tt === 'no' ? 'Còn nợ' : 'Đã ghi tiền, chưa có bill'}))),
             h('tr', {style: 'font-weight:700'}, h('td', {colspan: 9, text: `Tổng (${hien.length} khoản)`}), h('td', {class: 'so err', text: vnd(tong)}), h('td', {}), h('td', {}))))) : h('p', {class: 'muted', text: 'Không có khoản nào.'}));
@@ -38,10 +38,11 @@ export function taoKeToan(U) {
       ds = [];
       for (const x of r.ds) {
         const nd = await giai(x.env_k), thu = await giai(x.da_thu_k), g = await giai(x.cha_env);
+        const cccd = lay1(await giai(x.lt_env), 'ho ten');
         const tong = soT(lay1(nd, 'tong tien')), daThu = soT(lay1(nd, 'da thu')), coc = soT(lay1(nd, 'tien coc'));
         const no = x.con_no ? (soT(lay1(thu || nd, 'con no')) || Math.max(0, tong - daThu - coc)) : x.co_bill ? Math.max(0, tong - daThu - coc) : tong;
         const hen = x.hen_thu || lay1(nd, 'hen ngay thu', 'hen thu');
-        ds.push({x, ma: chuanMa(nd?.ma_kh || g?.ma_kh || '?'), ten: lay1(g, 'ho ten', 'ten khach') || lay1(nd, 'ho ten', 'ten khach'), loai: tenLoai(x), nguoi: x.nguoi, tele: x.cha_buoc === 'tele' ? x.cha_nguoi : '',
+        ds.push({x, ma: chuanMa(nd?.ma_kh || g?.ma_kh || '?'), ten: lay1(g, 'ho ten', 'ten khach') || lay1(nd, 'ho ten', 'ten khach'), cccd, loai: tenLoai(x), nguoi: x.nguoi, tele: x.cha_buoc === 'tele' ? x.cha_nguoi : '',
           tong, daThu, coc, no, hen, tt: x.con_no ? 'no' : 'bill', qua: !!hen && /^\d{4}-\d{2}-\d{2}$/.test(hen) && hen < homNayVN});
       }
       ve();
@@ -67,7 +68,7 @@ export function taoKeToan(U) {
       kq.replaceChildren(card('Đang tải và giải mã...'));
       const dl = await U.get('/ngay?ngay=' + ngay);
       if (dl.kid && dl.kid !== U.kid) return kq.replaceChildren(card(loi('Chủ đã đổi khoá bàn giao. ' + U.doiKhoa)));
-      for (const x of [...dl.ds, ...dl.thu_no]) { x.nd = await giai(x.env_k); x.thu = await giai(x.da_thu_k); }
+      for (const x of [...dl.ds, ...dl.thu_no]) { x.nd = await giai(x.env_k); x.thu = await giai(x.da_thu_k); x.cccd = lay1(await giai(x.lt_env), 'ho ten'); }
       for (const x of dl.hoan) { x.nd = await giai(x.env_k); x.chi = await giai(x.chi_k); }
       const goc = new Map(dl.ds.filter(x => x.buoc === 'tele' || (x.buoc === 'le_tan' && !x.cha_id)).map(x => [x.id, x]));
       // mỗi dòng = 1 phiếu có tiền
@@ -85,7 +86,7 @@ export function taoKeToan(U) {
           hen = x.da_thu_luc ? '' : x.hen_thu || lay1(nd, 'hen ngay thu', 'hen thu'); dvTen = lay1(nd, 'dich vu chot', 'dich vu ban', 'dich vu', 'san pham');
           if (!tong && !daThu && !coc) continue;
         }
-        dong.push({x, loai, ma, ten, tele: g?.buoc === 'tele' ? g.nguoi : '', le_tan: '', nguoi: x.nguoi, dv: dvTen, tong, daThu, coc, ht, no, hen, nd, xn, pp, dvThuan, ctv: laKhCtv(ma)});
+        dong.push({x, loai, ma, ten, cccd: x.cccd, tele: g?.buoc === 'tele' ? g.nguoi : '', le_tan: '', nguoi: x.nguoi, dv: dvTen, tong, daThu, coc, ht, no, hen, nd, xn, pp, dvThuan, ctv: laKhCtv(ma)});
       }
       // điền tên lễ tân / tư vấn của khách vào từng dòng
       const theoGoc = new Map(); for (const x of dl.ds) if (x.cha_id) theoGoc.set(x.cha_id, [...(theoGoc.get(x.cha_id) || []), x]);
@@ -101,7 +102,7 @@ export function taoKeToan(U) {
         if (d.ctv) { if (d.loai !== 'upsale') cong(dtCtv, d.tele, d.dvThuan); } else cong(dtTele, d.tele, d.tong);
         if (d.loai === 'upsale') cong(dtDd, d.nguoi, d.tong); else cong(dtTv, d.nguoi, d.tong);
       }
-      const thuNo = dl.thu_no.map(x => ({x, ma: chuanMa(x.nd?.ma_kh || '?'), ten: lay1(x.nd, 'ho ten', 'ten khach'), ngay: x.ngay, nguoi: x.da_thu_nguoi, tien: soT(lay1(x.thu, 'so tien')), ht: lay1(x.thu, 'hinh thuc')}));
+      const thuNo = dl.thu_no.map(x => ({x, ma: chuanMa(x.nd?.ma_kh || '?'), ten: lay1(x.nd, 'ho ten', 'ten khach'), cccd: x.cccd, ngay: x.ngay, nguoi: x.da_thu_nguoi, tien: soT(lay1(x.thu, 'so tien')), ht: lay1(x.thu, 'hinh thuc')}));
       const hoan = dl.hoan.map(x => ({x, ma: chuanMa(x.nd?.ma_kh || '?'), tt: x.trang_thai, tien: x.trang_thai === 'da_hoan' ? soT(lay1(x.chi, 'da hoan')) : soT(lay1(x.nd, 'so tien hoan', 'xin hoan'))}));
       const da = dong.filter(d => d.x.dc_tt).length, lech = dong.filter(d => d.x.dc_tt === 'lech').length;
       const bangTong = (tieuDe, m) => m.size ? h('div', {}, h('b', {text: tieuDe}), h('table', {class: 'bang-tong'}, h('tbody', {}, [...m].sort((a, b) => b[1] - a[1]).map(([k, v]) => h('tr', {}, h('td', {text: k || '(trống)'}), h('td', {class: 'so', text: vnd(v) + ' đ'})))))) : null;
@@ -123,8 +124,10 @@ export function taoKeToan(U) {
             d.x.dc_tt ? nutGui('Bỏ đánh dấu', () => ghi(''), true) : null, d.x.so_bill ? nutGui(`Xem bill (${d.x.so_bill})`, async () => { if (bill.childNodes.length) return bill.replaceChildren(); await xemBill(d, bill); }, true) : (d.x.co_bill ? null : h('span', {class: 'muted', text: ' chưa có bill'}))), bill);
         ve(); return v;
       };
+      const oCccd = d => h('div', {}, h('span', {class: 'muted', text: 'Tên trên CCCD: '}), d.cccd ? h('b', {text: d.cccd}) : h('span', {class: 'err', text: 'chưa có (lễ tân chưa gửi phiếu)'}));
       const the1 = d => h('div', {class: 'ev ' + (d.x.dc_tt === 'khop' ? 'den' : d.x.dc_tt === 'lech' ? 'hen' : '')},
         h('b', {text: `${d.ma} · ${d.ten || '-'} · ${TEN_LOAI[d.loai]} · ${d.nguoi} ${gioPhut(d.x.luc)}`}),
+        oCccd(d),
         h('div', {class: 'muted', text: [d.tele ? 'Tele ' + d.tele : 'Không qua tele', d.le_tan ? 'Lễ tân ' + d.le_tan : '', d.tu_van ? 'Tư vấn ' + d.tu_van : ''].filter(Boolean).join(' · ')}),
         d.dv ? h('div', {}, h('span', {class: 'muted', text: 'Dịch vụ: '}), d.dv) : null,
         h('div', {text: [`Tổng ${vnd(d.tong)}`, d.daThu ? `Đã thu ${vnd(d.daThu)}` : '', d.coc ? `Cọc ${vnd(d.coc)}` : '', d.ht ? d.ht : '', d.no ? `CÒN NỢ ${vnd(d.no)}${d.hen ? ' hẹn ' + ngayD(d.hen) : ''}` : (d.x.da_thu_luc && d.x.thu_sau ? `Đã thu đủ (${d.x.da_thu_nguoi} ${gioPhut(d.x.da_thu_luc)})` : '')].filter(Boolean).join(' · ')}),
@@ -134,7 +137,7 @@ export function taoKeToan(U) {
       for (const d of dong) {
         const k = d.ma; let r = theoKh.get(k);
         if (!r) theoKh.set(k, r = {ma: d.ma, ten: d.ten, tele: d.tele, le_tan: d.le_tan, tu_van: d.tu_van, phi: 0, coc: 0, dv1: 0, dv2: 0, upsale: 0, san_pham: 0, daThu: 0, no: 0, xn: 0, pp: 0, ctvTinh: 0, ctv: d.ctv, dv: [], ng: {}, ht: []});
-        if (!r.ten && d.ten) r.ten = d.ten;
+        if (!r.ten && d.ten) r.ten = d.ten; if (!r.cccd && d.cccd) r.cccd = d.cccd;
         if (d.loai === 'le_tan') r.phi += d.tong; else r[d.loai] += d.tong;
         r.coc += d.coc; r.daThu += d.daThu; r.no += d.no; r.xn += d.xn || 0; r.pp += d.pp || 0; if (d.ctv && d.loai !== 'upsale') r.ctvTinh += d.dvThuan || 0;
         const themNg = (k, v) => { if (v && d.nguoi && !(r.ng[k] ||= []).includes(d.nguoi)) r.ng[k].push(d.nguoi); };
@@ -143,7 +146,7 @@ export function taoKeToan(U) {
         if (d.dv && d.loai !== 'le_tan') r.dv.push(d.dv);
       }
       const khs = [...theoKh.values()].map(r => ({...r, tong: r.phi + r.dv1 + r.dv2 + r.upsale + r.san_pham}));
-      const COT_KH = [['Mã KH', r => r.ma], ['Tên khách', r => r.ten || ''], ['Tele', r => r.tele || ''],
+      const COT_KH = [['Mã KH', r => r.ma], ['Tên khách', r => r.ten || ''], ['Tên trên CCCD', r => r.cccd || ''], ['Tele', r => r.tele || ''],
         ['Phí lễ tân', r => r.phi, 'phi'], ['Cọc', r => r.coc, 'coc'], ['Tư vấn vòng 1', r => r.dv1, 'dv1'], ['Vòng 2', r => r.dv2, 'dv2'], ['ĐD bán dịch vụ', r => r.upsale, 'upsale'], ['Sản phẩm', r => r.san_pham, 'san_pham'],
         ['Trong đó: xét nghiệm', r => r.xn, 'xn'], ['Trong đó: phụ phí', r => r.pp, 'pp'],
         ['Tổng doanh thu', r => r.tong, 1], ['Tính cho tele CTV', r => r.ctv ? r.ctvTinh : 0, 1], ['Đã thu', r => r.daThu, 'daThu'], ['Hình thức thu', r => r.ht.join(', ')], ['Còn nợ', r => r.no, 1]];
@@ -164,7 +167,7 @@ export function taoKeToan(U) {
           null),
         card(h('h2', {text: 'Bảng theo khách'}), h('p', {class: 'muted', text: 'Mỗi dòng 1 mã khách, tiền bóc theo từng khoản, dưới mỗi số là người thu. Còn nợ tô đỏ.'}), bangKh),
         card(h('h2', {text: 'Từng khoản thu'}), dong.length ? dong.map(the1) : h('p', {class: 'muted', text: 'Chưa có khoản thu nào trong ngày.'})),
-        thuNo.length ? card(h('h2', {text: 'Thu nợ trong ngày (phiếu ngày trước)'}), thuNo.map(t => h('div', {class: 'ev'}, h('b', {text: `${t.ma} · ${t.ten || '-'} · phiếu ${ngayD(t.ngay)}`}), h('div', {text: `Thu ${vnd(t.tien)} đ · ${t.ht || ''} · ${t.nguoi || ''}`}), oDc({x: t.x})))) : null);
+        thuNo.length ? card(h('h2', {text: 'Thu nợ trong ngày (phiếu ngày trước)'}), thuNo.map(t => h('div', {class: 'ev'}, h('b', {text: `${t.ma} · ${t.ten || '-'}${t.cccd && t.cccd !== t.ten ? ' (CCCD: ' + t.cccd + ')' : ''} · phiếu ${ngayD(t.ngay)}`}), h('div', {text: `Thu ${vnd(t.tien)} đ · ${t.ht || ''} · ${t.nguoi || ''}`}), oDc({x: t.x})))) : null);
     };
     const oNgay = nhap('ngay', {type: 'date', value: ngay, onchange: e => { ngay = e.target.value; tai().catch(er => kq.replaceChildren(card(loi(er.message)))); }});
     setTimeout(() => tai().catch(er => kq.replaceChildren(card(loi(er.message)))), 0);
@@ -185,5 +188,84 @@ export function taoKeToan(U) {
     setTimeout(() => dongBo().catch(er => { oDb.textContent = 'Chưa đồng bộ được số tiền phiếu cũ: ' + er.message; }), 500);
     return [oDb, card(h('h2', {text: 'Đối chiếu doanh thu'}), h('p', {class: 'sub', text: 'Số lấy từ form bàn giao của lễ tân, tư vấn, điều dưỡng. Kế toán chỉ đối chiếu với bill và sao kê: bấm Khớp hoặc Lệch từng khoản.'}), truong('Ngày làm việc', oNgay)), kq];
   }
-  return {manCongNo, manDoiChieu};
+
+  // Tính lương tạm (chủ 28/12, tới hết 31/12/2026): mọi khách đã làm trong tháng, ai làm khâu nào, ekip phiếu công, tổng theo người
+  function manLuong() {
+    let thang = new Date(Date.now() + 10 * 60e3).toLocaleDateString('en-CA', {timeZone: 'Asia/Ho_Chi_Minh'}).slice(0, 7);
+    const kq = h('div', {}), giai = U.giai;
+    const lay1 = (nd, ...t) => { for (const x of t) { const v = (nd?.truong || []).find(([n]) => khongDauVN(n).includes(x))?.[1]; if (v) return String(v); } return ''; };
+    const soT = v => Number(String(v || '').replace(/\D/g, '')) || 0, vnd = n => n ? n.toLocaleString('vi-VN') : '0';
+    const ngayD = d => d ? d.split('-').reverse().join('/') : '';
+    const laKhCtv = m => /^(CTV\d|KH[A-Z])/.test(String(m || ''));
+    const TEN_DD = {upsale: 'bán DV', san_pham: 'bán SP', tai_kham: 'tái khám'};
+    const oThang = h('input', {type: 'month', value: thang});
+    const oTim = h('input', {type: 'search', placeholder: 'Tìm tên nhân sự, mã KH, tên khách...'});
+    let khach = [], nguoi = [], le = [];
+    const ve = () => {
+      const q = khongDauVN(oTim.value.trim());
+      const kh = q ? khach.filter(k => khongDauVN(k.tim).includes(q)) : khach, ng = q ? nguoi.filter(n => khongDauVN(n.ten).includes(q)) : nguoi;
+      const td = (t, so) => h('td', so ? {class: 'so', text: t} : {text: t});
+      kq.replaceChildren(
+        card(h('h2', {text: `Tổng theo nhân sự tháng ${thang.split('-').reverse().join('/')}`}), h('p', {class: 'sub', text: 'Đếm số khách mỗi người đã làm theo từng khâu. Doanh thu dịch vụ tính theo tổng tiền phiếu, không gồm tiền sản phẩm (cột riêng).'}),
+          h('div', {class: 'bang-cuon'}, h('table', {class: 'bang-kh bang-luong'},
+            h('thead', {}, h('tr', {}, ...['Nhân sự', 'Tele: khách đến', 'Tele: DT dịch vụ', 'Lễ tân: khách', 'Tư vấn: khách', 'Tư vấn: DT', 'ĐD: phiếu', 'ĐD: DT bán DV', 'ĐD: tiền SP', 'Ekip phiếu công'].map(t => h('th', {text: t})))),
+            h('tbody', {}, ng.map(n => h('tr', {}, td(n.ten), td(n.teleK || '', 1), td(n.teleDt ? vnd(n.teleDt) : '', 1), td(n.lt || '', 1), td(n.tvK || '', 1), td(n.tvDt ? vnd(n.tvDt) : '', 1),
+              td(n.dd || '', 1), td(n.ddDt ? vnd(n.ddDt) : '', 1), td(n.sp ? vnd(n.sp) : '', 1), td(Object.entries(n.ekip).map(([v, c]) => `${v}: ${c}`).join(', ')))))))),
+        card(h('h2', {text: `Từng khách (${kh.length})`}),
+          h('div', {class: 'bang-cuon'}, h('table', {class: 'bang-kh bang-luong'},
+            h('thead', {}, h('tr', {}, ...['Ngày', 'Mã KH', 'Tên (CCCD)', 'Tele', 'Lễ tân', 'Tư vấn', 'Dịch vụ', 'Tiền DV', 'Đã thu', 'Còn nợ', 'Điều dưỡng', 'Tiền SP', 'Ekip phiếu công'].map(t => h('th', {text: t})))),
+            h('tbody', {}, kh.map(k => h('tr', {}, td(ngayD(k.ngay)), td(k.ma), td(k.ten || '-'), td(k.tele + (k.ctv ? ' (CTV)' : '')), td(k.lt), td(k.tv), td(k.dv || (k.tien ? '' : 'Không chốt')),
+              td(k.tien ? vnd(k.tien) : '', 1), td(k.thu ? vnd(k.thu) : '', 1), td(k.no ? vnd(k.no) : '', 1), td(k.dd), td(k.sp ? vnd(k.sp) : '', 1), td(k.ekip))))))),
+        le.length ? card(h('h2', {text: 'Phiếu công chưa ghép được khách trong tháng'}), le.map(c => h('div', {class: 'ev'}, h('b', {text: `${c.so} · ${ngayD(c.ngay)} · ${c.ma || 'không ghi mã'} · ${c.dich_vu}`}), c.cong.map(([v, n]) => `${v}: ${n}`).join(', ')))) : '');
+    };
+    const tai = async () => {
+      kq.replaceChildren(card('Đang tải và giải mã cả tháng, chờ chút...'));
+      let dl; try { dl = await U.get('/thang?thang=' + thang); } catch (e) { return kq.replaceChildren(card(loi(e.message))); }
+      if (dl.kid && dl.kid !== U.kid) return kq.replaceChildren(card(loi('Chủ đã đổi khoá bàn giao. ' + U.doiKhoa)));
+      for (const x of dl.ds) { x.nd = await giai(x.env_k); x.thu = await giai(x.da_thu_k); }
+      const nhom = new Map(); for (const x of dl.ds) { const g = x.cha_id || x.id; nhom.set(g, [...(nhom.get(g) || []), x]); }
+      const congMa = new Map(); for (const c of dl.cong) if (c.ma) congMa.set(c.ma, [...(congMa.get(c.ma) || []), c]);
+      const NG = new Map(), ng = t => { t = t || '(không rõ)'; if (!NG.has(t)) NG.set(t, {ten: t, teleK: 0, teleDt: 0, lt: 0, tvK: 0, tvDt: 0, dd: 0, ddDt: 0, sp: 0, ekip: {}}); return NG.get(t); };
+      const dungCong = new Set(); khach = [];
+      for (const [, ps] of nhom) {
+        const goc = ps.find(x => !x.cha_id), lt = ps.filter(x => x.buoc === 'le_tan'), dv = ps.filter(x => x.buoc === 'dv'), dd = ps.filter(x => x.buoc === 'dd');
+        if (!lt.length && !dv.length && !dd.length) continue; // chỉ hẹn tele, khách chưa đến
+        const ltNd = lt.find(x => x.nd)?.nd, ma = chuanMa(goc?.nd?.ma_kh || ps.find(x => x.nd?.ma_kh)?.nd?.ma_kh || '?');
+        const ten = lay1(ltNd, 'ho ten') || lay1(goc?.nd, 'ho ten', 'ten khach');
+        const tele = goc?.buoc === 'tele' ? goc.nguoi : '', ctv = laKhCtv(ma);
+        let tien = 0, thu = 0, no = 0, sp = 0; const dvTen = [];
+        for (const x of [...dv, ...dd.filter(d => d.muc === 'upsale')]) {
+          const t = soT(lay1(x.nd, 'tong tien')), c = soT(lay1(x.nd, 'da thu')) + soT(lay1(x.nd, 'tien coc'));
+          tien += t; thu += x.da_thu_luc ? t : c; no += x.da_thu_luc ? 0 : x.con_no ? soT(lay1(x.thu || x.nd, 'con no')) : Math.max(0, t - c);
+          const n = lay1(x.nd, 'dich vu chot', 'dich vu ban', 'dich vu'); if (n && !dvTen.includes(n)) dvTen.push(n);
+          const p = ng(x.nguoi); if (x.buoc === 'dv') p.tvDt += t; else p.ddDt += t;
+        }
+        for (const d of dd.filter(d => d.muc === 'san_pham' && !d.khong_chot)) { const t = soT(lay1(d.nd, 'tong tien')); sp += t; ng(d.nguoi).sp += t; }
+        if (tele) { const p = ng(tele); p.teleK++; if (!ctv) p.teleDt += tien; }
+        const uniq = a => a.filter((v, i) => v && a.indexOf(v) === i);
+        for (const n of uniq(lt.map(x => x.nguoi))) ng(n).lt++;
+        for (const n of uniq(dv.map(x => x.nguoi))) ng(n).tvK++;
+        for (const d of dd) ng(d.nguoi).dd++;
+        const cs = congMa.get(ma) || []; cs.forEach(c => dungCong.add(c));
+        for (const c of cs) for (const [v, n] of c.cong) { const p = ng(n); p.ekip[v] = (p.ekip[v] || 0) + 1; }
+        const ngay = (lt[0] || dv[0] || dd[0]).ngay;
+        const k = {ngay, ma, ten, tele, ctv, lt: uniq(lt.map(x => x.nguoi)).join(', '),
+          tv: uniq(dv.map(x => x.nguoi + (x.vong === 2 ? ' (V2)' : ''))).join(', '), dv: dvTen.join('; '), tien, thu, no, sp,
+          dd: dd.map(d => d.nguoi + (TEN_DD[d.muc] ? ` (${TEN_DD[d.muc]}${d.khong_chot ? ', không chốt' : ''})` : '')).join(', '),
+          ekip: cs.map(c => `${c.so}: ` + c.cong.map(([v, n]) => `${v} ${n}`).join(', ')).join(' | ')};
+        k.tim = `${k.ma} ${k.ten} ${k.tele} ${k.lt} ${k.tv} ${k.dd} ${k.ekip}`; khach.push(k);
+      }
+      for (const c of dl.cong) if (!dungCong.has(c)) for (const [v, n] of c.cong) { const p = ng(n); p.ekip[v] = (p.ekip[v] || 0) + 1; }
+      le = dl.cong.filter(c => !dungCong.has(c));
+      khach.sort((a, b) => a.ngay < b.ngay ? -1 : a.ngay > b.ngay ? 1 : 0);
+      nguoi = [...NG.values()].sort((a, b) => a.ten.localeCompare(b.ten, 'vi'));
+      ve();
+    };
+    oThang.addEventListener('change', () => { if (/^\d{4}-\d{2}$/.test(oThang.value)) { thang = oThang.value; tai(); } });
+    oTim.addEventListener('input', ve);
+    tai();
+    return [card(h('h2', {text: 'Tính lương (xem tạm tới hết 31/12/2026)'}), h('p', {class: 'sub', text: 'Toàn bộ khách đã đến trong tháng: ai tele, lễ tân, tư vấn, điều dưỡng, ekip phiếu công và tiền. Chỉ xem, không xuất file. Sau 31/12 tab này tự khoá.'}),
+      truong('Tháng', oThang), oTim), kq];
+  }
+  return {manCongNo, manDoiChieu, manLuong};
 }

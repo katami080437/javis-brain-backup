@@ -1183,5 +1183,49 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 636
+  },
+  "bia-bi-tri-an-cay-duoc-khong": {
+    "title": "File:Peppers in Vientiane.jpg",
+    "tac_gia": "Mx. Granger",
+    "giay_phep": "CC0",
+    "link_giay_phep": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Peppers_in_Vientiane.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 900
+  },
+  "ot-do-ben-ly-nuoc-cham": {
+    "title": "File:Red chili peppers, Coffee with milk, Rostov-on-Don, Russia.jpg",
+    "tac_gia": "Vyacheslav Argenberg",
+    "giay_phep": "CC BY 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Red_chili_peppers,_Coffee_with_milk,_Rostov-on-Don,_Russia.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 800
+  },
+  "ot-do-phoi-trong-ro": {
+    "title": "File:Hanoi - Chili peppers drying.jpg",
+    "tac_gia": "P. Hughes",
+    "giay_phep": "CC BY 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Hanoi_-_Chili_peppers_drying.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 763
+  },
+  "com-ga-chien-nuoc-cham-ot": {
+    "title": "File:Crispy chicken and rice at Highgate Cricket Club, Crouch End, plan view focus 2.jpg",
+    "tac_gia": "Acabashi",
+    "giay_phep": "CC BY-SA 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Crispy_chicken_and_rice_at_Highgate_Cricket_Club,_Crouch_End,_plan_view_focus_2.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 1197
   }
 }

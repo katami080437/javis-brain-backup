@@ -520,3 +520,29 @@
 - [Khách đã chốt dịch vụ luôn phải có phiếu bán sản phẩm](facts/phieu-ban-san-pham-bat-buoc-ca-khach-ve-khong-tu-van.md) - Kể cả khách về không tư vấn; ô Kết quả có lựa chọn 'Khách về, không tư vấn'
 - [Tin 22h tag điều dưỡng còn thiếu phiếu vào nhóm BMCM](facts/tin-tong-hop-22h-tag-dieu-duong-thieu-phieu.md) - Thiếu phiếu công hoặc phiếu bán sản phẩm: tag điều dưỡng, chưa rõ ai làm thì tag Trang Mai
 - [Khách quay lại ngày khác: app tự tạo lượt mới, không chặn](facts/khach-quay-lai-ngay-khac-tu-tao-luot-moi.md) - Khách đã tiếp nhận hôm trước quay lại thì lễ tân gửi được lượt mới của hôm nay
+- [Quỹ lễ tân: khoản chi phải có ảnh bill hoặc hoá đơn](facts/quy-le-tan-chi-phai-co-anh-bill.md) - Lễ tân không được ghi khoản chi quỹ nếu chưa có ảnh bill hoặc hoá đơn.
+- [Form tele có ô Tiền xe để biết trừ hay không trừ](facts/o-tien-xe-tren-form-tele.md) - Tele chọn công ty thanh toán hoặc khách thanh toán tiền xe, để cơ sở biết có trừ tiền xe hay không.
+- [Khách cọc báo nhóm BÀN GIAO và tag tele phụ trách](facts/khach-coc-bao-nhom-ban-giao-tag-tele.md) - Khi khách cọc, bot báo nhóm BÀN GIAO và tag đúng telesale đang phụ trách khách đó.
+- [Tab doanh thu của lead tư vấn Tuấn hiện cho tất cả tư vấn](facts/tab-doanh-thu-tu-van-tat-ca.md) - Form lead tư vấn Tuấn đổi tab doanh thu thành doanh thu của tất cả tư vấn.
+- [Lead điều dưỡng Trang Mai được xem CCCD và thông tin các vòng](facts/lead-dieu-duong-xem-cccd-va-cac-vong.md) - Trang Mai đọc được CCCD và toàn bộ các vòng của khách, kể cả khách fail, trừ tiền và bill.
+- [Lead thấy nhân sự thiếu mọi mục phải gửi tệp đính kèm](facts/lead-nhac-nhan-su-thieu-tep-dinh-kem.md) - Bộ phận nào thiếu tệp đính kèm bắt buộc thì hiện trong form của lead để lead nhắc bổ sung.
+- [Tin đề xuất gửi quản lý có nút mở phiếu để duyệt](facts/tin-duyet-co-nut-mo-phieu.md) - Chủ muốn tin bot nhắn quản lý có link mở thẳng phiếu để phê duyệt luôn.
+- [Hin là quản lý nhận báo đề xuất](facts/hin-quan-ly-nhan-bao-de-xuat.md) - Chủ xác nhận Hin (tài khoản quanly) là quản lý, giữ nguyên việc nhận báo đề xuất.
+- [Thêm quyền soát form kho, HCNS và kế toán](facts/soat-form-kho-hcns-ke-toan.md) - Chủ chọn cách thêm quyền soát form kho, HCNS, kế toán, thay vì chuyển riêng việc soát cho quanly.
+- [VPS chính chuyển sang BizFly Cloud tại Việt Nam](facts/vps-chinh-bizfly-thay-hostinger.md) - Chủ hướng tới BizFly Cloud làm máy chính đặt tại Việt Nam, thay Hostinger ở nước ngoài.
+- [Một mã khách chỉ hiện một tên trong mọi tin nhắn](facts/mot-ma-khach-mot-ten-trong-moi-tin.md) - Chủ muốn cùng một mã khách không bị hiện hai tên khác nhau trong các tin nhóm.
+- [CSKH được xem ảnh lâm sàng của khách](facts/cskh-xem-anh-lam-sang.md) - Chủ chọn cho CSKH xem ảnh lâm sàng, bắt đầu từ ảnh sau phẫu và sau này mở thêm ảnh tái khám.
+- [Điều dưỡng chỉ tích nhận khách sau khi lễ tân gửi phiếu tiếp nhận](facts/dieu-duong-tich-nhan-sau-le-tan-gui-phieu.md) - Lễ tân xong thủ tục (gửi phiếu tiếp nhận) rồi điều dưỡng mới tích; áp dụng cả khách CSKH đẩy lên, mục Tái khám được miễn
+- [Một lễ tân tích đón được nhiều khách cùng lúc](facts/le-tan-tich-don-nhieu-khach-cung-luc.md) - Chọn khách khác trên form không tự bỏ tích khách trước; muốn bỏ thì lễ tân tự bấm bỏ tích
+- [Khách còn nợ hoặc hẹn thanh toán sau: báo tele phụ trách để cùng thu](facts/khach-con-no-bao-tele-cung-thu-no.md) - Phiếu có nợ hoặc hẹn thu sau được bot báo vào nhóm BÀN GIAO hoặc TÁI KHÁM và tag tele; chỉ áp dụng từ phiếu gửi sau 28/12
+- [Kế toán báo lệch tiền thì bot báo riêng cho người nhập phiếu](facts/ke-toan-bao-lech-tien-rieng-nguoi-nhap.md) - Khi kế toán bấm Lệch, bot nhắn riêng người nhập phiếu kèm mã khách và lý do; phiếu lệch hiện đầu danh sách và sửa được dù quá hạn
+- [Bot báo bù các tin hẹn lại và cọc bị bỏ lỡ khi form được mở](facts/bao-bu-tin-khi-mo-form.md) - Chủ muốn bot báo bù hẹn lại cho tele vào nhóm BÀN GIAO; cơ chế báo bù khi tư vấn mở form (cần xác minh)
+- [Form lead tư vấn: doanh thu gồm cả lễ tân, trừ bill sản phẩm](facts/form-lead-tu-van-doanh-thu-tru-san-pham.md) - Tab doanh thu và tab Khách hôm nay của lead tư vấn Tuấn gom mọi tiền dịch vụ, gồm phần lễ tân thu, trừ bill sản phẩm
+- [Thông báo chung đi qua nhóm THÔNG BÁO TỔNG, HCNS điền form để đăng](facts/thong-bao-chung-qua-nhom-thong-bao-tong.md) - Chủ muốn mọi thông báo chung là bot đăng trên nhóm THÔNG BÁO TỔNG; HCNS điền form để bot chuyển tiếp
+- [Kế toán có tab Tính lương, mở tạm đến hết 31/12/2026](facts/ke-toan-tab-tinh-luong-den-het-thang-12.md) - Tab chỉ xem, tự ẩn từ 01/01/2027, chủ cho mở tạm để kế toán tính lương
+- [Thông báo toàn công ty chuyển sang nhóm ĐN - THÔNG BÁO TỔNG](facts/thong-bao-chung-nhom-dn-thong-bao-tong.md) - Nhóm THÔNG BÁO TỔNG đã xoá 28/12, bot đăng thông báo vào nhóm ĐN - THÔNG BÁO TỔNG thay thế
+- [HCNS, Kho và Trưởng phòng HCNS dùng form trong bot, không vào app](facts/hcns-kho-dung-form-khong-vao-app.md) - Chủ không muốn nhân viên vào app; form gộp một trang, tab đầu là Đề xuất
+- [CSKH thấy ghi chú phiếu công của bác sĩ trong lịch sử khách](facts/cskh-thay-ghi-chu-phieu-cong-dieu-duong.md) - Lịch sử khách của CSKH có dòng phiếu công kèm ghi chú điều dưỡng, không có vật tư
+- [Tên khách trong tin nhóm lấy theo tên CCCD trên phiếu lễ tân](facts/ten-khach-trong-tin-nhom-lay-theo-cccd-le-tan.md) - Một khách một tên xuyên suốt các nhóm, không lấy tên tele tự xưng
+- [Phiếu thiếu tên thì nhắc chính người gửi bổ sung ngay](facts/nhac-nguoi-gui-bo-sung-thieu-ten-khach.md) - Chủ muốn lỗi được sửa tại người gây ra: tin nhóm kèm dòng nhắc người gửi sửa phiếu
+- [Khách fail vòng tư vấn báo vào nhóm bàn giao, tag tele và ghi lý do](facts/bao-khach-fail-tu-van-vao-nhom-ban-giao-tag-tele.md) - Tele phụ trách được tag kéo khách; lý do fail hiện trong form của tele

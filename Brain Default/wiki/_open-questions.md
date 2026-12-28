@@ -66,3 +66,5 @@ Câu hỏi wiki chưa trả lời đủ. Format mỗi dòng:
 - [ ] (2026-12-27) [[Quy trình đóng hồ sơ khách với soát phiếu bắt buộc tự động]]: mâu thuẫn với quan điểm mới - status: open
 
 - [ ] (2026-12-27) [[Bàn giao khách qua nhóm chat: tích nhận, nhắc và huỷ tin]]: đề xuất bổ sung từ chat 2026-12-27 (dedup) - status: open
+
+- [ ] (2026-12-28) [[Bàn giao khách qua nhóm chat: tích nhận, nhắc và huỷ tin]]: đề xuất bổ sung từ chat 2026-12-28 (dedup) - status: open

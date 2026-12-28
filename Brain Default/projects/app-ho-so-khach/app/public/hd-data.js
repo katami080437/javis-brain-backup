@@ -486,6 +486,18 @@ export default {
     ]
    },
    {
+    "id": "tinh-luong",
+    "tieu": "8b. Tính lương (xem tạm tới hết 31/12/2026)",
+    "buoc": [
+     "Bấm tab \"Tính lương\", chọn tháng. Form tải và giải mã cả tháng nên chờ vài giây.",
+     "Bảng \"Tổng theo nhân sự\": mỗi người làm bao nhiêu khách ở từng khâu (tele, lễ tân, tư vấn, điều dưỡng), doanh thu dịch vụ, tiền sản phẩm và số ca theo vai trong phiếu công (phẫu thuật viên, điều dưỡng, chạy ngoài...).",
+     "Bảng \"Từng khách\": ngày, mã, tên theo CCCD, ai tele, lễ tân, tư vấn, điều dưỡng, dịch vụ, tiền, còn nợ, ekip phiếu công. Khách đến mà không chốt ghi \"Không chốt\".",
+     "Gõ tên nhân sự vào ô tìm để lọc ra khách người đó đã làm.",
+     "Phiếu công không ghép được mã khách nằm riêng ở cuối để kế toán hỏi lại điều dưỡng.",
+     "Chỉ xem, không xuất file. Từ 01/01/2027 tab tự khoá."
+    ]
+   },
+   {
     "id": "loi-khoa",
     "tieu": "9. Khi app báo đổi khoá",
     "buoc": [
@@ -530,7 +542,7 @@ export default {
     "buoc": [
      "Cách 1 (nên dùng): mở bot Telegram công ty, bấm nút \"Mở phiếu\". Lần đầu chọn \"Phòng HCNS\", gửi xin duyệt máy, chờ chủ duyệt là xong. Từ lần sau bấm \"Mở phiếu\" là vào thẳng.",
      "Cách 2: mở link form quản lý gửi riêng cho bạn. Không chuyển link cho người khác.",
-     "Form tự mở app HCNS, KHÔNG cần tên đăng nhập hay mật khẩu. Nếu app chưa tự mở, bấm nút \"Mở app HCNS\" ở đầu trang.",
+     "Form mở ra là dùng luôn, KHÔNG cần tên đăng nhập hay mật khẩu. Mọi mục nằm chung trong form, chuyển bằng các tab ở đầu trang.",
      "App hiện \"Chưa mở được khoá nhân sự\" thì nhắn chủ mở tab Bàn giao trong app một lần để cấp khoá, xong mở lại form."
     ],
     "luu": [
@@ -543,11 +555,12 @@ export default {
     "id": "tong-quan",
     "tieu": "2. Các mục trên màn hình",
     "buoc": [
-     "Thanh trên cùng có 4 mục: \"Nhân sự\", \"Hành chính\", \"Hướng dẫn\", \"Đề xuất\".",
+     "Thanh trên cùng, từ trái sang: \"Đề xuất\", \"Nhân sự\", \"Hành chính\", \"Thông báo\", \"Hướng dẫn\". Trưởng phòng HCNS có thêm \"Kho\", \"Nhà cung cấp\", \"Bảo hành\" (xem hướng dẫn Kho).",
+     "Thanh tab dài thì vuốt ngang để thấy hết.",
      "Trong \"Nhân sự\" có các tab: Danh sách nhân sự, Hạn giấy tờ, Nghỉ phép, Nghỉ việc, Tuyển dụng, Bảo hiểm, Chấm công, Bảng lương, Khen thưởng - Kỷ luật.",
      "Trong \"Hành chính\" có các tab: Việc cần làm, Công văn, Tài sản, thiết bị, Giấy phép, Hợp đồng, chi phí, Mượn dấu, hồ sơ.",
      "Số trong ngoặc trên tên tab là số việc đang chờ xử lý.",
-     "Mục cuối \"Đề xuất\" đưa bạn về trang Đề xuất của form: gửi đề xuất mua hàng, \"Gửi hàng + hoá đơn lên\", thu chi, thưởng phạt, công việc, nghỉ phép. Muốn vào lại app thì bấm \"Mở app HCNS\" ở đầu trang."
+     "Tab đầu tiên \"Đề xuất\": gửi đề xuất mua hàng, \"Gửi hàng + hoá đơn lên\", thu chi, thưởng phạt, công việc, nghỉ phép."
     ]
    },
    {
@@ -934,8 +947,20 @@ export default {
     ]
    },
    {
+    "id": "thong-bao",
+    "tieu": "32. Thông báo toàn công ty",
+    "buoc": [
+     "Bấm tab \"Thông báo\", gõ nội dung vào ô lớn.",
+     "Cần ảnh hoặc tệp thì bấm \"Ảnh / tệp đính kèm\" chọn tối đa 10 tệp, mỗi tệp dưới 20 MB. Ảnh hiện thành album ngay dưới tin, PDF, Word, Excel gửi dạng tệp.",
+     "Tích \"Ghim lên đầu nhóm\" nếu là thông báo quan trọng.",
+     "Bấm \"Gửi lên nhóm THÔNG BÁO TỔNG\", xác nhận. Bot đăng nguyên văn lên nhóm.",
+     "Gửi nhầm thì xuống mục \"Đã gửi gần đây\", bấm \"Thu hồi tin\" để bot xoá khỏi nhóm.",
+     "Không ghi số điện thoại, tiền hay thông tin khách hàng vào thông báo."
+    ]
+   },
+   {
     "id": "hang-ngay",
-    "tieu": "32. Việc hằng ngày",
+    "tieu": "33. Việc hằng ngày",
     "buoc": [
      "Đọc tin bot trong nhóm HCNS mỗi sáng.",
      "Mở \"Hạn giấy tờ\": up giấy sắp hết hạn, giấy còn thiếu; chưa kịp thì xin gia hạn.",
@@ -2355,7 +2380,7 @@ export default {
     "buoc": [
      "Cách 1 (nên dùng): mở bot Telegram công ty, bấm nút \"Mở phiếu\". Lần đầu chọn \"Kho\", gửi xin duyệt máy, chờ chủ duyệt là xong. Từ lần sau bấm \"Mở phiếu\" là vào thẳng.",
      "Cách 2: mở link form quản lý gửi riêng cho bạn. Không chuyển link cho người khác.",
-     "Form tự mở app Kho, KHÔNG cần tên đăng nhập hay mật khẩu. Nếu app chưa tự mở, bấm nút \"Mở app Kho\" ở đầu trang."
+     "Form mở ra là dùng luôn, KHÔNG cần tên đăng nhập hay mật khẩu. Mọi mục nằm chung trong form, chuyển bằng các tab ở đầu trang."
     ],
     "luu": [
      "Mọi thao tác đều ghi tên bạn theo link form, nên không đưa máy hoặc link cho người khác dùng.",
@@ -2367,10 +2392,10 @@ export default {
     "id": "tong-quan",
     "tieu": "2. Các mục trên màn hình",
     "buoc": [
-     "Thanh trên cùng có 5 mục lớn: Kho, Nhà cung cấp, Bảo hành, Hướng dẫn, Đề xuất.",
+     "Thanh trên cùng, từ trái sang: Đề xuất, Kho, Nhà cung cấp, Bảo hành, Hướng dẫn. Vuốt ngang nếu không thấy hết.",
      "Trong mục Kho có 8 tab nhỏ: Tồn kho, Nhập kho, Xuất kho, Kho mini lễ tân, Phiếu đề xuất, Kiểm kê, Cảnh báo hết hàng, Danh mục.",
      "Trên điện thoại, bấm nút \"Tất cả\" để mở đủ các mục.",
-     "Mục cuối \"Đề xuất\" đưa bạn về trang Đề xuất của form: gửi đề xuất mua hàng, \"Gửi hàng + hoá đơn lên\", thu chi, thưởng phạt, công việc, nghỉ phép. Muốn vào lại app thì bấm \"Mở app Kho\" ở đầu trang."
+     "Tab đầu tiên \"Đề xuất\": gửi đề xuất mua hàng, \"Gửi hàng + hoá đơn lên\", thu chi, thưởng phạt, công việc, nghỉ phép."
     ]
    },
    {

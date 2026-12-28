@@ -17,6 +17,7 @@ export function taoTinhTrang({h, api, gioVN, ngay = () => '', buoc = ''}) {
     if (e.buoc === 've') return `Khách hủy, không vào ${g} (${e.nguoi || 'tele'} báo)`;
     if (e.buoc === 'xn') return e.xong ? `Điều dưỡng ${e.dd || ''} đã lấy mẫu xét nghiệm (phòng ${e.phong})` : `Tư vấn ${e.nguoi || ''} gọi điều dưỡng lấy mẫu xét nghiệm ở phòng ${e.phong} (${g})`;
     if (e.buoc === 'le_tan') return e.xong ? `${ai} đã đón ${g}` : `${ai} đang đón (${g})`;
+    if (e.buoc === 'dv' && e.fail) return `${ai} báo KHÁCH KHÔNG CHỐT (fail) ${g}. Lý do: ${e.ly || 'tư vấn chưa ghi'}`;
     if (e.buoc === 'dv') return e.xong ? `${ai} tư vấn xong${e.vong === 2 ? ' vòng 2' : ''} ${g}` : `${ai} đang tư vấn (từ ${g})`;
     return e.xong ? `${ai} xong ${MUC[e.muc] || 'phiếu'} ${g}` : e.muc ? `${ai} đang làm ${MUC[e.muc]} (từ ${g})` : `${ai} đã tiếp nhận ${g}`;
   };
@@ -25,7 +26,7 @@ export function taoTinhTrang({h, api, gioVN, ngay = () => '', buoc = ''}) {
     if (!ev.length) return el.replaceChildren(h('span', {class: 'tt-cuoi cho', text: 'Hiện tại: chưa tới viện'}));
     const cuoi = ev[ev.length - 1];
     el.replaceChildren(
-      h('span', {class: 'tt-cuoi ' + (cuoi.buoc === 've' ? 've' : cuoi.xong ? 'ok' : 'dang'), text: 'Hiện tại: ' + chu(cuoi)}),
+      h('span', {class: 'tt-cuoi ' + (cuoi.buoc === 've' || cuoi.fail ? 've' : cuoi.xong ? 'ok' : 'dang'), text: 'Hiện tại: ' + chu(cuoi)}),
       ev.length > 1 ? h('span', {class: 'm', text: ' · ' + ev.slice(0, -1).map(chu).join(' → ')}) : null);
   };
   const nap = async () => {
@@ -151,7 +152,8 @@ export function taoTinhTrang({h, api, gioVN, ngay = () => '', buoc = ''}) {
     // tích chọn / bỏ chọn khách: báo máy chủ rồi cập nhật ngay. loi(thông báo) khi bị chặn (người khác đang nhận)
     nhan(truoc, sau, bao, loi, muc) {
       const gui = (id, bo) => id ? api('POST', '/dang-nhan', {cha_id: id, ...(muc ? {muc} : {}), ...(bo ? {bo: 1} : bao ? {bao} : {})}).catch(e => { if (!bo && loi) loi(e.message); }) : null;
-      Promise.all([truoc && truoc !== sau ? gui(truoc, 1) : null, sau ? gui(sau) : null]).then(nap);
+      // chủ 28/12 (KH21759): lễ tân đón nhiều khách cùng lúc, chọn khách khác KHÔNG tự bỏ tích khách trước (chỉ bỏ khi bấm bỏ tích)
+      Promise.all([truoc && truoc !== sau && !(buoc === 'le_tan' && sau) ? gui(truoc, 1) : null, sau ? gui(sau) : null]).then(nap);
     },
     nap,
   };

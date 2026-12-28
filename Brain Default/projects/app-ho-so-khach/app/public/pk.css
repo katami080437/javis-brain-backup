@@ -206,3 +206,8 @@ input[type=checkbox]:disabled:checked{-webkit-appearance:none;appearance:none;wi
 .bg-chua-thu{margin:6px 0 2px;padding:6px 10px;border-radius:8px;background:#fde8e8;color:#8a1c1c;font-weight:600;font-size:.92em}
 .tt-khoa-ten{display:block;font-size:12px;color:#b45309;font-weight:600}
 .tt-o-tich .tt-khoa{font-size:16px}
+
+/* form kho/HCNS: tab Đề xuất nhúng trong form (chủ 28/12) */
+html.nhung body{background:transparent!important;min-height:0}
+html.nhung body::before,html.nhung body::after{display:none!important}
+html.nhung main#bg{padding-top:0;margin-top:0}

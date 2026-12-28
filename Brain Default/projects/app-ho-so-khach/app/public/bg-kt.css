@@ -32,3 +32,6 @@
 .kt-goc .bang-tong td{padding:6px 10px;border-bottom:1px solid #e3eaf3}.kt-goc .bang-tong td:first-child{padding-right:24px}
 .kt-goc td.err{background:none;color:#b42318;padding:8px 10px;margin:0;border-radius:0}
 .kt-goc .hd-chon,.kt-goc .hd-ml-nut{font-size:14px}
+
+/* bảng tính lương: không có dòng tổng cuối */
+.kt-goc .bang-luong tbody tr:last-child td{font-weight:400;border-top:1px solid #dfe6ef}.kt-goc .bang-luong tbody tr:last-child:nth-child(odd) td{background:#fff}.kt-goc .bang-luong tbody tr:last-child:nth-child(even) td{background:#f7f9fc}

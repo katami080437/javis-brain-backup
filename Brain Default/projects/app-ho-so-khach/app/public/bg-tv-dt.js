@@ -22,33 +22,35 @@ export function moDoanhThuTv({el, h, api, giaiK, lay, khongDau, ngayDep, hom}) {
       const dong = [];
       for (const d of r.ds) {
         const nd = await giaiK(d.env_k); if (!nd) continue;
-        const dv = o(nd, 'tien dich vu'), xn = o(nd, 'tien xet nghiem'), pp = o(nd, 'phu phi'), tong = dv + xn + pp;
+        // lead (chủ 28/12): phiếu lễ tân tính Số tiền thu đầu vào, điều dưỡng bán dịch vụ tính như tư vấn
+        const lt = d.buoc === 'le_tan', loaiPhi = lt ? lay(nd, 'loai phi thu') || 'Phí lễ tân' : '';
+        const dv = lt ? 0 : o(nd, 'tien dich vu'), xn = lt ? 0 : o(nd, 'tien xet nghiem'), pp = lt ? 0 : o(nd, 'phu phi'), ltT = lt && !/khong thu/.test(khongDau(loaiPhi)) ? o(nd, 'so tien thu') : 0, tong = dv + xn + pp + ltT;
         if (!tong) continue;
         let ma = nd.ma_kh;
         if (!ma && d.cha_env) ma = (await giaiK(d.cha_env))?.ma_kh;
-        dong.push({tv: d.tv || '', ma: String(ma || '?').toUpperCase(), chot: lay(nd, 'dich vu chot') || '-', ngay: d.ngay, luc: d.luc, stt: d.stt, dv, xn, pp, tong, no: d.con_no});
+        dong.push({tv: (d.buoc === 'le_tan' ? 'Lễ tân ' : d.buoc === 'dd' ? 'Điều dưỡng ' : 'TV ') + (d.tv || ''), bp: d.buoc || 'dv', lt: ltT, ma: String(ma || '?').toUpperCase(), chot: lt ? loaiPhi : lay(nd, 'dich vu chot', 'dich vu ban') || '-', ngay: d.ngay, luc: d.luc, stt: d.stt, dv, xn, pp, tong, no: d.con_no});
       }
       dong.sort((a, b) => b.luc - a.luc);
       const cong = (a, k) => a.reduce((s, x) => s + x[k], 0);
       const the = ds => ds.map(d => h('div', {class: 'pg-dong'},
-        h('b', {text: `${d.ma} · ${d.chot}${r.lead ? ' · TV ' + d.tv : ''}`}),
-        h('div', {class: 'm', text: `${ngayDep(d.ngay).slice(0, 5)} · vòng ${d.stt || 1}${d.xn || d.pp ? ` · dịch vụ ${vnd(d.dv)}${d.xn ? ', xét nghiệm ' + vnd(d.xn) : ''}${d.pp ? ', phụ phí ' + vnd(d.pp) : ''}` : ''}`}),
+        h('b', {text: `${d.ma} · ${d.chot}${r.lead ? ' · ' + d.tv : ''}`}),
+        h('div', {class: 'm', text: `${ngayDep(d.ngay).slice(0, 5)}${d.bp === 'le_tan' ? ' · tiền đầu vào lễ tân' : ' · vòng ' + (d.stt || 1)}${d.xn || d.pp ? ` · dịch vụ ${vnd(d.dv)}${d.xn ? ', xét nghiệm ' + vnd(d.xn) : ''}${d.pp ? ', phụ phí ' + vnd(d.pp) : ''}` : ''}`}),
         h('div', {}, h('b', {text: vnd(d.tong)}), d.no ? h('span', {class: 'loi', text: ' · khách còn nợ'}) : null)));
       const ngays = [...new Set(dong.map(d => d.ngay))];
       const tvs = r.lead ? [...new Set(dong.map(d => d.tv))].map(t => ({t, ds: dong.filter(d => d.tv === t)})).sort((a, b) => cong(b.ds, 'tong') - cong(a.ds, 'tong')) : [];
-      tieuDe.textContent = r.lead ? 'Doanh thu tất cả tư vấn' : 'Doanh thu của tôi';
+      tieuDe.textContent = r.lead ? 'Doanh thu toàn bộ (trừ sản phẩm)' : 'Doanh thu của tôi';
       kq.replaceChildren(
         h('div', {class: 'the'}, h('h2', {text: `Tổng doanh thu: ${vnd(cong(dong, 'tong'))}`}),
           h('div', {class: 'm', text: `${new Set(dong.map(d => d.ma)).size} khách · ${dong.length} phiếu · ${thang ? 'tháng ' + tu.slice(5, 7) + '/' + tu.slice(0, 4) : 'ngày ' + ngayDep(tu)}`}),
-          h('div', {class: 'm', text: `Tiền dịch vụ ${vnd(cong(dong, 'dv'))} · Xét nghiệm ${vnd(cong(dong, 'xn'))} · Phụ phí ${vnd(cong(dong, 'pp'))}`})),
-        tvs.length ? h('div', {class: 'the'}, h('h2', {text: 'Theo từng tư vấn'}), ...tvs.map(x => h('div', {class: 'pg-dong'},
+          h('div', {class: 'm', text: `${r.lead ? `Lễ tân đầu vào ${vnd(cong(dong, 'lt'))} · ` : ''}Tiền dịch vụ ${vnd(cong(dong, 'dv'))} · Xét nghiệm ${vnd(cong(dong, 'xn'))} · Phụ phí ${vnd(cong(dong, 'pp'))}`})),
+        tvs.length ? h('div', {class: 'the'}, h('h2', {text: 'Theo từng người'}), ...tvs.map(x => h('div', {class: 'pg-dong'},
           h('b', {text: `${x.t} · ${vnd(cong(x.ds, 'tong'))}`}),
-          h('div', {class: 'm', text: `${new Set(x.ds.map(d => d.ma)).size} khách · ${x.ds.length} phiếu · dịch vụ ${vnd(cong(x.ds, 'dv'))}${cong(x.ds, 'xn') ? ', xét nghiệm ' + vnd(cong(x.ds, 'xn')) : ''}${cong(x.ds, 'pp') ? ', phụ phí ' + vnd(cong(x.ds, 'pp')) : ''}`})))) : null,
+          h('div', {class: 'm', text: `${new Set(x.ds.map(d => d.ma)).size} khách · ${x.ds.length} phiếu · ${cong(x.ds, 'lt') ? 'đầu vào ' + vnd(cong(x.ds, 'lt')) : 'dịch vụ ' + vnd(cong(x.ds, 'dv'))}${cong(x.ds, 'xn') ? ', xét nghiệm ' + vnd(cong(x.ds, 'xn')) : ''}${cong(x.ds, 'pp') ? ', phụ phí ' + vnd(cong(x.ds, 'pp')) : ''}`})))) : null,
         !dong.length ? h('p', {class: 'm', text: 'Chưa có phiếu chốt có tiền trong thời gian này.'})
           : thang ? h('div', {}, ...ngays.map(n => { const ds = dong.filter(d => d.ngay === n);
             return h('div', {class: 'the'}, h('h2', {text: `${ngayDep(n)} · ${vnd(cong(ds, 'tong'))}`}), ...the(ds)); }))
           : h('div', {class: 'the'}, ...the(dong)),
-        h('p', {class: 'm', text: `Doanh thu = Tiền dịch vụ + Tiền xét nghiệm + Phụ phí trên phiếu tư vấn ${r.lead ? 'của tất cả tư vấn' : 'bạn gửi'}. Chỉ hiện mã khách và dịch vụ chốt.`}));
+        h('p', {class: 'm', text: r.lead ? 'Doanh thu = tiền lễ tân thu đầu vào + Tiền dịch vụ, xét nghiệm, phụ phí của tất cả tư vấn và điều dưỡng bán dịch vụ. Không tính tiền bán sản phẩm. Chỉ hiện mã khách và dịch vụ.' : 'Doanh thu = Tiền dịch vụ + Tiền xét nghiệm + Phụ phí trên phiếu tư vấn bạn gửi. Chỉ hiện mã khách và dịch vụ chốt.'}));
     } catch (e) { kq.replaceChildren(h('div', {class: 'loi', text: e.message})); }
   };
   for (const x of [oKieu, oNgay, oThang]) x.addEventListener('change', tai);

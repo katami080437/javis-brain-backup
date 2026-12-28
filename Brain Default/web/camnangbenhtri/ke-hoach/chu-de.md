@@ -56,7 +56,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, NID
 - [x] 15 loại rau quả nhiều chất xơ dễ tìm ở Việt Nam -> 15-loai-rau-qua-nhieu-chat-xo-de-tim-o-viet-nam
 - [x] Thực đơn 7 ngày cho người bị trĩ, táo bón -> thuc-don-7-ngay-cho-nguoi-bi-tri-tao-bon
 - [x] Bị trĩ có nên uống cà phê, rượu bia -> bi-tri-co-nen-uong-ca-phe-ruou-bia
-- [ ] Bị trĩ ăn cay được không
+- [x] Bị trĩ ăn cay được không -> bi-tri-an-cay-duoc-khong
 - [ ] Chất xơ hoà tan và không hoà tan
 - [ ] Tư thế ngồi bồn cầu đúng, ghế kê chân
 - [ ] Bài tập tốt cho người bị trĩ, bài tập nên tránh

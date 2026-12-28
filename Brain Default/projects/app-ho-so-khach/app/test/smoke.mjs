@@ -979,6 +979,9 @@ try {
         t('sau sửa vẫn 1 khách, ghi số lần sửa', g2.tele.length === 1 && g2.cua_toi[0].so_sua === 1);
         t('bản mới nhất là bản sửa, kèm lịch sử', (await giaiK(g2.tele[0].env_k)).lich_su_sua?.[0]?.doi?.[0]?.[2] === '10:00');
         t('sửa lần hai được, đếm 2', (await suaP(lt2.token)).j?.ok && (await nv.get('/api/bg/' + lt2.token)).j.cua_toi[0].so_sua === 2);
+        const dcL = await kt.post('/api/kt/doi-chieu', {id: ct[0].id, tt: 'lech', ly_do: 'bill 4.500.000, phiếu 5.000.000'});
+        t('kế toán đánh Lệch: người nhập thấy dấu đỏ kèm lý do', dcL.j?.ok && /4\.500/.test((await nv.get('/api/bg/' + lt2.token)).j.cua_toi[0].kt_lech || ''));
+        t('sửa phiếu đang Lệch thì tự gỡ dấu, về chờ soát lại', (await suaP(lt2.token)).j?.ok && !(await nv.get('/api/bg/' + lt2.token)).j.cua_toi[0].kt_lech);
       }
       const ndD = {ma_kh: 'KH77001', nguoi_gui: 'Lan', buoc: 'dv', truong: [['Dịch vụ chốt', 'Cắt trĩ'], ['Kết quả', 'Chốt làm']]};
       const guiD = async (nguoi, cha, ma = 'KH77001') => nv.post('/api/bg/' + ldv.token, {nguoi, ma_kh: ma, cha_id: cha, env: await C.niemPhong(ndD, {chu: pubs.chu}), env_k: await maK(ndD)});
@@ -1095,8 +1098,13 @@ try {
         const th = (await nv.get(`/api/bg/${llt.token}/thieu-hs`)).j;
         t('lead lễ tân xem được nhân sự thiếu hồ sơ của bộ phận mình', th?.vai === 'le_tan' && th.ds.every(x => x.dong.every(d => d.vai === 'le_tan')));
         t('khách không mang giấy tờ: lead lễ tân thấy mục thiếu ảnh CCCD', await coCccd(), JSON.stringify(th).slice(0, 300));
-        const sg = await guiL('KH77001', {cha_id: chaLt.id, sua_id: lt1.j.id, sua_muc: 'all', co_gt: true, co_tien: 1, loai_phi: 'Phí khám', tu_van: 'Lan', bill: [await C.niemPhong({src: 'x'}, {chu: pubs.chu})], tep: [await C.niemPhong({src: 'cccd'}, {chu: pubs.chu})], ...(await ndL('KH77001'))});
+        const sg = await guiL('KH77001', {cha_id: chaLt.id, sua_id: lt1.j.id, sua_muc: 'all', co_gt: true, gt_k: [await maK({src: 'data:image/png;base64,QUJD', ten: 'CCCD, giấy tờ - a.png'})], co_tien: 1, loai_phi: 'Phí khám', tu_van: 'Lan', bill: [await C.niemPhong({src: 'x'}, {chu: pubs.chu})], tep: [await C.niemPhong({src: 'cccd'}, {chu: pubs.chu})], ...(await ndL('KH77001'))});
         t('lễ tân sửa phiếu bổ sung ảnh CCCD thì hết mục thiếu', sg.j?.ok && !(await coCccd()), sg.code + ' ' + JSON.stringify(sg.j).slice(0, 200));
+        { const tDd = (await chu2.get('/api/bg-ql')).j.link.find(x => x.ten === 'Điều dưỡng Trang')?.token;
+          const xc = await nv.post(`/api/bg/${tDd}/cccd`, {goc_id: chaLt.id, ma_kh: 'KH77001'});
+          t('lead điều dưỡng xem được ảnh CCCD lễ tân chụp', xc.code === 200 && xc.j.ds.length === 1 && (await giaiK(xc.j.ds[0].env)).src === 'data:image/png;base64,QUJD', xc.code + ' ' + JSON.stringify(xc.j).slice(0, 200));
+          t('link khác không xem được CCCD', (await nv.post(`/api/bg/${ldv.token}/cccd`, {goc_id: chaLt.id, ma_kh: 'KH77001'})).code === 403 && (await nv.post(`/api/bg/${llt.token}/cccd`, {goc_id: chaLt.id, ma_kh: 'KH77001'})).code === 403);
+          t('xem CCCD sai mã khách bị chặn', (await nv.post(`/api/bg/${tDd}/cccd`, {goc_id: chaLt.id, ma_kh: 'KH77002'})).code === 404); }
         await chu2.post('/api/bg-ql/link/lead', {token: llt.token, lead: 0}); }
       t('tư vấn bàn giao dịch vụ sau khi lễ tân nhận', (await guiD('Lan', fd.tele[0].id)).j?.ok);
       const d2 = await guiD('Mai', fd.tele[0].id);
@@ -1412,7 +1420,7 @@ try {
           t('chuyển miền: máy mới vào thẳng, mở được khoá link', v3.trang_thai === 'ok' && v3.token === lt2.token && (await C.moNiemPhong(v3.k_env, 'tb', may3.privateKey)).k === `${kk.kid}.${kB64}`);
           t('chuyển miền: máy cũ vẫn dùng được trong lúc chuyển', (await ng.post('/api/tg/vao', {init: tgInit(501), pub: pubJ})).j.trang_thai === 'ok');
           t('chuyển miền: địa chỉ cũ không bảo chuyển tiếp', !('cu' in (await ng.post('/api/tg/vao', {init: tgInit(501), pub: JSON.stringify(await C.xuatCongKhai((await C.taoCapKhoa()).publicKey))})).j)); }
-        t('trang /tg cho Telegram web nhúng, app chính vẫn cấm', (await fetch(BASE + '/tg')).headers.get('content-security-policy').includes('frame-ancestors https://web.telegram.org') && !(await fetch(BASE + '/')).headers.get('content-security-policy').includes('telegram'));
+        t('trang /tg cho Telegram web nhúng, app chính vẫn cấm', (await fetch(BASE + '/tg')).headers.get('content-security-policy').includes("frame-ancestors 'self' https://web.telegram.org") && !(await fetch(BASE + '/')).headers.get('content-security-policy').includes('telegram'));
         t('gỡ Telegram thì link về như cũ', (await chu2.post('/api/bg-ql/tg-go', {token: lt2.token})).j?.ok && (await phien().get('/api/bg/' + lt2.token)).code === 200);
         { const tokCs = globalThis.__tokCs, cs1 = globalThis.__cs1;
           t('CSKH xin vào qua bot', (await ng.post('/api/tg/xin', {init: tgInit(503), ten: 'Phương Anh', vai: 'cskh', pub: pubJ})).j?.ok);
@@ -1522,6 +1530,15 @@ try {
         const tv = (await kyG(ldv.token, 'Đồng ý thủ thuật', {thay: [idP('Đồng ý thủ thuật')]})).j;
         t('bộ phận khác gửi kèm thay thì không xoá được ảnh cũ', ((await nv.post('/api/bg/' + llt.token + '/ky-xem', {goc_id: chaDd.id, ma_kh: 'KH77001'})).j.ds.filter(r => r.tra).length === 2) && tv?.ok);
       }
+      { // chủ 28/12: CSKH xem ảnh lâm sàng của khách mình đã nhận chăm
+        const pl = (await chu2.post('/api/bg-ql/phieu-ky', {ds: pk.ds.map(x => ({...x, ls: x.ten === 'Phiếu ĐD'}))})).j;
+        t('đánh dấu phiếu ảnh lâm sàng', pl.ds.find(x => x.ten === 'Phiếu ĐD')?.ls === 1 && pl.ds.find(x => x.ten === 'Cam kết LT')?.ls === 0);
+        t('điều dưỡng gửi ảnh lâm sàng', (await kyG(lDd.token, 'Phiếu ĐD')).j?.ok);
+        const S1 = globalThis.__cs1.s, tk = globalThis.__tokCs, al = (await S1.post('/api/bg/' + tk + '/anh-ls', {ma_kh: 'KH77001'})).j;
+        t('CSKH xem được ảnh lâm sàng khách mình nhận, không thấy phiếu khác', al.ds?.length === 1 && al.ds[0].ten === 'Phiếu ĐD' && al.ds[0].anh[0].kid === kk.kid);
+        t('CSKH không xem ảnh khách chưa nhận', (await S1.post('/api/bg/' + tk + '/anh-ls', {ma_kh: 'KH77999'})).code === 403);
+        t('link khác CSKH không gọi được ảnh lâm sàng', (await nv.post('/api/bg/' + ldv.token + '/anh-ls', {ma_kh: 'KH77001'})).code === 403);
+      }
       t('đủ ảnh thì lễ tân đóng được hồ sơ', (await ht()).j.xong === 1);
       t('nhân viên không gọi được chuyển ảnh hồ sơ cũ', [401, 403].includes((await nv.get('/api/bg-ql/ky-chuyen')).code));
       const kc = (await chu2.get('/api/bg-ql/ky-chuyen')).j;
@@ -1530,7 +1547,7 @@ try {
       t('hồ sơ đã đóng không còn trong danh sách bổ sung', !(await chu2.get('/api/bg-ql')).j.bo_sung.some(r => r.goc_id === chaDd.id));
       t('danh sách điều dưỡng thấy hồ sơ đã hoàn thiện', (await nv.get('/api/bg/' + lDd.token)).j.tele.find(x => x.id === chaDd.id)?.ht?.xong === 1);
       const mau = (await chu2.post('/api/bg-ql/mau', {tele: [{nhan: 'Họ tên', bat: 1}, {nhan: 'Kết quả', kieu: 'chon', ds: ['A', 'B']}], dv: [{nhan: 'Dịch vụ'}]})).j;
-      t('chủ sửa mẫu, link thấy mẫu mới (tự giữ ô ngày hẹn)', mau.mau.tele.length === 3 && mau.mau.tele.some(f => f.id === 'ngay_hen') && (await nv.get('/api/bg/' + lt2.token)).j.mau.length === 3);
+      t('chủ sửa mẫu, link thấy mẫu mới (tự giữ ô ngày hẹn, tiền xe)', mau.mau.tele.length === 5 && mau.mau.tele.some(f => f.id === 'so_tien_xe') && mau.mau.tele.some(f => f.id === 'ngay_hen') && mau.mau.tele.some(f => f.id === 'tien_xe' && f.bat && f.ds.includes('Công ty thanh toán')) && (await nv.get('/api/bg/' + lt2.token)).j.mau.length === 5);
       const dm0 = (await nv.get('/api/bg/' + lt2.token)).j.dv_dm;
       t('link có danh mục dịch vụ mặc định (Trong/Ngoài/Bệnh lý)', dm0?.some(g => g.nhom === 'Cô bé - Trong' && g.ds.includes('Siết cơ')) && dm0.some(g => g.nhom === 'Cô bé - Bệnh lý') && dm0.some(g => g.nhom === 'Trĩ - Dịch vụ phẫu' && g.ds.includes('Laser trĩ vòng')));
       await chu2.post('/api/bg-ql/mau', {tele: [{nhan: 'Họ tên', bat: 1}], dv: [{nhan: 'Dịch vụ chốt', bat: 1}, {nhan: 'Ghi chú tư vấn', kieu: 'dai'}]});

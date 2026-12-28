@@ -1247,5 +1247,38 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 640
+  },
+  "cho-rau-cu-qua-cac-loai": {
+    "title": "Food Fruits",
+    "tac_gia": "Lukas Budimaier",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/food-fruits-AWJD4WV6W1",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 640
+  },
+  "kiwi-chanh-tren-thot-go": {
+    "title": "Healthy Kiwi",
+    "tac_gia": "Healthy Living",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/healthy-kiwi-HHXDCVCD7H",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 1440
+  },
+  "bia-an-uong-tot-cho-vung-kin": {
+    "title": "Healthy Food",
+    "tac_gia": "Healthy Living",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/healthy-food-7NGJXUAFPT",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 640
   }
 }
