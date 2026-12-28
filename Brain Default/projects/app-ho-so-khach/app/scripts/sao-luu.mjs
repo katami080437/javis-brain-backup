@@ -12,13 +12,14 @@ const db = new DatabaseSync(path.join(DATA, 'hoso.db'));
 db.exec(`VACUUM INTO '${ten.replace(/'/g, "''")}'`);
 db.close();
 fs.chmodSync(ten, 0o600);
+const GIU = Math.max(1, +process.env.BACKUP_GIU || 14);
 const ds = fs.readdirSync(OUT).filter(f => /^hoso-.*\.db$/.test(f)).sort();
-for (const f of ds.slice(0, -14)) fs.unlinkSync(path.join(OUT, f));
+for (const f of ds.slice(0, -GIU)) fs.unlinkSync(path.join(OUT, f));
 console.log('Đã sao lưu', ten);
 // Trạng thái để trang Cài đặt hiện
 const TT = path.join(DATA, 'saoluu.json');
 const ghi = o => { let t = {}; try { t = JSON.parse(fs.readFileSync(TT, 'utf8')); } catch {} fs.writeFileSync(TT, JSON.stringify({...t, ...o}), {mode: 0o600}); };
-ghi({vps_luc: Date.now(), vps_tep: path.basename(ten), vps_mb: Math.round(fs.statSync(ten).size / 1e6), vps_so_ban: Math.min(ds.length, 14)});
+ghi({vps_luc: Date.now(), vps_tep: path.basename(ten), vps_mb: Math.round(fs.statSync(ten).size / 1e6), vps_so_ban: Math.min(ds.length, GIU)});
 // Đẩy lên Google Drive của chủ (nếu đã kết nối trong Cài đặt): giữ 14 bản ngày + 8 bản tuần
 const CONF = path.join(DATA, 'rclone.conf');
 if (fs.existsSync(CONF)) {

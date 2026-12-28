@@ -306,3 +306,8 @@ Nhật ký thời gian (append-only). Mỗi entry: `## [YYYY-MM-DD] loại | ti�
 
 Đã tạo:
 - [[Nhắc bù tệp thiếu theo bốn bậc]]
+
+## [2026-12-28] ingest | tự học từ chat
+
+Đã tạo:
+- [[Hỏi đáp xác nhận quy tắc lương bằng bảng điền]]

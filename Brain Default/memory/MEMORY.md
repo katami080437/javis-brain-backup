@@ -301,7 +301,6 @@
 - [6 nhân viên: Cô bé → Trĩ từ tháng 12, giữ tháng 11](facts/6-tele-doi-service-tri-thang-12.md) - Nhung, Thanh Hải, Bùi Hải, Thu Huyền, Thuỳ Dung, Nguyệt được reclassify
 - [Job ghi SĐT CRM vào file tele mỗi sáng 7h](facts/job-sync-crm-sdt-tele-7h.md) - Tự động hằng ngày, không tele nào phải điền bảng SĐT nữa
 - [App hồ sơ khách: 5 form cho 5 vai, gửi xong là mất, mã hoá toàn bộ](facts/app-ho-so-khach-5-vai-tro.md) - Tele, lễ tân, bác sĩ, kế toán, chủ; dữ liệu chỉ chủ mở được
-- [VPS app hồ sơ khách: Hostinger riêng, KVM 2, Singapore/Malaysia](facts/vps-hostinger-rieng-app-khach.md) - Không chung máy Javis; mua gói KVM 2 (100GB) Ubuntu 24.04 trắng
 - [Tele không cần tài khoản trong app, xem tiền trên bảng team sheet](facts/app-tele-khong-can-tai-khoan.md) - Quyết định 2026-12-21: app hồ sơ chỉ cấp TK cho lễ tân/kế toán/bác sĩ, tele vẫn xem tiền trên bảng team
 - [App hồ sơ khách: lễ tân, kế toán, bác sĩ mỗi vai 1-mỗi người 1 TK](facts/app-ho-so-3-tai-khoan-chinh.md) - 3 vai chính trong app: lễ tân 1 TK chung/người, kế toán 1 TK, bác sĩ mỗi người 1 TK
 - [Lịch hẹn vẫn trên sheet, tele dùng CRM chỉ ghi note](facts/app-lich-hen-chinh-tren-sheet.md) - Quyết định: app không có form lịch hẹn, tele ghi note trên CRM chứ không lên lịch trong app
@@ -468,7 +467,6 @@
 - [CSKH tra được mọi mã KH trên CRM và thấy SĐT](facts/cskh-tra-ma-crm-thay-sdt.md) - CSKH gõ mã KH là có SĐT, kể cả khách chưa ai nhận; tối đa 100 số mỗi ngày
 - [Form nhân viên không còn ô SĐT, SĐT lấy từ CRM](facts/tele-va-le-tan-khong-dien-sdt-lay-sdt-tu-crm.md) - Bỏ ô SĐT ở form tele, lễ tân, CSKH; tele tra mã trên CRM thay vì điền số
 - [App hồ sơ khách đã nối FasterCRM từ 27/12/2026](facts/app-ho-so-noi-crm-27-12-2026.md) - Chủ báo đã nối; mã KH app trùng mã CRM; trước đó CRM chặn IP máy chủ app
-- [Tên miền cho nhân viên là 1conbot.com (3 năm)](facts/ten-mien-nhan-vien-1conbot-com.md) - Chủ chọn 1conbot.com thay vì .online; quản trị tạm giữ hs.byetri.vn
 - [Tele bàn giao phải ghi ngày khách đến](facts/tele-bao-ngay-hen-den-vao-nhom-ban-giao.md) - Form tele có ô bắt buộc Ngày hẹn đến; bot báo ngày vào nhóm BÀN GIAO
 - [Thu nhiều hình thức: mỗi khoản một dòng, mỗi dòng có ảnh](facts/thu-tien-nhieu-hinh-thuc-moi-dong-co-anh.md) - Khách trả cả tiền mặt lẫn chuyển khoản thì ghi mỗi khoản một dòng kèm ảnh chứng từ, kể cả tiền mặt
 - [Ba ô thu tiền hiện sẵn song song, không ẩn sau khi tích](facts/thu-tien-ba-o-hien-song-song.md) - Chủ không thấy ô tiền mặt và chuyển khoản vì phải tích 'Đã thu tiền' mới hiện; muốn hiện sẵn
@@ -538,7 +536,6 @@
 - [Kế toán báo lệch tiền thì bot báo riêng cho người nhập phiếu](facts/ke-toan-bao-lech-tien-rieng-nguoi-nhap.md) - Khi kế toán bấm Lệch, bot nhắn riêng người nhập phiếu kèm mã khách và lý do; phiếu lệch hiện đầu danh sách và sửa được dù quá hạn
 - [Bot báo bù các tin hẹn lại và cọc bị bỏ lỡ khi form được mở](facts/bao-bu-tin-khi-mo-form.md) - Chủ muốn bot báo bù hẹn lại cho tele vào nhóm BÀN GIAO; cơ chế báo bù khi tư vấn mở form (cần xác minh)
 - [Form lead tư vấn: doanh thu gồm cả lễ tân, trừ bill sản phẩm](facts/form-lead-tu-van-doanh-thu-tru-san-pham.md) - Tab doanh thu và tab Khách hôm nay của lead tư vấn Tuấn gom mọi tiền dịch vụ, gồm phần lễ tân thu, trừ bill sản phẩm
-- [Thông báo chung đi qua nhóm THÔNG BÁO TỔNG, HCNS điền form để đăng](facts/thong-bao-chung-qua-nhom-thong-bao-tong.md) - Chủ muốn mọi thông báo chung là bot đăng trên nhóm THÔNG BÁO TỔNG; HCNS điền form để bot chuyển tiếp
 - [Kế toán có tab Tính lương, mở tạm đến hết 31/12/2026](facts/ke-toan-tab-tinh-luong-den-het-thang-12.md) - Tab chỉ xem, tự ẩn từ 01/01/2027, chủ cho mở tạm để kế toán tính lương
 - [Thông báo toàn công ty chuyển sang nhóm ĐN - THÔNG BÁO TỔNG](facts/thong-bao-chung-nhom-dn-thong-bao-tong.md) - Nhóm THÔNG BÁO TỔNG đã xoá 28/12, bot đăng thông báo vào nhóm ĐN - THÔNG BÁO TỔNG thay thế
 - [HCNS, Kho và Trưởng phòng HCNS dùng form trong bot, không vào app](facts/hcns-kho-dung-form-khong-vao-app.md) - Chủ không muốn nhân viên vào app; form gộp một trang, tab đầu là Đề xuất
@@ -557,3 +554,8 @@
 - [Chủ hỏi 'có chuẩn chưa' thì nêu căn cứ kiểm trước](facts/kiem-co-chuan-truoc-khi-bao-loi.md) - Khi chủ hỏi căn cứ kiểm lỗi, nêu rõ bộ hồ sơ đã đối chiếu, không khẳng định khi chưa đối chiếu
 - [Bot nhắc thiếu hồ sơ lúc 8h sáng hôm sau, chỉ ngày hôm trước](facts/nhac-thieu-8h-sang-hom-sau-chi-ngay-truoc.md) - Chỉ check và nhắc thiếu hồ sơ sau khi lễ tân bấm Hoàn thiện; nhắc lúc 8h sáng hôm sau, chỉ hồ sơ của ngày hôm trước
 - [Tin nhắc của bot kết thúc bằng câu xin thông cảm khi máy mới chạy](facts/cau-thong-cam-cuoi-tin-nhac-bot.md) - Mọi tin nhắc hồ sơ của bot có câu xin thông cảm vì bot mới chạy, cần vài ngày để quen quy trình
+- [Chủ muốn rà cơ chế lương từng bộ phận qua bảng hỏi](facts/chu-muon-ra-co-che-luong-tung-bo-phan.md) - Rà từng bộ phận, người phụ trách lương điền bảng hỏi thay vì hỏi từng câu trong chat
+- [Lương cứng và ca khám của bác sĩ theo bảng Cơ chế](facts/bac-si-co-che-luong-theo-sheet.md) - Bác sĩ full 15tr/tháng, part 800k/ngày, ca khám mới 30k/ca
+- [Lương cứng theo hợp đồng, HCNS điền](facts/luong-cung-theo-hop-dong-nhan-su-dien.md) - mức cơ chế chỉ tham khảo, lương cứng từng người lấy ở tab "Lương cứng nhân sự"
+- [Nhắc thiếu hồ sơ: phải rà từng dòng trước khi gửi](facts/nhac-thieu-phai-ra-tung-dong-truoc-khi-gui.md) - Chủ yêu cầu rà kỹ trước khi gửi nhắc; không để bot tự gửi theo lịch khi chưa rà
+- [Không gửi danh sách rà nhắc cho chủ, Javis tự kiểm](facts/khong-gui-danh-sach-ra-cho-chu.md) - Chủ nói rõ không cần danh sách rà vì chủ cũng không rà được; Javis tự check và chỉ báo khi có lỗi

@@ -39,3 +39,11 @@ Hoàn 3 công = 85% LC, tự cộng vào tháng khi người đó làm tròn 2 t
 
 ## Thưởng & trừ kỷ luật
 Lấy từ tab Khen thưởng - Kỷ luật trong app [[conversations/2026-12-26]].
+
+
+## Mâu thuẫn
+- Quan điểm mới ([[conversations/2026-12-28]]): Lương cứng bác sĩ full 15.000.000 đ/tháng; bác sĩ part tính 800.000 đ/ngày [[Cơ chế lương (Google Sheet, tab Cơ chế)]]. Ca khám mới 30.000 đ/ca; xét nghiệm 15%, tính trên số nào chưa rõ (cần xác minh) [[Cơ chế lương (Google Sheet, tab Cơ chế)]].
+
+## Mâu thuẫn
+Thử việc: trang Quy trình tính lương hàng tháng ghi hoàn 3 công = 85% lương cứng [[conversations/2026-12-26]]. Bảng Cơ chế ghi thử việc 1-2 tháng nhận 85% lương, chưa rõ áp cho lương cứng hay cả phụ cấp (cần xác minh) [[Cơ chế lương (Google
+- Cần xác minh (append _open-questions).

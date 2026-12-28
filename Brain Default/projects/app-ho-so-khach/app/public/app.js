@@ -205,7 +205,7 @@ async function dangXuat() {
 let lanCuoi = Date.now();
 for (const ev of ['click', 'keydown', 'touchstart']) document.addEventListener(ev, () => { lanCuoi = Date.now(); }, {passive: true});
 setInterval(() => {
-  if ((S.privChu || S.privLs || S.ns) && Date.now() - lanCuoi > 15 * 60e3) { S.privChu = S.privLs = S.ns = S.wrap = null; khoiDong(); }
+  if ((S.privChu || S.privLs || S.ns) && Date.now() - lanCuoi > 120 * 60e3) { S.privChu = S.privLs = S.ns = S.wrap = null; khoiDong(); }
 }, 30e3);
 
 // ---------- cài đặt lần đầu ----------
@@ -3248,6 +3248,11 @@ function khungKhoaMay() {
           sau = r.sau;
         }
       }
+      const bm = await api('GET', '/api/chu/khoa-may/bi-mat'), gui = {};
+      for (const [t, e] of Object.entries(bm)) {
+        try { const o = await C.moNiemPhong(e, 'chu', S.privChu); gui[t] = await C.niemPhong(o, {may: pubMay}); } catch { bo++; }
+      }
+      if (Object.keys(gui).length) tong += (await api('POST', '/api/chu/khoa-may/bi-mat', gui)).n || 0;
       tt.textContent = `Xong: đã gỡ ${tong} gói dữ liệu cũ${bo ? `, ${bo} gói không mở được bằng khoá chủ` : ''}. Máy chủ giờ đọc được toàn bộ hồ sơ.`;
     } catch (e) { tt.textContent = 'Lỗi: ' + e.message + (tong ? ` (đã xong ${tong} gói, bấm lại để làm tiếp)` : ''); }
     finally { nut.disabled = false; }

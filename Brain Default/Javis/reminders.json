@@ -527,7 +527,52 @@
       "error": "",
       "origin_chat": "web:b543ed5485cd42008d11c9cdb0bcdb13",
       "last_slot": 1798466400.0
+    },
+    {
+      "id": "r_f8aa1ba33d",
+      "text": "Bối cảnh: app hồ sơ khách (Hostinger, chạy lệnh root bằng `timeout 100 python3 /data/home/hoso-cai/r.py <<'EOF' ... EOF`). LUẬT CỦA CHỦ (28/12): bot KHÔNG được tự gửi nhắc thiếu hồ sơ khi Javis chưa rà kỹ. Code đã chặn: chỉ dòng được DUYỆT (key bg_nhac_ok) mới được nhắc. Chủ KHÔNG muốn nhận báo cáo danh sách (chủ không rà được), chỉ cần Javis check đúng. Việc sửa tin nhắc cũ khi nhân sự bổ sung tự chạy, không cần duyệt.\n\nViệc cần làm:\n1. Xem trước: `echo '{\"xem_nhac\":1}' > /opt/hoso/data/bao-tam.json; chown hoso:hoso /opt/hoso/data/bao-tam.json; systemctl kill -s USR2 hoso; sleep 4; cat /opt/hoso/data/xem-nhac.json` (mỗi dòng: k, duyet, bac, vai, nguoi, ma, ten, ngay, muc). Dòng đã duyet=true và còn hạn thì bỏ qua.\n2. Với TỪNG dòng chưa duyệt, kiểm dữ liệu thật có đúng là thiếu không: phiếu bàn giao của khách (bảng bg_phieu theo ma_tra/ngày, cả phiếu con và vòng 2), tệp đã gửi (giay_to_cho, anh_cho, records, anh). Đọc nội dung bằng `node /root/doc-may.cjs <bang> <cot> <rowid>` (mở được mọi gói). Luật: tái khám chỉ cần ảnh tái khám (không cần ảnh trước sau); khách fail không làm thủ thuật thì không cần hồ sơ thủ thuật; nhóm CTV/Legacy (mã TR/KHTR) không nhắc; tệp có thể bị tích nhầm sang khách khác cùng ngày (vd tư vấn Lượng từng tích nhầm Lan Phương / Dương Thị Tính) thì coi là đã gửi, không nhắc.\n3. DUYỆT chỉ dòng chắc chắn thiếu thật: `echo '{\"duyet_nhac\":[\"<k1>\",\"<k2>\"]}' > /opt/hoso/data/bao-tam.json; chown hoso:hoso /opt/hoso/data/bao-tam.json; systemctl kill -s USR2 hoso` rồi kiểm `journalctl -u hoso --since \"-1min\" -o cat | grep \"duyệt nhắc\"`. Không chắc thì KHÔNG duyệt. Lỗi code rõ ràng gây nhắc nhầm thì sửa /brains/Brain Default/projects/app-ho-so-khach/app/server.mjs, chạy npm test (timeout 450), deploy cả Bizfly (rb.py) và Hostinger (r.py).\n4. Ghi nhật ký ngắn vào /brains/Brain Default/projects/app-ho-so-khach/ra-nhac.md (ngày giờ, số dòng duyệt/bỏ, lý do bỏ). Kết quả trả về chỉ MỘT dòng ngắn (vd \"Đã rà 7 dòng, duyệt 5, bỏ 2\"), trừ khi phải sửa code hoặc gặp lỗi thì nói rõ.\nKhông tự gửi tin Telegram. Không in SĐT, token, nội dung /etc/hoso.env.",
+      "mode": "task",
+      "due_at": 1798516800.0,
+      "chat_id": "web:b543ed5485cd42008d11c9cdb0bcdb13",
+      "repeat_min": 0,
+      "cron": "0 11,17 * * *",
+      "script": "",
+      "label": "Rà và duyệt nhắc thiếu hồ sơ (11h, 17h)",
+      "status": "pending",
+      "muc_quyen": "full",
+      "remember_last": false,
+      "speak": false,
+      "call": false,
+      "created_by": "javis_schedule",
+      "created_at": 1798475202.5966663,
+      "fired_at": 0.0,
+      "result": "",
+      "error": "",
+      "origin_chat": "web:b543ed5485cd42008d11c9cdb0bcdb13"
+    },
+    {
+      "id": "r_1ab8cea87a",
+      "text": "Theo dõi web, app, bot Telegram, ổ đĩa và sao lưu của máy chủ app hồ sơ Bizfly; chỉ báo khi lỗi 2 lần liên tiếp hoặc hồi phục.",
+      "mode": "script",
+      "due_at": 1798494300.0,
+      "chat_id": "web:b543ed5485cd42008d11c9cdb0bcdb13",
+      "repeat_min": 0,
+      "cron": "*/5 * * * *",
+      "script": "giam_sat_bizfly.py",
+      "label": "Theo dõi máy chủ app hồ sơ Bizfly",
+      "status": "pending",
+      "muc_quyen": "full",
+      "remember_last": false,
+      "speak": false,
+      "call": false,
+      "created_by": "javis_schedule",
+      "created_at": 1798479774.2775152,
+      "fired_at": 1798494028.42921,
+      "result": "[SILENT]\n",
+      "error": "",
+      "origin_chat": "web:b543ed5485cd42008d11c9cdb0bcdb13",
+      "last_slot": 1798494000.0
     }
   ],
-  "updated": 1798471212.6593852
+  "updated": 1798494028.4300969
 }
