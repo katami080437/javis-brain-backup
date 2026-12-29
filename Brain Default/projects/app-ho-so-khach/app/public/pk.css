@@ -43,7 +43,7 @@ input[type=date],input[type=time]{width:100%;font:inherit;padding:10px;border:1p
 .bg-kh{padding:10px 0;border-bottom:1px solid #eee;cursor:pointer}
 .bg-kh:hover{background:var(--p-ll)}
 .bg-kh.chon-roi{background:var(--p-l)}
-.bg-kh.bg-khoa{opacity:.55;cursor:not-allowed}
+.bg-kh.bg-khoa{opacity:.8;cursor:pointer}
 .bg-tele{background:#f8f9fa;border-radius:8px;padding:10px 12px;margin:8px 0}
 .bg-tele div{padding:2px 0}
 .bg-tep{font-size:14px;margin-top:6px}
@@ -211,3 +211,54 @@ input[type=checkbox]:disabled:checked{-webkit-appearance:none;appearance:none;wi
 html.nhung body{background:transparent!important;min-height:0}
 html.nhung body::before,html.nhung body::after{display:none!important}
 html.nhung main#bg{padding-top:0;margin-top:0}
+
+/* chủ 29/12: danh sách khách dạng THẺ (mỗi khách 1 thẻ), dễ đọc trên điện thoại */
+.bg-bang{display:none}
+.bg-kh{border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.bg-kh:hover{background:#fafcff}
+.bg-kh.da-nhan{background:#f3fbf6;border-color:#bfe5cc}
+.bg-kh.chon-roi{background:var(--p-l);border-color:var(--p);box-shadow:0 0 0 2px var(--p-l)}
+.bg-kh.bg-khoa{background:#fafafa}
+.bg-kh>.bg-hang{grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:"t ma gio" "t ten ten" "t dv dv";gap:3px 10px;align-items:center}
+.bg-kh>.bg-hang>:nth-child(1){grid-area:t;align-self:start;margin-top:3px}
+.bg-kh>.bg-hang>:nth-child(2){grid-area:ma;font-size:16px;letter-spacing:.2px}
+.bg-kh>.bg-hang>:nth-child(3){grid-area:ten;font-size:15px;font-weight:600;color:#1f2937;line-height:1.35;word-break:break-word}
+.bg-kh>.bg-hang>:nth-child(4){grid-area:dv;justify-self:start;font-size:13px;font-weight:600;color:#0b3d91;background:#eef4ff;border-radius:999px;padding:2px 10px;margin-top:2px}
+.bg-kh>.bg-hang>:nth-child(5){grid-area:gio;font-size:14px;font-weight:700;color:#0b3d91;background:#eef4ff;border-radius:8px;padding:3px 9px;white-space:nowrap}
+.bg-kh>.bg-hang>:nth-child(5)::before{content:"🕐 "}
+.bg-kh>:not(.bg-hang){margin-left:34px}
+.bg-kh>.m{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13px;line-height:1.4}
+.bg-kh .pg-tt{font-size:12.5px}
+.bg-kh .tt-den-khoi{background:#f8fafc;border:1px dashed #d5dde8;border-radius:10px;padding:8px 10px;margin-top:8px;width:auto;gap:6px 12px}
+.bg-kh .tt-den{margin-top:0}
+.bg-kh .tt-phong{width:130px;margin-top:0;padding:6px 10px}
+.bg-kh .tt-kh{margin-top:8px;line-height:1.5}
+.bg-kh .bg-kq{margin-top:6px;line-height:1.5;padding:6px 10px;border-radius:8px}
+@media(max-width:560px){
+  .bg-kh{padding:10px 12px;margin:8px 0}
+  .bg-kh>:not(.bg-hang){margin-left:0}
+  .bg-kh>.bg-hang>:nth-child(2){font-size:15.5px}
+  .bg-kh .tt-den{font-size:13.5px}
+  .bg-kh .tt-phong{flex:1;min-width:110px}
+}
+/* chủ 29/12: viền thẻ khách đậm, có vạch màu bên trái để tách từng khách */
+.bg-kh{border:2px solid #9fb3cf;border-left:6px solid #1e63d6;margin:14px 0;box-shadow:0 2px 6px rgba(16,24,40,.10)}
+.bg-kh.da-nhan{border-color:#7cc59a;border-left-color:#1f9d55}
+.bg-kh.chon-roi{border-color:#1e63d6;border-left-color:#0b3d91;box-shadow:0 0 0 3px #bcd3fb}
+.bg-kh.bg-khoa{border-color:#cfd5dd;border-left-color:#9aa4b1}
+
+/* chủ 29/12: màu thẻ theo kết quả khách: chưa xong xám, cọc vàng, chốt xanh lá, fail/huỷ đỏ */
+.bg-kh,.bg-kh.da-nhan{border-color:#b9c2cf;border-left-color:#8a96a6;background:#fff}
+.bg-kh.kh-coc{border-color:#e6c35a;border-left-color:#e0a800;background:#fffaeb}
+.bg-kh.kh-chot{border-color:#7cc59a;border-left-color:#1f9d55;background:#f0faf3}
+.bg-kh.kh-fail,.bg-kh.kh-huy{border-color:#e8a1a1;border-left-color:#d93025;background:#fff3f3}
+.bg-kh.chon-roi{border-color:#1e63d6;border-left-color:#0b3d91;box-shadow:0 0 0 3px #bcd3fb}
+
+/* gợi ý tra cứu (29/12) */
+.goiy{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.goiy:empty{display:none}
+.goiy-dong{display:block;width:100%;text-align:left;padding:11px 12px;border:1px solid #cfd8e3;border-radius:10px;background:#fff;font-size:15px;line-height:1.35;color:inherit;cursor:pointer}
+.goiy-dong:hover,.goiy-dong:active{background:#eef4ff;border-color:#8fb0e8}
+
+/* chủ 29/12: nhiều tab trên điện thoại: icon trên, chữ dưới, không đè nhau */
+@media (max-width:520px){.bg-tab.nhieu button{flex-direction:column;justify-content:center;gap:4px;padding:8px 4px;text-align:center}.bg-tab.nhieu .tx{align-items:center;width:100%}.bg-tab.nhieu b{font-size:12.5px;line-height:1.2;overflow-wrap:anywhere}}

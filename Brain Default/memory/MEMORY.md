@@ -563,3 +563,22 @@
 - [Lịch sử cuộc gọi CRM hiện ở thẻ khách và form tele/CSKH](facts/lich-su-cuoc-goi-crm-hien-o-ca-hai-cho.md) - Chủ chọn hiện cuộc gọi CRM ở cả thẻ khách lẫn form tele/CSKH; không có số điện thoại, không có file ghi âm
 - [Máy Bizfly chỉ đăng nhập bằng khoá, tắt mật khẩu](facts/bizfly-chi-dang-nhap-bang-khoa.md) - Chủ không đăng nhập máy chủ app hồ sơ bằng mật khẩu, đã tắt đăng nhập mật khẩu trên Bizfly (29/12)
 - [Gói Hostinger đã trả không được hoàn tiền](facts/hostinger-goi-khong-hoan-tien.md) - Hai gói Hostinger của chủ (khoảng 8 triệu) không nằm trong chính sách hoàn 30 ngày; giữ máy dùng đến hết hạn gói
+- [Nhân sự có 48 giờ sửa phiếu đã gửi, phiếu trùng bị chặn](facts/sua-phieu-48-gio-chan-phieu-trung.md) - Chủ muốn 48 giờ để sửa phiếu của chính mình, thay mốc chỉ sửa trong ngày
+- [Giao việc theo chuỗi có deadline, bot giám sát và nhắc](facts/giao-viec-theo-chuoi-co-deadline.md) - Lead giao việc cho nhân sự trong bộ phận, có đầu mục, deadline và nhắc qua bot
+- [Lead tele và quản lý đọc tóm tắt ghi âm của khách có lịch đến cơ sở](facts/tom-tat-ghi-am-khach-hen-cho-lead.md) - Gim sẵn tóm tắt ghi âm cho khách sắp đến để lead và quản lý đọc trước
+- [Form tư vấn không cho gửi khi chốt làm mà chưa ghi tiền dịch vụ](facts/form-tu-van-chan-chot-thieu-tien-dich-vu.md) - Chủ không muốn form tư vấn cho gửi phiếu chốt có tổng tiền dịch vụ bằng 0
+- [HCNS được nhắc việc cho toàn bộ nhân sự trong công ty](facts/hcns-nhac-viec-toan-cong-ty.md) - HCNS nhắc việc phụ (thiếu giấy tờ...) cho mọi nhân sự, tách khỏi giao việc theo nhóm
+- [Chủ chốt màu thẻ khách trên form theo kết quả](facts/mau-the-khach-theo-ket-qua.md) - Fail đỏ, chốt xanh lá, cọc vàng, chưa xong xám
+- [Nhân sự chủ yếu dùng điện thoại, giao diện form phải đọc được trên điện thoại](facts/giao-dien-form-cho-dien-thoai.md) - Không kẻ bảng nhiều cột, dùng thẻ xếp dọc
+- [Zalo nhân sự quản lý qua app FasterChat](facts/fasterchat-zalo-nhan-su.md) - Chủ dùng FasterChat quản lý toàn bộ Zalo của nhân sự, app có MCP đọc hội thoại
+- [Chủ đồng ý gửi chat Zalo sang Gemini tóm tắt, ghép khách theo SĐT](facts/chat-zalo-gui-gemini-ghep-theo-sdt.md) - Được gửi nội dung chat (đã che SĐT, không ảnh) sang Gemini; ghép với khách theo SĐT
+- [Chỉ chấm ghi âm tele của khách có lịch hẹn](facts/ghi-am-tele-chi-cham-khach-co-lich-hen.md) - Không chấm toàn bộ ghi âm tele; chỉ chấm và gim vào khách đặt lịch
+- [Bảng CSKH 2026 đã nạp 3.147 khách, thay bản 632 cũ](facts/nap-3147-khach-cskh-2026-vao-app.md) - Nạp lại HỒ SƠ CSKH 2026 ngày 29/12: 3.147 khách, 1.442 đã giao đúng CSKH
+- [Javis không tự kéo bảng CSKH từ Google Sheet, chủ phải tải .xlsx lên](facts/cskh-khong-tu-keo-sheet-chu-phai-tai-xlsx.md) - Bảng không công khai và ghi chú phải mã hoá trên trình duyệt của chủ
+- [Chủ muốn bảng CSKH vào app đủ ghi chú theo từng dòng](facts/chu-muon-day-du-ghi-chu-bang-cskh-vao-app.md) - Không chỉ tóm tắt, phải có ghi chú đầy đủ như trên bảng
+- [Danh sách CSKH phải hiện tên ngay cạnh mã khách](facts/cskh-danh-sach-hien-ten-canh-ma.md) - Dòng có mã vẫn phải hiện tên; dòng chưa có mã cũng hiện tên
+- [Tra cứu CSKH cần tìm theo tên, theo ngày và gợi ý khi gõ](facts/tra-cuu-cskh-theo-ten-ngay-goi-y.md) - Chủ yêu cầu thêm tra cứu theo ngày, theo tên và gợi ý, đã làm 29/12
+- [Báo cáo CEO có 2 cách tính doanh thu, có cả sản phẩm](facts/ceo-bao-cao-hai-cach-tinh-doanh-thu.md) - Nút chuyển 'Doanh thu dịch vụ' / 'Tất cả khoản (+ sản phẩm)' dưới ô chọn tháng; chủ muốn tổng doanh thu đủ mọi khoản
+- [Form CEO tab Khách hàng: tổng ở trên, chi tiết bấm mới xổ ra](facts/ceo-tab-khach-bo-cuc-bam-xo.md) - Chủ muốn ô tổng nhìn nhanh, không lọc danh sách khi bấm ô tổng, và hành trình/ghi âm/chấm điểm gấp theo đầu mục
+- [Chốt / không chốt trên form CEO lấy theo tư vấn vòng 1](facts/chot-khong-chot-theo-tu-van-vong-1.md) - Kết quả khách lấy từ phiếu tư vấn vòng 1; không lấy kết quả tốt nhất qua các vòng
+- [Khách tái khám: kết quả chờ phiếu của điều dưỡng, bot nhắc khi thiếu](facts/tai-kham-dieu-duong-phieu-va-bot-nhac.md) - Khách tái khám chỉ có kết quả khi điều dưỡng gửi phiếu Tái khám có ảnh; bot nhắc điều dưỡng khi quá 2 tiếng chưa có

@@ -623,7 +623,7 @@ try {
       const kn = (await chu2.post('/api/chu/crm/ket-noi', {})).j;
       const au = new URL(kn.url);
       FK.challenge = au.searchParams.get('code_challenge');
-      t('crm: link cho phép đúng client, PKCE, chỉ quyền đọc', au.searchParams.get('client_id') === 'cid-test' && au.searchParams.get('code_challenge_method') === 'S256' && au.searchParams.get('scope') === 'customers.read reports.read');
+      t('crm: link cho phép đúng client, PKCE, chỉ quyền đọc', au.searchParams.get('client_id') === 'cid-test' && au.searchParams.get('code_challenge_method') === 'S256' && au.searchParams.get('scope') === 'customers.read reports.read calls.read');
       const cbSai = await fetch(`${BASE}/api/crm/callback?code=code-ok&state=gia-mao`);
       t('crm: state giả bị từ chối', (await cbSai.text()).includes('crm=het-han'));
       const cb = await fetch(`${BASE}/api/crm/callback?code=code-ok&state=${au.searchParams.get('state')}`);
@@ -637,10 +637,10 @@ try {
       t('báo cáo: SĐT từ CRM', bc.tong.sdt === 20);
       t('báo cáo: chi phí chỉ tính TK được chọn', bc.tong.chi_phi === 500000 && bc.tong.mess === 10);
       t('báo cáo: theo TK có nhóm', bc.tk.length === 1 && bc.tk[0].nhom === 'Trĩ');
-      for (let i = 0; i < 40 && !bc.tele.length; i++) { await new Promise(r => setTimeout(r, 250)); bc = (await ql.get(`/api/bao-cao?tu=${HOM}&den=${HOM}`)).j; }
+      for (let i = 0; i < 60 && bc.tele.find(x => x.ten === 'Nguyễn Thị Lan')?.sdt !== 6; i++) { await new Promise(r => setTimeout(r, 250)); bc = (await ql.get(`/api/bao-cao?tu=${HOM}&den=${HOM}`)).j; }
       t('báo cáo: SĐT tele theo CRM chia, bỏ default', bc.tele.find(x => x.ten === 'Nguyễn Thị Lan')?.sdt === 6 && !bc.tele.some(x => x.ten === 'default'));
       const TH = HOM.slice(0, 7);
-      const bt = (await ql.get(`/api/bao-cao/thang?thang=${TH}`)).j;
+      let bt; for (let i = 0; i < 60; i++) { bt = (await ql.get(`/api/bao-cao/thang?thang=${TH}`)).j; if (bt?.tele?.find(x => x.ten === 'Đào Thị Thơm')?.sdt === 4) break; await new Promise(r => setTimeout(r, 250)); }
       t('báo cáo tháng: có KPI, tele, dịch vụ', bt?.kpi?.length === 5 && bt.tele.find(x => x.ten === 'Đào Thị Thơm')?.sdt === 4 && Array.isArray(bt.dv));
       t('báo cáo tháng: tháng sai bị chặn', (await ql.get('/api/bao-cao/thang?thang=2026-13')).code === 400);
       t('KPI: quản lý không sửa được', (await ql.post('/api/chu/bc-kpi', {thang: TH, kpi: {}})).code >= 401);
@@ -948,6 +948,34 @@ try {
           t('giao việc: báo xong', (await nv.post(`/api/bg/${nv2.token}/cv/bc`, {id: v.id, tien_do: 100, nd: 'Xong'})).j?.ok && (await nv.get(`/api/bg/${nv2.token}/cv`)).j.toi[0].tt === 'xong');
           t('giao việc: lead mở lại', (await nv.post(`/api/bg/${ldv.token}/cv/sua`, {id: v.id, mo_lai: true, han: hanS(864e5), ghi: 'Thiếu 2 khách'})).j?.ok);
           t('giao việc: lead huỷ', (await nv.post(`/api/bg/${ldv.token}/cv/sua`, {id: v.id, huy: true})).j?.ok);
+          { // tệp đính kèm (29/12)
+            const anh = 'data:image/png;base64,' + Buffer.from('anh-thu').toString('base64');
+            t('giao việc: tệp lỗi bị chặn', (await nv.post(`/api/bg/${ldv.token}/cv/giao`, {nhan: ['Tư vấn Mai'], tieu_de: 'Có tệp', han: hanS(864e5), tep: [{ten: 'x', data: 'khong-phai'}]})).code === 400);
+            t('giao việc: giao kèm tệp', (await nv.post(`/api/bg/${ldv.token}/cv/giao`, {nhan: ['Tư vấn Mai'], tieu_de: 'Có tệp', han: hanS(864e5), tep: [{ten: 'a.png', mime: 'image/png', data: anh}]})).j?.ok);
+            const vt = (await nv.get(`/api/bg/${nv2.token}/cv`)).j.toi.find(x => x.tieu_de === 'Có tệp');
+            t('giao việc: nhân sự thấy tệp, không kèm dữ liệu', vt?.tep?.length === 1 && vt.tep[0].ten === 'a.png' && !('data' in vt.tep[0]));
+            t('giao việc: nhân sự mở tệp', (await nv.get(`/api/bg/${nv2.token}/cv/tep/${vt.tep[0].id}`)).j?.data === anh);
+            t('giao việc: báo tiến độ kèm tệp', (await nv.post(`/api/bg/${nv2.token}/cv/bc`, {id: vt.id, tien_do: 10, tep: [{ten: 'kq.png', data: anh}]})).j?.ok);
+            t('giao việc: lead gửi thêm tệp', (await nv.post(`/api/bg/${ldv.token}/cv/them-tep`, {id: vt.id, tep: [{ten: 'b.png', data: anh}]})).j?.ok);
+            const gt = (await nv.get(`/api/bg/${ldv.token}/cv`)).j.giao.find(x => x.id === vt.id);
+            t('giao việc: lead thấy 3 tệp', gt?.tep?.length === 3);
+            const ngoai = (await chu2.post('/api/bg-ql/link', {ten: 'Điều dưỡng Ngoài', vai: 'dd'})).j;
+            t('giao việc: người ngoài không mở được tệp', (await nv.get(`/api/bg/${ngoai.token}/cv/tep/${vt.tep[0].id}`)).code === 404);
+            const tp = (await chu2.post('/api/bg-ql/link', {ten: 'TP HCNS Hoa', vai: 'hcns'})).j, kt = (await chu2.post('/api/bg-ql/link', {ten: 'Kế toán Hà', vai: 'ketoan'})).j;
+            await chu2.post('/api/bg-ql/link/lead', {token: tp.token, lead: 1});
+            const gk = (await nv.get(`/api/bg/${tp.token}/cv`)).j;
+            t('giao việc: TP HCNS thấy kế toán trong danh sách giao', gk?.lead === true && gk.nv.some(x => x.ten === 'Kế toán Hà' && x.vai === 'ketoan'), JSON.stringify(gk).slice(0, 200));
+            t('giao việc: TP HCNS giao cho kế toán', (await nv.post(`/api/bg/${tp.token}/cv/giao`, {nhan: ['Kế toán Hà'], tieu_de: 'Đối soát quỹ', han: hanS(864e5)})).j?.ok);
+            t('giao việc: kế toán thấy việc trên form', (await nv.get(`/api/bg/${kt.token}/cv`)).j?.toi?.some(x => x.tieu_de === 'Đối soát quỹ'));
+            // HCNS thường nhắc việc phụ cho mọi nhân sự công ty (chủ 29/12)
+            const hn = (await chu2.post('/api/bg-ql/link', {ten: 'HCNS Yến', vai: 'hcns'})).j, gh = (await nv.get(`/api/bg/${hn.token}/cv`)).j;
+            t('nhắc việc: HCNS thường thấy nhân sự mọi bộ phận', gh?.lead === true && gh.hcns === true && gh.nv.some(x => x.vai === 'dv' && x.cty && x.pb === 'Tư vấn') && gh.nv.some(x => x.vai === 'tele') && gh.nv.every(x => x.cty), JSON.stringify(gh?.nv?.slice(0, 3)));
+            t('nhắc việc: TP HCNS thấy kế toán là nhóm mình, tư vấn là cả công ty', gk.nv.some(x => x.ten === 'Kế toán Hà' && !x.cty) && (await nv.get(`/api/bg/${tp.token}/cv`)).j.nv.some(x => x.vai === 'dv' && x.cty));
+            t('nhắc việc: HCNS nhắc tư vấn bổ sung giấy tờ', (await nv.post(`/api/bg/${hn.token}/cv/giao`, {nhan: ['Tư vấn Mai'], tieu_de: 'Bổ sung bản sao CCCD', han: hanS(864e5)})).j?.ra?.length === 1);
+            t('nhắc việc: nhân sự thấy việc gắn nhãn HCNS nhắc', (await nv.get(`/api/bg/${nv2.token}/cv`)).j?.toi?.some(x => x.tieu_de === 'Bổ sung bản sao CCCD' && x.loai === 'nhac'));
+            t('nhắc việc: việc TP HCNS giao kế toán không phải nhắc phụ', (await nv.get(`/api/bg/${kt.token}/cv`)).j?.toi?.find(x => x.tieu_de === 'Đối soát quỹ')?.loai == null);
+            for (const x of [ngoai, tp, kt, hn]) await chu2.post('/api/bg-ql/link/thu-hoi', {token: x.token});
+          }
         }
         { const th = (await nv.get(`/api/bg/${ldv.token}/thieu-hs`)).j;
           t('lead tư vấn xem nhân sự thiếu hồ sơ, chỉ bộ phận mình', th?.vai === 'dv' && Array.isArray(th.ds) && th.ds.every(x => x.dong.every(d => d.vai === 'dv')));
@@ -1255,7 +1283,7 @@ try {
       t('tìm mã khách lễ tân nhận thẳng', (await nv.post('/api/bg/' + ldv.token + '/tim', {ma: 'KH77070'})).j.buoc === 'le_tan');
       t('tin bot báo lễ tân không có tên khách', !/undefined/.test(JSON.stringify((await chu2.get('/api/bg-ql')).j.nhom)));
       const qlb = (await chu2.get('/api/bg-ql')).j;
-      t('chủ thấy danh sách ngày đủ 13 mục (có 1 CSKH), link gồm 2 tài khoản CSKH', qlb.ds.length === 13 && qlb.ds.some(x => x.vong === 2) && qlb.ds.some(x => x.link_vai === 'cskh') && qlb.link.length === 8);
+      t('chủ thấy danh sách ngày đủ 13 mục (có 1 CSKH), link gồm 2 tài khoản CSKH', qlb.ds.length === 13 && qlb.ds.some(x => x.vong === 2) && qlb.ds.some(x => x.link_vai === 'cskh') && qlb.link.length === 12);
       const tb = (await chu2.get('/api/chu/tim?q=KH77001')).j;
       t('hồ sơ khách có 4 phần bàn giao (tele, lễ tân, 2 vòng)', tb.khach?.[0]?.phieu.filter(p => p.loai === 'ban_giao').length === 4);
       // hoàn tiền
@@ -1440,7 +1468,7 @@ try {
           t('chuyển miền: máy mới vào thẳng, mở được khoá link', v3.trang_thai === 'ok' && v3.token === lt2.token && (await C.moNiemPhong(v3.k_env, 'tb', may3.privateKey)).k === `${kk.kid}.${kB64}`);
           t('chuyển miền: máy cũ vẫn dùng được trong lúc chuyển', (await ng.post('/api/tg/vao', {init: tgInit(501), pub: pubJ})).j.trang_thai === 'ok');
           t('chuyển miền: địa chỉ cũ không bảo chuyển tiếp', !('cu' in (await ng.post('/api/tg/vao', {init: tgInit(501), pub: JSON.stringify(await C.xuatCongKhai((await C.taoCapKhoa()).publicKey))})).j)); }
-        t('trang /tg cho Telegram web nhúng, app chính vẫn cấm', (await fetch(BASE + '/tg')).headers.get('content-security-policy').includes("frame-ancestors 'self' https://web.telegram.org") && !(await fetch(BASE + '/')).headers.get('content-security-policy').includes('telegram'));
+        t('trang /tg và / (Mini App) cho Telegram web nhúng, API vẫn cấm', (await fetch(BASE + '/tg')).headers.get('content-security-policy').includes("frame-ancestors 'self' https://web.telegram.org") && (await fetch(BASE + '/')).headers.get('content-security-policy').includes('https://web.telegram.org') && !(await fetch(BASE + '/api/me')).headers.get('content-security-policy').includes('telegram') && (await fetch(BASE + '/api/me')).headers.get('x-frame-options') === 'DENY');
         t('gỡ Telegram thì link về như cũ', (await chu2.post('/api/bg-ql/tg-go', {token: lt2.token})).j?.ok && (await phien().get('/api/bg/' + lt2.token)).code === 200);
         { const tokCs = globalThis.__tokCs, cs1 = globalThis.__cs1;
           t('CSKH xin vào qua bot', (await ng.post('/api/tg/xin', {init: tgInit(503), ten: 'Phương Anh', vai: 'cskh', pub: pubJ})).j?.ok);
@@ -1452,6 +1480,37 @@ try {
           t('CSKH: ngoài Telegram, không đăng nhập bị chặn', (await phien().get('/api/bg/' + tokCs)).code === 401);
           t('CSKH vẫn đăng nhập tài khoản dùng được', (await cs1.s.get('/api/bg/' + tokCs)).code === 200);
           await chu2.post('/api/bg-ql/tg-go', {token: tokCs}); }
+        { // CEO (chủ 29/12): chỉ chủ tạo + duyệt, chỉ mở trong Telegram đã duyệt, xem khách / báo cáo / giao việc toàn công ty
+          t('quản lý không tạo được link CEO', (await lt.post('/api/bg-ql/link', {ten: 'CEO Minh', vai: 'ceo'})).code === 403);
+          const ceo = (await chu2.post('/api/bg-ql/link', {ten: 'CEO Minh', vai: 'ceo'})).j;
+          t('chủ tạo link CEO', !!ceo?.token);
+          t('link CEO chưa gắn Telegram thì không mở được', (await phien().get('/api/bg/' + ceo.token)).code === 401);
+          t('CEO xin vào qua bot', (await ng.post('/api/tg/xin', {init: tgInit(504), ten: 'CEO Minh', vai: 'ceo', pub: pubJ})).j?.ok);
+          const c4 = (await chu2.get('/api/bg-ql')).j.tg_cho.find(x => x.tg_id === '504');
+          const kE4 = await C.niemPhong({k: `${kk.kid}.${kB64}`}, {tb: await C.nhapCongKhai(JSON.parse(c4.pub))});
+          t('quản lý không duyệt được Telegram cho link CEO', (await lt.post('/api/bg-ql/tg-duyet', {tg_id: '504', token: ceo.token, k_env: kE4})).code === 403);
+          t('chủ duyệt Telegram cho CEO', (await chu2.post('/api/bg-ql/tg-duyet', {tg_id: '504', token: ceo.token, k_env: kE4})).j?.ok);
+          const gCeo = p => fetch(BASE + '/api/bg/' + ceo.token + p, {headers: {'x-tg': tgInit(504)}}).then(async r => ({code: r.status, j: await r.json().catch(() => null)}));
+          const d0 = await gCeo('');
+          t('CEO mở form trong Telegram, đúng loại form', d0.code === 200 && d0.j?.chi_ceo === true);
+          t('CEO: Telegram người khác bị chặn', (await fetch(BASE + '/api/bg/' + ceo.token, {headers: {'x-tg': tgInit(502)}})).status === 401);
+          const kh = await gCeo(`/ceo/khach?tu=${d0.j.ngay.slice(0, 8)}01&den=${d0.j.ngay}`);
+          t('CEO xem danh sách khách cả tháng, không có SĐT', kh.code === 200 && Array.isArray(kh.j.tele) && Array.isArray(kh.j.dv_rieng) && !JSON.stringify(kh.j, (k, v) => typeof v === 'string' && k.startsWith('env') ? '' : v).match(/"sdt[^"]*":|"0\d{9}"/));
+          t('CEO xem quá 31 ngày bị chặn', (await gCeo('/ceo/khach?tu=2026-01-01&den=2026-03-01')).code === 400);
+          const bc = await gCeo('/ceo/bao-cao?thang=' + d0.j.ngay.slice(0, 7));
+          t('CEO xem báo cáo cả công ty (có dịch vụ, theo ngày)', bc.code === 200 && Array.isArray(bc.j.kpi) && Array.isArray(bc.j.dv) && Array.isArray(bc.j.ngay_ds) && bc.j.team === null);
+          const cv = await gCeo('/cv');
+          t('CEO giao việc được cho toàn công ty', cv.code === 200 && cv.j.ceo === true && cv.j.lead === true && cv.j.nv.length > 0 && cv.j.nv.every(x => x.cty));
+          t('link tele thường không gọi được API CEO', (await phien().get('/api/bg/' + lt2.token + '/ceo/bao-cao')).code === 403);
+          const vc = await gCeo('/ceo/viec');
+          t('CEO AI: đọc danh sách việc toàn công ty', vc.code === 200 && Array.isArray(vc.j.ds) && typeof vc.j.bay_gio === 'number');
+          t('CEO AI: link tele không đọc được việc CEO', (await phien().get('/api/bg/' + lt2.token + '/ceo/viec')).code === 403);
+          const pCeo = (p, b, hd = {}) => fetch(BASE + '/api/bg/' + ceo.token + p, {method: 'POST', headers: {'x-tg': tgInit(504), 'x-hoso': '1', 'content-type': 'application/json', ...hd}, body: JSON.stringify(b)}).then(async r => ({code: r.status, j: await r.json().catch(() => null)}));
+          const aiR = await pCeo('/ceo/ai', {contents: [{role: 'user', parts: [{text: 'hôm nay bao nhiêu khách'}]}]});
+          t('CEO AI: chưa cài khoá Gemini thì báo rõ', aiR.code === 409 || aiR.code === 400 || aiR.code === 502);
+          t('CEO AI: chế độ soát bị chặn', (await pCeo('/ceo/ai', {contents: [{role: 'user', parts: [{text: 'x'}]}]}, {'x-soat': '1'})).code >= 400);
+          t('CEO AI: link tele không hỏi được', (await fetch(BASE + '/api/bg/' + lt2.token + '/ceo/ai', {method: 'POST', headers: {'x-hoso': '1', 'content-type': 'application/json'}, body: '{"contents":[]}'})).status >= 400);
+          await chu2.post('/api/bg-ql/tg-go', {token: ceo.token}); }
         // chủ tra cứu đầy đủ trên Telegram: khoá chủ niêm phong cho máy, phiên chỉ xem
         {
           const dt = phien(), mc = await C.taoCapKhoa(), pubC = JSON.stringify(await C.xuatCongKhai(mc.publicKey));

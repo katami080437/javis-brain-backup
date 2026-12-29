@@ -9,10 +9,12 @@ const phanTram = x => x === null || x === undefined ? '-' : (x * 100).toLocaleSt
 const MAU_DG = {'Đạt': 'dg-xanh', 'Sát KPI': 'dg-vang', 'Cần theo dõi': 'dg-vang', 'Chậm tiến độ': 'dg-do', 'Thấp': 'dg-do', 'Cắt ads': 'dg-do'};
 const mauP = (p, nguoc) => p === null || p === undefined ? '' : (nguoc ? p <= 1 : p >= 1) ? 'dg-xanh' : (nguoc ? p <= 1.15 : p >= 0.85) ? 'dg-vang' : 'dg-do';
 
-function bang(h, cot, dong, chan) {
+function bang(h, cot, dong, chan, moDong) {
   const o = (c, d) => { const v = c[1](d); return h('td', {class: c[2] ? 'n' : ''}, v instanceof Node ? v : String(v ?? '')); };
+  // moDong(d): bấm vào cả dòng (chủ 29/12: bấm khách nào cũng mở được bàn giao tele)
+  const tr = d => { const coMo = moDong && moDong(d, true); return h('tr', coMo ? {style: 'cursor:pointer', title: 'Bấm để xem bàn giao của tele', onclick: e => { if (e.target.closest('a,button,summary')) return; moDong(d); }} : {}, cot.map(c => o(c, d))); };
   return h('div', {class: 'bc-tbl'}, h('table', {}, h('thead', {}, h('tr', {}, cot.map(c => h('th', {text: c[0]})))),
-    h('tbody', {}, dong.map(d => h('tr', {}, cot.map(c => o(c, d)))), chan ? h('tr', {class: 'bc-tong'}, cot.map(c => o(c, chan))) : null)));
+    h('tbody', {}, dong.map(tr), chan ? h('tr', {class: 'bc-tong'}, cot.map(c => o(c, chan))) : null)));
 }
 const o = (h, ten, gt, phu) => h('div', {}, h('span', {class: 'm', text: ten}), h('b', {text: gt}), phu ? h('small', {class: 'm', text: phu}) : null);
 
@@ -70,6 +72,7 @@ export function moBaoCao({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
   chon('bt');
 }
 
+const teleXemL = tr => (tr || []).filter(([n]) => /^(ho ten|ten khach|nghe nghiep|nam sinh|tuoi|dia chi|dich vu|tinh trang|trieu chung|ngay hen|gio hen|da coc|coc|tien xe|so tien xe)/.test(khongDauL(n).trim()));
 const khongDauL = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
 // chi tiết 1 phiếu tư vấn / điều dưỡng bán dịch vụ: dịch vụ + tiền dịch vụ, xét nghiệm, phụ phí (không có bill sản phẩm)
 function chiTietTien(lay, soTien, n, d) {
@@ -80,22 +83,30 @@ function chiTietTien(lay, soTien, n, d) {
   return ten || tien ? `${n}: ${[ten, tien].filter(Boolean).join(' · ')}` : '';
 }
 // Lead tư vấn: mọi khách trong ngày (tele bàn giao + khách lễ tân nhận thẳng + khách tư vấn tự nhập)
-export function khachHomNay({el, h, dl, lay, soNo, soTien, gioVN, ngayDep, ddTom}) {
+// tuy (form CEO 29/12): {tieuDe, phu, coNgay (nhiều ngày: thêm cột Ngày + bảng theo ngày), napLai}
+// Ghép phiếu thành từng dòng khách (dùng chung form lead tư vấn + form CEO 29/12)
+export function lapDongKhach({dl, lay, soNo, soTien, gioVN, ddTom, tuy = {}}) {
   const tenKh = nd => lay(nd, 'ho ten', 'ten khach') || '';
   const kqDv = d => d?.nd ? lay(d.nd, 'ket qua') : '';
   const chiTiet = (n, d) => chiTietTien(lay, soTien, n, d);
+  // chủ 29/12: chốt / không chốt của khách hiện theo kết quả TƯ VẤN VÒNG 1. Chỉ khi chưa có phiếu vòng 1 mới lấy vòng 2.
+  // Dịch vụ chốt chỉ lấy từ vòng có Chốt làm / Cọc (tư vấn điền cả dịch vụ đã tư vấn khi không chốt).
+  const HANG = k => /khong chot/.test(k) ? 2 : /chot lam|^chot$/.test(k) ? 4 : /coc/.test(k) ? 3 : /hen lai/.test(k) ? 1 : 0;
+  const laV2 = d => d?.vong === 2 || d?.laV2 === true;
+  const tot = ds => { const c = ds.filter(d => kqDv(d)); const d = c.find(d => !laV2(d)) || c[0]; return d ? {kq: kqDv(d), d} : null; };
+  const dvChot = ds => ds.filter(d => HANG(khongDauL(kqDv(d))) >= 3).map(d => lay(d.nd, 'dich vu chot')).filter(Boolean).join(' + ');
   const dong = [];
   for (const x of dl.tele) {
-    const vong = [x.dv, x.dv2].filter(d => d?.nd), up = (x.dd || []).filter(d => d.muc === 'upsale' && d.nd);
-    const tien = [...vong, ...up].map(soNo), kq = kqDv(x.dv2) || kqDv(x.dv);
+    const vong = [x.dv, x.dv2 && {...x.dv2, laV2: true}].filter(d => d?.nd), up = (x.dd || []).filter(d => d.muc === 'upsale' && d.nd);
+    const tien = [...vong, ...up].map(soNo), kq = tot(vong)?.kq || '';
     const den = !!(x.lt || x.dv || x.dv2);
     // chủ 28/12: gom mọi tiền dịch vụ của khách (lễ tân thu đầu vào + các vòng tư vấn + điều dưỡng bán dịch vụ), trừ bill sản phẩm
     const ltNd = x.lt?.nd || (x.buoc === 'le_tan' ? x.nd : null), loaiPhi = ltNd ? lay(ltNd, 'loai phi thu') : '';
     const ltT = ltNd && !/khong thu/.test(khongDauL(loaiPhi)) ? soTien(lay(ltNd, 'so tien thu')) : 0;
     const ct = [...vong.map((d, i) => [`Vòng ${i + 1}`, d]), ...up.map(d => [`ĐD bán${d.vong > 1 ? ' vòng ' + d.vong : ''}`, d])].map(([n, d]) => chiTiet(n, d)).filter(Boolean);
-    dong.push({ltT, ltLoai: ltT ? loaiPhi : '', ct: ct.join(' | '),ma: x.nd?.ma_kh || '?', ten: tenKh(ltNd) || tenKh(x.nd), dv: lay(x.nd, 'dich vu'), tele: x.buoc === 'tele' ? x.nguoi : '(lễ tân nhận thẳng)',
+    dong.push({goc: x, them: [], tk: x.tk || '', ngay: x.ngay || '', ltT, ltLoai: ltT ? loaiPhi : '', ct: ct.join(' | '),ma: x.nd?.ma_kh || '?', ten: tenKh(ltNd) || tenKh(x.nd), dv: lay(x.nd, 'dich vu'), tele: x.buoc === 'tele' ? x.nguoi : '(lễ tân nhận thẳng)',
       hen: lay(x.nd, 'gio hen', 'gio den'), den: x.lt ? gioVN(x.lt.luc) : '', lt: x.lt?.nguoi || '', v1: x.dv ? `${x.dv.nguoi} ${gioVN(x.dv.luc)}` : '', v2: x.dv2 ? `${x.dv2.nguoi} ${gioVN(x.dv2.luc)}` : '',
-      kq: den ? kq || (vong.length ? 'đã tư vấn' : 'chờ tư vấn') : 'chưa đến', chot: lay(x.dv2?.nd, 'dich vu chot') || lay(x.dv?.nd, 'dich vu chot'),
+      kq: den ? kq || (vong.length ? 'đã tư vấn' : 'chờ tư vấn') : 'chưa đến', chot: dvChot(vong), vongDs: vong,
       bill: ltT + tien.reduce((a, v) => a + v.tong, 0), thu: ltT + tien.reduce((a, v) => a + v.tt, 0), no: tien.reduce((a, v) => a + v.no, 0),
       dd: (x.dd || []).filter(d => d.muc !== 'san_pham').map(ddTom).join(' | '), coDen: den, coTv: vong.length > 0});
   }
@@ -104,52 +115,76 @@ export function khachHomNay({el, h, dl, lay, soNo, soTien, gioVN, ngayDep, ddTom
   for (const x of dl.dv_rieng || []) {
     const t = x.nd ? soNo(x) : {tong: 0, tt: 0, no: 0};
     const ma = String(x.nd?.ma_kh || '').toUpperCase().trim();
-    const cu = ma && dong.find(d => String(d.ma).toUpperCase().trim() === ma);
+    const cu = ma && dong.find(d => String(d.ma).toUpperCase().trim() === ma && (!tuy.coNgay || d.ngay === (x.ngay || '')));
     if (cu) {
       const o = x.vong === 2 ? 'v2' : 'v1', nhan = `${x.nguoi} ${gioVN(x.luc)}`;
       const trung = String(cu[o]).startsWith(x.nguoi + ' ');
       if (!cu[o]) cu[o] = nhan;
       if (trung) { boQua.add(x); continue; }
+      cu.them.push(x);
       cu.bill += t.tong; cu.thu += t.tt; cu.no += t.no; cu.coDen = cu.coTv = true;
       { const c = chiTiet(x.vong === 2 ? 'Vòng 2' : 'Vòng 1', x); if (c) cu.ct = [cu.ct, c].filter(Boolean).join(' | '); }
-      if (!cu.kq || /^(chờ tư vấn|đã tư vấn|chưa đến)$/.test(cu.kq)) cu.kq = kqDv(x) || 'đã tư vấn';
-      if (!cu.chot) cu.chot = lay(x.nd, 'dich vu chot');
+      if (!cu.tk && x.tk) cu.tk = x.tk;
+      cu.vongDs = [...(cu.vongDs || []), x];
+      cu.kq = tot(cu.vongDs)?.kq || 'đã tư vấn'; cu.chot = dvChot(cu.vongDs);
       continue;
     }
-    dong.push({ma: x.nd?.ma_kh || '?', ten: tenKh(x.nd), dv: lay(x.nd, 'dich vu'), tele: '(không qua tele)', hen: '', den: '', lt: '', v1: x.vong === 2 ? '' : `${x.nguoi} ${gioVN(x.luc)}`, v2: x.vong === 2 ? `${x.nguoi} ${gioVN(x.luc)}` : '',
-      kq: kqDv(x) || 'đã tư vấn', chot: lay(x.nd, 'dich vu chot'), bill: t.tong, thu: t.tt, no: t.no, dd: '', coDen: true, coTv: true, ltT: 0, ltLoai: '', ct: chiTiet(x.vong === 2 ? 'Vòng 2' : 'Vòng 1', x) || ''});
+    dong.push({goc: null, rieng: x, them: [], tk: x.tk || '', ngay: x.ngay || '', ma: x.nd?.ma_kh || '?', ten: tenKh(x.nd), dv: lay(x.nd, 'dich vu'), tele: '(không qua tele)', hen: '', den: '', lt: '', v1: x.vong === 2 ? '' : `${x.nguoi} ${gioVN(x.luc)}`, v2: x.vong === 2 ? `${x.nguoi} ${gioVN(x.luc)}` : '',
+      kq: kqDv(x) || 'đã tư vấn', chot: dvChot([x]), vongDs: [x], bill: t.tong, thu: t.tt, no: t.no, dd: '', coDen: true, coTv: true, ltT: 0, ltLoai: '', ct: chiTiet(x.vong === 2 ? 'Vòng 2' : 'Vòng 1', x) || ''});
   }
+  return {dong, boQua};
+}
+export function khachHomNay({el, h, dl, lay, soNo, soTien, gioVN, ngayDep, ddTom, tuy = {}}) {
+  const tenKh = nd => lay(nd, 'ho ten', 'ten khach') || '';
+  const {dong, boQua} = lapDongKhach({dl, lay, soNo, soTien, gioVN, ddTom, tuy});
   const laChot = d => /chot lam|coc/.test(String(d.kq).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase());
   const laFail = d => /khong chot/.test(String(d.kq).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase());
   const cong = f => dong.reduce((a, d) => a + (d[f] || 0), 0);
   const den = dong.filter(d => d.coDen), chot = dong.filter(laChot), fail = dong.filter(laFail);
-  const sapXep = [...dong].sort((a, b) => (b.coDen - a.coDen) || String(a.den || a.hen).localeCompare(String(b.den || b.hen)));
+  const sapXep = [...dong].sort((a, b) => (tuy.coNgay ? String(a.ngay).localeCompare(String(b.ngay)) : 0) || (b.coDen - a.coDen) || String(a.den || a.hen).localeCompare(String(b.den || b.hen)));
   const tv = {};
   for (const x of [...dl.tele.flatMap(t => [t.dv, t.dv2]), ...(dl.dv_rieng || []).filter(x => !boQua.has(x))]) if (x?.nd) {
-    const o = tv[x.nguoi] ||= {ten: x.nguoi, khach: 0, chot: 0, thu: 0};
-    o.khach++; if (/chot lam|coc/i.test(String(lay(x.nd, 'ket qua')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())) o.chot++; o.thu += soNo(x).tt;
+    const o = tv[x.nguoi] ||= {ten: x.nguoi, khach: 0, chot: 0, thu: 0, bill: 0};
+    o.khach++; if (/chot lam|coc/i.test(String(lay(x.nd, 'ket qua')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())) o.chot++; { const t = soNo(x); o.thu += t.tt; o.bill += t.tong; }
   }
   // chủ 29/12: lead tư vấn xem TOÀN BỘ phiếu bàn giao của tele trong ngày (lịch hẹn + triệu chứng, ghi chú, tiền xe, nguồn...), bấm từng khách để mở
   const teleDs = dl.tele.filter(x => x.buoc === 'tele' && x.nd).sort((a, b) => String(lay(a.nd, 'gio hen')).localeCompare(String(lay(b.nd, 'gio hen'))));
   const theTele = teleDs.length ? h('div', {class: 'the'}, h('h2', {text: `Bàn giao của tele (${teleDs.length} khách)`}), h('p', {class: 'm', text: 'Bấm vào từng khách để xem toàn bộ thông tin tele đã bàn giao.'}),
-    teleDs.map(x => h('details', {class: 'bg-kq', style: 'margin:6px 0'},
+    teleDs.map(x => h('details', {class: 'bg-kq', style: 'margin:6px 0', 'data-tele': String(x.id)},
       h('summary', {text: [lay(x.nd, 'gio hen') || '--:--', x.nd.ma_kh || '?', lay(x.lt?.nd, 'ho ten') || tenKh(x.nd) || '-', lay(x.nd, 'dich vu'), `Tele ${x.nguoi} ${gioVN(x.luc)}`, x.lt ? `đã tới lễ tân ${gioVN(x.lt.luc)}` : 'chưa tới'].filter(Boolean).join(' · ')}),
-      (x.nd.truong || []).map(([n, v]) => h('div', {style: 'white-space:pre-line;margin:4px 0'}, h('b', {text: n + ': '}), String(v)))))) : null;
+      teleXemL(x.nd.truong).map(([n, v]) => h('div', {style: 'white-space:pre-line;margin:4px 0'}, h('b', {text: n + ': '}), String(v)))))) : null;
+  // chủ 29/12: bấm tên tele ở bảng Từng khách mở ngay toàn bộ phiếu bàn giao (ghi chú đầy đủ) của tele đó
+  const hop = h('dialog', {style: 'max-width:640px;width:92vw;border:1px solid #ccd6e2;border-radius:12px;padding:14px'});
+  const moTele = x => {
+    hop.replaceChildren(
+      h('h2', {style: 'margin:0 0 6px', text: `Bàn giao tele · ${x.nd.ma_kh || '?'} ${lay(x.lt?.nd, 'ho ten') || tenKh(x.nd) || ''}`}),
+      h('div', {class: 'm', text: `Tele ${x.nguoi || '?'} · gửi ${gioVN(x.luc)}${x.ngay ? ' ngày ' + ngayDep(x.ngay) : ''}`}),
+      ...teleXemL(x.nd.truong).filter(([, v]) => v !== '' && v != null).map(([n, v]) => h('div', {style: 'white-space:pre-line;margin:6px 0'}, h('b', {text: n + ': '}), String(v))),
+      h('button', {type: 'button', class: 'btn phu', style: 'margin-top:8px', text: 'Đóng', onclick: () => hop.close()}));
+    if (typeof hop.showModal === 'function') hop.showModal(); else hop.setAttribute('open', '');
+  };
+  hop.addEventListener('click', e => { if (e.target === hop) hop.close(); });
+  const oTele = d => d.goc?.buoc === 'tele' && d.goc.nd
+    ? h('a', {href: '#', style: 'color:#1b4f8a;text-decoration:underline', text: d.tele, onclick: e => { e.preventDefault(); moTele(d.goc); }}) : d.tele;
   el.replaceChildren(
-    h('div', {class: 'the dau'}, h('h1', {text: 'Khách hôm nay'}), h('div', {class: 'm', text: `Ngày ${ngayDep(dl.ngay)} · số theo lúc mở form, bấm Tải lại để cập nhật`}),
-      h('button', {type: 'button', class: 'btn phu', text: 'Tải lại', onclick: () => location.reload()})),
+    hop,
+    h('div', {class: 'the dau'}, h('h1', {text: tuy.tieuDe || 'Khách hôm nay'}), h('div', {class: 'm', text: tuy.phu || `Ngày ${ngayDep(dl.ngay)} · số theo lúc mở form, bấm Tải lại để cập nhật`}),
+      h('button', {type: 'button', class: 'btn phu', text: 'Tải lại', onclick: tuy.napLai || (() => location.reload())})),
     h('div', {class: 'the'}, h('div', {class: 'tot'},
       o(h, 'Khách hẹn / nhập', tien(dong.length)), o(h, 'Khách đã đến', tien(den.length), `${tien(dong.length - den.length)} chưa đến`),
       o(h, 'Chốt (làm + cọc)', tien(chot.length), den.length ? `tỉ lệ ${phanTram(chot.length / den.length)}` : ''), o(h, 'Không chốt', tien(fail.length)),
       o(h, 'Tổng bill (trừ sản phẩm)', tienGon(cong('bill')), cong('ltT') ? `lễ tân thu ${tienGon(cong('ltT'))}` : ''), o(h, 'Đã thu', tienGon(cong('thu')), cong('no') ? `còn nợ ${tienGon(cong('no'))}` : ''))),
+    tuy.coNgay && dong.length ? h('div', {class: 'the'}, h('h2', {text: 'Theo ngày'}),
+      bang(h, [['Ngày', x => ngayDep(x.ngay)], ['Khách hẹn / nhập', x => tien(x.n), 1], ['Đã đến', x => tien(x.den), 1], ['Chốt', x => tien(x.chot), 1], ['Không chốt', x => tien(x.fail), 1], ['Tổng bill', x => tienGon(x.bill), 1], ['Đã thu', x => tienGon(x.thu), 1], ['Còn nợ', x => x.no ? tienGon(x.no) : '', 1]],
+        Object.values(dong.reduce((a, d) => { const o = a[d.ngay] ||= {ngay: d.ngay, n: 0, den: 0, chot: 0, fail: 0, bill: 0, thu: 0, no: 0}; o.n++; o.den += d.coDen ? 1 : 0; o.chot += laChot(d) ? 1 : 0; o.fail += laFail(d) ? 1 : 0; o.bill += d.bill || 0; o.thu += d.thu || 0; o.no += d.no || 0; return a; }, {})).sort((a, b) => a.ngay.localeCompare(b.ngay)))) : null,
     Object.keys(tv).length ? h('div', {class: 'the'}, h('h2', {text: 'Theo tư vấn'}),
-      bang(h, [['Tư vấn', x => x.ten], ['Lượt tư vấn', x => tien(x.khach), 1], ['Chốt', x => tien(x.chot), 1], ['Đã thu', x => tienGon(x.thu), 1]], Object.values(tv).sort((a, b) => b.thu - a.thu))) : null,
+      bang(h, [['Tư vấn', x => x.ten], ['Lượt tư vấn', x => tien(x.khach), 1], ['Chốt', x => tien(x.chot), 1], ['Tỉ lệ chốt', x => phanTram(x.khach ? x.chot / x.khach : null), 1], ['Tổng bill', x => tienGon(x.bill), 1], ['Đã thu', x => tienGon(x.thu), 1]], Object.values(tv).sort((a, b) => b.thu - a.thu))) : null,
     h('div', {class: 'the'}, h('h2', {text: 'Từng khách'}),
-      dong.length ? bang(h, [['Mã KH', d => d.ma], ['Tên khách', d => d.ten], ['Dịch vụ', d => d.dv], ['Tele', d => d.tele], ['Giờ hẹn', d => d.hen], ['Lễ tân nhận', d => d.den ? `${d.den} ${d.lt}` : ''], ['Lễ tân thu', d => d.ltT ? `${d.ltLoai ? d.ltLoai + ' ' : ''}${tienGon(d.ltT)}` : '', 1],
+      dong.length ? bang(h, [...(tuy.coNgay ? [['Ngày', d => d.ngay ? ngayDep(d.ngay) : '']] : []), ['Mã KH', d => d.ma], ['Tên khách', d => d.ten], ['Dịch vụ', d => d.dv], ['Tele (bấm xem bàn giao)', d => d.ma === 'Tổng' ? '' : oTele(d)], ['Giờ hẹn', d => d.hen], ['Lễ tân nhận', d => d.den ? `${d.den} ${d.lt}` : ''], ['Lễ tân thu', d => d.ltT ? `${d.ltLoai ? d.ltLoai + ' ' : ''}${tienGon(d.ltT)}` : '', 1],
         ['Tư vấn vòng 1', d => d.v1], ['Vòng 2', d => d.v2], ['Kết quả', d => h('span', {class: 'dg ' + (laChot(d) ? 'dg-xanh' : laFail(d) ? 'dg-do' : d.coDen ? 'dg-vang' : 'dg-xam'), text: d.kq})],
         ['Dịch vụ chốt', d => d.chot], ['Chi tiết tiền dịch vụ', d => d.ct], ['Tổng bill', d => d.bill ? tienGon(d.bill) : '', 1], ['Đã thu', d => d.thu ? tienGon(d.thu) : '', 1], ['Còn nợ', d => d.no ? tienGon(d.no) : '', 1], ['Điều dưỡng', d => d.dd]],
-        sapXep, {ma: 'Tổng', ten: '', dv: '', tele: '', hen: '', den: '', lt: '', v1: '', v2: '', kq: `${chot.length} chốt`, chot: '', ct: '', ltT: cong('ltT'), ltLoai: '', bill: cong('bill'), thu: cong('thu'), no: cong('no'), dd: ''})
-        : h('p', {class: 'm', text: 'Hôm nay chưa có khách nào.'})), theTele);
+        sapXep, {ngay: '', ma: 'Tổng', ten: '', dv: '', tele: '', hen: '', den: '', lt: '', v1: '', v2: '', kq: `${chot.length} chốt`, chot: '', ct: '', ltT: cong('ltT'), ltLoai: '', bill: cong('bill'), thu: cong('thu'), no: cong('no'), dd: ''}, (d, chiXet) => { const g = d.goc?.buoc === 'tele' && d.goc.nd ? d.goc : null; if (!g) return false; if (!chiXet) moTele(g); return true; })
+        : h('p', {class: 'm', text: tuy.coNgay ? 'Không có khách nào trong khoảng này.' : 'Hôm nay chưa có khách nào.'})), theTele);
 }
 
 // Bàn giao của nhân sự trong team (chủ 27/12): lead tele chọn ngày gửi phiếu, thấy từng khách tele trong team đã bàn giao và khách đang ở đâu.
@@ -226,7 +261,7 @@ function lichTeam({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
         if (ma && thay.has(ma)) continue; // khách hẹn lại nhiều lần: lấy phiếu mới nhất
         if (ma) thay.add(ma);
         goc.push({ma: ma || '?', ten: lay(nd, 'ho ten', 'ten khach'), dv: lay(nd, 'dich vu'), ngayHen: chuanNgay(lay(nd, 'ngay hen')), gioHen: String(lay(nd, 'gio hen') || '').trim(),
-          tele: x.tele, lt: x.lt, tv: x.dv});
+          tele: x.tele, lt: x.lt, tv: x.dv, ga: x.ga || []});
       }
       ve();
     } catch (e) { kq.replaceChildren(h('div', {class: 'loi', text: e.message})); }
@@ -264,6 +299,16 @@ function lichTeam({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
           o(h, 'Đã đến', String(daDen), ds.length ? phanTram(daDen / ds.length) : ''),
           o(h, 'Giờ đông nhất', nong.length ? nhanGio(nong[0][0]) : '-', nong.length ? `${nong[0][1]} khách` : '')),
         nong.length > 1 ? h('p', {class: 'm', text: 'Dồn khách nhiều: ' + nong.map(([g, n]) => `${nhanGio(g)} (${n} khách)`).join(', ')}) : null),
+      ...(() => { const co = ds.filter(x => x.ga.length && !x.den); const tg = s => s >= 60 ? `${Math.floor(s / 60)}p${s % 60}s` : `${s}s`;
+        return co.length ? [h('div', {class: 'the'}, h('h2', {text: `📌 Tóm tắt ghi âm, chat khách sắp đến (${co.length})`}),
+          h('p', {class: 'm', text: 'Gemini tóm tắt các cuộc gọi tổng đài từ 20 giây và chat Zalo của khách có hẹn, chưa đến. Đọc trước để đón khách.'}),
+          ...co.map(x => h('details', {style: 'margin:6px 0'}, h('summary', {}, h('b', {text: `${ngayDep(x.ngayHen).slice(0, 5)} ${x.gioHen || ''} · ${x.ma} ${x.ten || ''}`}), h('span', {class: 'm', text: ` · ${x.tele || ''} · ${x.ga.length} cuộc`})),
+            ...x.ga.map(g => h('div', {style: 'margin:6px 0 10px 8px'},
+              h('div', {class: 'm', text: [gioVN(g.luc), g.nhan_vien, g.chieu, g.giay ? tg(g.giay) : '', g.loai === 'zalo' ? `💬 Chat Zalo · ${g.so_tin} tin` : g.tom_tat === undefined ? 'đang chấm' : `${g.diem ?? '?'}/10${g.loi_nang ? ', ' + g.loi_nang + ' lỗi nặng' : ''}`].filter(Boolean).join(' · ')}),
+              g.tom_tat ? h('div', {text: 'Tóm tắt: ' + g.tom_tat}) : null,
+              g.nhu_cau_khach ? h('div', {text: 'Nhu cầu: ' + g.nhu_cau_khach}) : null,
+              g.ket_qua ? h('div', {text: 'Kết quả: ' + g.ket_qua}) : null,
+              g.goi_y?.length ? h('div', {class: 'm', text: 'Lưu ý: ' + g.goi_y.join('; ')}) : null)))))] : []; })(),
       h('div', {class: 'the'}, h('h2', {text: 'Khách hẹn theo khung giờ'}), bang(h, cotGio, gios),
         h('p', {class: 'm', text: 'Ô đỏ là khung giờ dồn khách nhiều nhất, ô vàng là khá đông. Giờ lấy theo ô "Giờ hẹn đến" tele điền.'})),
       h('div', {class: 'the'}, h('h2', {text: 'Theo telesale'}),
@@ -281,3 +326,5 @@ function lichTeam({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
     h('p', {class: 'm', text: 'Khách các tele trong team đã bàn giao có ngày hẹn trong khoảng đã chọn (phiếu 60 ngày gần nhất, khách hẹn lại tính theo phiếu mới nhất).'})), kq);
   nap();
 }
+
+export {bang, tien, tienGon, phanTram, o as oSo, MAU_DG, mauP};

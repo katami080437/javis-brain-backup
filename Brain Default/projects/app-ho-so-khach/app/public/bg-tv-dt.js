@@ -39,8 +39,13 @@ export function moDoanhThuTv({el, h, api, giaiK, lay, khongDau, ngayDep, hom}) {
       const ngays = [...new Set(dong.map(d => d.ngay))];
       const tvs = r.lead ? [...new Set(dong.map(d => d.tv))].map(t => ({t, ds: dong.filter(d => d.tv === t)})).sort((a, b) => cong(b.ds, 'tong') - cong(a.ds, 'tong')) : [];
       tieuDe.textContent = r.lead ? 'Doanh thu toàn bộ (trừ sản phẩm)' : 'Doanh thu của tôi';
-      kq.replaceChildren(
-        h('div', {class: 'the'}, h('h2', {text: `Tổng doanh thu: ${vnd(cong(dong, 'tong'))}`}),
+      const kt = r.kt, ngD = n => n.split('-').reverse().slice(0, 2).join('/');
+      const theKt = kt ? h('div', {class: 'the'}, h('h2', {text: `Doanh thu cả tháng (kế toán): ${vnd(kt.tong)}`}),
+        h('div', {class: 'm', text: `Từ ${ngD(kt.tu)} đến ${ngD(kt.den)} · ${kt.khach} lượt khách đến · theo phiếu thu kế toán (dịch vụ, phí khám, cọc), gồm cả những ngày trước khi tư vấn dùng form, không tính tiền bán sản phẩm.`}),
+        kt.dv.length ? h('div', {class: 'm', text: 'Theo dịch vụ: ' + kt.dv.map(x => `${x.dv} ${vnd(x.dt)}`).join(' · ')}) : null,
+        h('details', {}, h('summary', {text: 'Xem theo từng ngày'}), ...kt.ngay.slice().reverse().map(o => h('div', {class: 'pg-dong'}, h('b', {text: `${ngD(o.ngay)} · ${vnd(o.dt)}`}), h('span', {class: 'm', text: ` · ${o.khach} khách`}))))) : null;
+      kq.replaceChildren(theKt,
+        h('div', {class: 'the'}, h('h2', {text: `${kt ? 'Theo phiếu tư vấn trên form: ' : 'Tổng doanh thu: '}${vnd(cong(dong, 'tong'))}`}),
           h('div', {class: 'm', text: `${new Set(dong.map(d => d.ma)).size} khách · ${dong.length} phiếu · ${thang ? 'tháng ' + tu.slice(5, 7) + '/' + tu.slice(0, 4) : 'ngày ' + ngayDep(tu)}`}),
           h('div', {class: 'm', text: `${r.lead ? `Lễ tân đầu vào ${vnd(cong(dong, 'lt'))} · ` : ''}Tiền dịch vụ ${vnd(cong(dong, 'dv'))} · Xét nghiệm ${vnd(cong(dong, 'xn'))} · Phụ phí ${vnd(cong(dong, 'pp'))}`})),
         tvs.length ? h('div', {class: 'the'}, h('h2', {text: 'Theo từng người'}), ...tvs.map(x => h('div', {class: 'pg-dong'},

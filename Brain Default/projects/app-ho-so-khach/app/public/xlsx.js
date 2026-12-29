@@ -115,13 +115,15 @@ export async function docHoSoCs(files, chuanSo, khongDau) {
           const o = {moc: gc.moc, ngay: '', ngay_goc: '', nd: '', td: ''};
           gc.cols.forEach((c, i) => {
             const sl = kd(sub[c]), v = r[c]; if (v == null || v === '') return;
-            const loai = coSub && sl ? (sl === 'ngay' ? 'ngay' : sl.includes('thai do') ? 'td' : 'nd') : ['ngay', 'nd', 'td'][i] || 'nd';
+            const loai = coSub && sl ? (/^n*gay$/.test(sl) ? 'ngay' : sl.includes('thai do') ? 'td' : 'nd') : ['ngay', 'nd', 'td'][i] || 'nd';
             if (loai === 'ngay') { o.ngay = ngayOf(v); if (!o.ngay) o.ngay_goc = tx(v).slice(0, 30); } else o[loai] = [o[loai], tx(v)].filter(Boolean).join('; ');
           });
           if (o.ngay || o.nd || o.td || o.ngay_goc) cs.push(o);
         }
         const dong = {ngay, dv: cot.dv != null ? tx(r[cot.dv]) : '', sp: cot.sp != null ? tx(r[cot.sp]) : '', ekip, cskh: cot.cskh != null ? tx(r[cot.cskh]).slice(0, 40) : '',
           tt: cot.tt != null ? tx(r[cot.tt]) : '', ghi: cot.ghi != null ? tx(r[cot.ghi]) : '', cs, ten, ns: cot.ns != null ? (typeof r[cot.ns] === 'number' && r[cot.ns] > 20000 ? ngayOf(r[cot.ns]).split('-').reverse().join('/') : tx(r[cot.ns])) : '', ma: maOk, so};
+        // tab KH11: cột CSKH PHỤ TRÁCH ghi kết quả (FAIL, Cọc DV...), chuyển sang trạng thái
+        if (/^(fail|coc|chot|huy|tai kham|da coc|da chot)\b/.test(kd(dong.cskh))) { dong.tt = [dong.cskh, dong.tt].filter(Boolean).join(' · '); dong.cskh = ''; }
         if (maOk && so) soMa.set(so, maOk);
         const kh = maOk ? 'm:' + maOk : so ? 's:' + so : 't:' + kd(ten) + '|' + ngay;
         if (!nhom.has(kh)) nhom.set(kh, []);

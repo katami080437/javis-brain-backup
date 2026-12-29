@@ -344,3 +344,9 @@ dialog.hoi-app p{white-space:pre-line;margin:0 0 6px;font-size:15px;line-height:
 dialog.hoi-app .row{display:flex;gap:10px;justify-content:flex-end}
 /* iPhone mở app từ màn hình chính: đẩy đầu trang xuống dưới thanh giờ/pin để không che nút Telegram */
 header{padding-top:max(14px,calc(env(safe-area-inset-top) + 6px))}
+
+/* gợi ý tra cứu (29/12) */
+.goiy{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.goiy:empty{display:none}
+.goiy-dong{display:block;width:100%;text-align:left;padding:11px 12px;border:1px solid #cfd8e3;border-radius:10px;background:#fff;font-size:15px;line-height:1.35;color:inherit;cursor:pointer}
+.goiy-dong:hover,.goiy-dong:active{background:#eef4ff;border-color:#8fb0e8}

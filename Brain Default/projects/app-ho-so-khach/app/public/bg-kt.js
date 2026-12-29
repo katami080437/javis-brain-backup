@@ -42,6 +42,8 @@ export async function moKeToan({GOC, thanhTab, $, h, api, K, KID, dl, HDN}) {
   const TAB = [['dc', 'Đối chiếu', 'Doanh thu theo ngày', () => M.manDoiChieu()], ['cn', 'Công nợ', 'Khách còn nợ, thiếu bill', () => M.manCongNo()],
     ...(Date.now() < Date.parse('2027-01-01T00:00:00+07:00') ? [['luong', 'Tính lương', 'Khách đã làm cả tháng (tạm)', () => M.manLuong()]] : []),
     ['dx', 'Đề xuất', 'Thu chi, công việc', () => { if (!dxEl) { dxEl = h('div', {}); import('./bg-dx.js').then(m => m.moDeXuat({el: dxEl, h, api, K, KID, dl})).catch(e => dxEl.replaceChildren(loi(e.message))); } return dxEl; }],
+    // chủ 29/12: TP HCNS giao việc cho kế toán, kế toán báo tiến độ / xin gia hạn ở đây
+    ['cv', 'Công việc', 'Việc được giao, hạn chót', () => { const el = h('div', {}); import('./bg-cv.js').then(m => m.moCongViec({el, h, api, dl: {...dl, soat: new URLSearchParams(location.search).has('soat')}})).catch(e => el.replaceChildren(loi(e.message))); return el; }],
     ['hd', 'Hướng dẫn', 'Cách dùng', () => HDN.ve(h, 'ketoan')]];
   let dxEl = null;
   const mo = t => {
@@ -51,5 +53,5 @@ export async function moKeToan({GOC, thanhTab, $, h, api, K, KID, dl, HDN}) {
   thanhTab.replaceChildren(...TAB.map(([t, ten, phu]) => h('button', {type: 'button', role: 'tab', 'data-t': t, onclick: () => mo(t)}, h('span', {class: 'tx'}, h('b', {text: ten}), h('small', {text: phu})))));
   thanhTab.hidden = false;
   if (!priv) goc.before(h('div', {class: 'loi', text: 'Chưa có khoá xem ảnh bill cho form kế toán. Vẫn đối chiếu được số; muốn xem bill thì nhờ chủ mở tab Bàn giao trên app một lần.'}));
-  mo('dc');
+  mo(new URLSearchParams(location.search).has('cv') ? 'cv' : 'dc');
 }

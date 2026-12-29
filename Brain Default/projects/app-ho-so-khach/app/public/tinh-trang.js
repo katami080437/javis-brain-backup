@@ -29,6 +29,8 @@ export function taoTinhTrang({h, api, gioVN, ngay = () => '', buoc = ''}) {
     el.replaceChildren(
       h('span', {class: 'tt-cuoi ' + (cuoi.buoc === 've' || (cuoi.fail && cuoi.vong !== 2) ? 've' : cuoi.xong ? 'ok' : 'dang'), text: 'Hiện tại: ' + chu(cuoi)}),
       ev.length > 1 ? h('span', {class: 'm', text: ' · ' + ev.slice(0, -1).map(chu).join(' → ')}) : null);
+    // chủ 29/12: khách huỷ hoặc tư vấn báo fail thì thẻ khách đỏ
+    const the = el.closest?.('.bg-kh'); if (the) the.classList.toggle('kh-huy', cuoi.buoc === 've' || (cuoi.buoc === 'dv' && !!cuoi.fail && cuoi.vong !== 2));
   };
   const nap = async () => {
     try { const r = await api('GET', '/tinh-trang' + (ngay() ? '?ngay=' + encodeURIComponent(ngay()) : '')); tt = r.tt || {}; } catch { return; }
@@ -46,7 +48,7 @@ export function taoTinhTrang({h, api, gioVN, ngay = () => '', buoc = ''}) {
   nap(); lap();
   return {
     // phần tử trạng thái cho 1 khách (gắn vào dòng danh sách)
-    o(id) { const el = h('div', {class: 'tt-kh'}); o.set(id, el); ve(id, el); return el; },
+    o(id) { const el = h('div', {class: 'tt-kh'}); o.set(id, el); ve(id, el); setTimeout(() => el.isConnected && ve(id, el), 0); return el; },
     // tele, CSKH: ô "Khách đã đến cửa", tích là bot báo nhóm lễ tân ra đón (chủ 27/12)
     oDen(id, bao) {
       const ev = () => tt[id] || [], co = () => ev().some(e => e.buoc === 'den'), daDon = () => ev().some(e => !['den', 've'].includes(e.buoc));

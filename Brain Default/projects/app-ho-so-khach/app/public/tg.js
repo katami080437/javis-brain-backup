@@ -48,7 +48,7 @@ async function khoaMay() {
   }
   return {priv: kp.privateKey, pub: JSON.stringify(await crypto.subtle.exportKey('jwk', kp.publicKey))};
 }
-const VAI = [['tele', 'Telesale'], ['ctv', 'CTV (cộng tác viên tele)'], ['le_tan', 'Lễ tân'], ['dv', 'Tư vấn'], ['dd', 'Điều dưỡng'], ['cskh', 'CSKH'], ['kho', 'Kho'], ['hcns', 'Phòng HCNS'], ['ketoan', 'Kế toán'], ['chu_tra', 'Chủ (tra cứu hồ sơ)'], ['quanly', 'Quản lý (nhận báo đề xuất)']];
+const VAI = [['tele', 'Telesale'], ['ctv', 'CTV (cộng tác viên tele)'], ['le_tan', 'Lễ tân'], ['dv', 'Tư vấn'], ['dd', 'Điều dưỡng'], ['cskh', 'CSKH'], ['kho', 'Kho'], ['hcns', 'Phòng HCNS'], ['ketoan', 'Kế toán'], ['ceo', 'CEO'], ['chu_tra', 'Chủ (tra cứu hồ sơ)'], ['quanly', 'Quản lý (nhận báo đề xuất)']];
 function formKhai(may, ten_tg, ghiChu, vai0 = '') {
   const oTen = h('input', {type: 'text', autocomplete: 'name', placeholder: 'Họ tên đầy đủ', value: ten_tg || '', maxlength: 60});
   const oVai = h('select', {}, h('option', {value: '', text: '-- Chọn bộ phận --'}), VAI.map(([v, t]) => h('option', {value: v, text: t})));
