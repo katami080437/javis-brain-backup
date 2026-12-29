@@ -270,7 +270,7 @@ export default {
      "Gõ tên đăng nhập, mật khẩu, bấm \"Đăng nhập\".",
      "Nếu đã bật Face ID thì chạm Face ID / vân tay khi máy hỏi. Lỡ bỏ qua thì bấm \"Xác nhận bằng Face ID / vân tay\".",
      "Nếu dùng mã OTP thì app hiện ô \"Mã OTP 6 số (ứng dụng xác thực)\": mở ứng dụng xác thực, gõ mã đang hiện, bấm \"Đăng nhập\".",
-     "Rời máy quá 15 phút hoặc tải lại trang, app hiện màn \"Mở khoá dữ liệu\": nhập lại mật khẩu, bấm \"Mở khoá\"."
+     "Rời máy quá 2 tiếng hoặc tải lại trang, app hiện màn \"Mở khoá dữ liệu\": nhập lại mật khẩu, bấm \"Mở khoá\"."
     ],
     "luu": [
      "Dùng xong trên máy chung thì bấm \"Thoát\" ở góc trên."
@@ -998,11 +998,11 @@ export default {
     "id": "mo-khoa",
     "tieu": "2. Mở khoá dữ liệu",
     "buoc": [
-     "Khi tải lại trang, hoặc rời máy quá 15 phút, app hiện màn \"Mở khoá dữ liệu\".",
+     "Khi tải lại trang, hoặc rời máy quá 2 tiếng, app hiện màn \"Mở khoá dữ liệu\".",
      "Gõ lại \"Mật khẩu\" rồi bấm \"Mở khoá\". Dữ liệu khách mở lại như cũ."
     ],
     "luu": [
-     "Đây là cơ chế an toàn: rời máy 15 phút là app tự khoá để người khác không xem trộm được hồ sơ khách."
+     "Đây là cơ chế an toàn: rời máy 2 tiếng là app tự khoá để người khác không xem trộm được hồ sơ khách."
     ]
    },
    {
@@ -1389,7 +1389,7 @@ export default {
     "id": "mo-khoa",
     "tieu": "2. Mở khoá dữ liệu",
     "buoc": [
-     "Khi tải lại trang, hoặc rời máy quá 15 phút, app hiện màn \"Mở khoá dữ liệu\".",
+     "Khi tải lại trang, hoặc rời máy quá 2 tiếng, app hiện màn \"Mở khoá dữ liệu\".",
      "Gõ lại \"Mật khẩu\" rồi bấm \"Mở khoá\"."
     ],
     "luu": [

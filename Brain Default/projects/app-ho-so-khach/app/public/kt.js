@@ -2,12 +2,14 @@
 // U: {h, card, loi, nutGui, truong, nhap, chuanMa, khongDauVN, gioPhut, get, post, giai, moBill, kid, doiKhoa}
 // Kế toán không xuất Excel/CSV (chủ yêu cầu): chỉ xem, đối chiếu Khớp / Lệch.
 import {tienPhieu} from './tien-phieu.js';
+// ô 'Trừ tiền cọc - khám', 'Trừ tiền xe' là khoản trừ, không phải Tiền cọc / Tiền dịch vụ: chỉ khớp khi tìm đúng chữ 'tru ...' (sửa 29/12, KH15779)
+const khopO = (ten, t) => ten.includes(t) && (t.startsWith('tru') || !/^\s*tru /.test(ten));
 export function taoKeToan(U) {
   const {h, card, loi, nutGui, truong, nhap, chuanMa, khongDauVN, gioPhut} = U;
   function manCongNo() {
     const kq = h('div', {});
     const giai = U.giai;
-    const lay1 = (nd, ...t) => { for (const x of t) { const v = (nd?.truong || []).find(([n]) => khongDauVN(n).includes(x))?.[1]; if (v) return String(v); } return ''; };
+    const lay1 = (nd, ...t) => { for (const x of t) { const v = (nd?.truong || []).find(([n]) => khopO(khongDauVN(n), x))?.[1]; if (v) return String(v); } return ''; };
     const soT = v => Number(String(v || '').replace(/\D/g, '')) || 0, vnd = n => n ? n.toLocaleString('vi-VN') : '0';
     const ngayD = d => d ? d.split('-').reverse().join('/') : '';
     const homNayVN = new Date(Date.now() + 10 * 60e3).toLocaleDateString('en-CA', {timeZone: 'Asia/Ho_Chi_Minh'});
@@ -56,7 +58,7 @@ export function taoKeToan(U) {
     let ngay = new Date(Date.now() + 10 * 60e3).toLocaleDateString('en-CA', {timeZone: 'Asia/Ho_Chi_Minh'});
     const kq = h('div', {});
     const giai = U.giai;
-    const lay1 = (nd, ...t) => { for (const x of t) { const v = (nd?.truong || []).find(([n]) => khongDauVN(n).includes(x))?.[1]; if (v) return String(v); } return ''; };
+    const lay1 = (nd, ...t) => { for (const x of t) { const v = (nd?.truong || []).find(([n]) => khopO(khongDauVN(n), x))?.[1]; if (v) return String(v); } return ''; };
     const soT = v => Number(String(v || '').replace(/\D/g, '')) || 0, vnd = n => n ? n.toLocaleString('vi-VN') : '0';
     const ngayD = d => d ? d.split('-').reverse().join('/') : '';
     // khách CTV: mã CTV + số hoặc KH + chữ + số (KHTR2115)
@@ -193,7 +195,7 @@ export function taoKeToan(U) {
   function manLuong() {
     let thang = new Date(Date.now() + 10 * 60e3).toLocaleDateString('en-CA', {timeZone: 'Asia/Ho_Chi_Minh'}).slice(0, 7);
     const kq = h('div', {}), giai = U.giai;
-    const lay1 = (nd, ...t) => { for (const x of t) { const v = (nd?.truong || []).find(([n]) => khongDauVN(n).includes(x))?.[1]; if (v) return String(v); } return ''; };
+    const lay1 = (nd, ...t) => { for (const x of t) { const v = (nd?.truong || []).find(([n]) => khopO(khongDauVN(n), x))?.[1]; if (v) return String(v); } return ''; };
     const soT = v => Number(String(v || '').replace(/\D/g, '')) || 0, vnd = n => n ? n.toLocaleString('vi-VN') : '0';
     const ngayD = d => d ? d.split('-').reverse().join('/') : '';
     const laKhCtv = m => /^(CTV\d|KH[A-Z])/.test(String(m || ''));

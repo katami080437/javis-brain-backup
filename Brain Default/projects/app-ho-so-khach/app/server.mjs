@@ -2127,7 +2127,7 @@ try { db.exec('ALTER TABLE sessions ADD COLUMN tg_tra TEXT'); } catch {}
 const TG_TRA_GIO = 2, TG_TRA_MAX = 20;
 const tgTraCho = () => { const a = pjs(keyGet('tg_tra_cho')); return (Array.isArray(a) ? a : a ? [a] : []).filter(x => now() - x.luc < 30 * 60e3); };
 const tgTraDs = () => { const a = pjs(keyGet('tg_tra')); return Array.isArray(a) ? a : []; };
-const kiemEnvTra = e => { if (!e || typeof e !== 'object' || typeof e.iv !== 'string' || typeof e.ct !== 'string' || !e.keys?.tb || Object.keys(e.keys).length !== 1 || JSON.stringify(e).length > 16000) throw new Loi(400, 'Gói khoá không hợp lệ'); return {v: 1, iv: e.iv, ct: e.ct, keys: {tb: e.keys.tb}}; };
+const kiemEnvTra = e => { if (!e || typeof e !== 'object' || typeof e.iv !== 'string' || typeof e.ct !== 'string' || !e.keys?.tb || Object.keys(e.keys).some(k => k !== 'tb' && k !== 'may') || JSON.stringify(e).length > 16000) throw new Loi(400, 'Gói khoá không hợp lệ'); return {v: 1, iv: e.iv, ct: e.ct, keys: {tb: e.keys.tb, ...(typeof e.keys.may === 'string' ? {may: e.keys.may} : {})}}; };
 R('GET', '/api/chu/tg-tra', ({req}) => {
   CHU(req);
   const m = pjs(keyGet('tg_tra_ma'));
@@ -2616,13 +2616,34 @@ async function crmKhach(cid) {
   const c = crmNho.get(cid); if (c && now() - c.t < 10 * 60e3) return c.v;
   const d = await crmGoiCham('get_customer_detail', {customer_id: cid});
   let ghi = []; try { ghi = (await crmGoiCham('get_customer_notes', {customer_id: cid, per_page: 50})).notes || []; } catch {}
+  let goi = []; try { goi = await crmGoiKhach(cid); } catch {}
   const ten = a => (a || []).map(x => x?.name).filter(Boolean).join(', ');
   const v = {id: cid, ten: str(d.name, 80), so: String(d.phone || '').replace(/[^\d+]/g, ''), dich_vu: ten(d.services), nguon: str(d.source?.name, 80), co_so: str(d.branch?.name, 60),
     phu_trach: ten(d.assigned_to), tao: str(d.created_at || d.date, 19),
-    ghi_chu: ghi.slice(0, 50).map(n => ({luc: str(n.at, 16), nguoi: str(n.by, 60), nd: String(n.text || '').replace(SO_DT_S, '***').replace(/\s+/g, ' ').trim().slice(0, 600)})).filter(n => n.nd)};
+    ghi_chu: ghi.slice(0, 50).map(n => ({luc: str(n.at, 16), nguoi: str(n.by, 60), nd: String(n.text || '').replace(SO_DT_S, '***').replace(/\s+/g, ' ').trim().slice(0, 600)})).filter(n => n.nd), cuoc_goi: goi};
   if (crmNho.size > 500) crmNho.clear();
   crmNho.set(cid, {t: now(), v}); return v;
 }
+// Lịch sử cuộc gọi tổng đài của 1 khách trên CRM (93 ngày gần nhất, tối đa 30 cuộc). Chủ 29/12: hiện ở thẻ khách của chủ và form tele/CSKH.
+// Không trả SĐT, không trả file ghi âm (CRM không cấp file qua kết nối AI).
+const crmGoiNho = new Map();
+async function crmGoiKhach(cid) {
+  const c = crmGoiNho.get(cid); if (c && now() - c.t < 10 * 60e3) return c.v;
+  const den = ngayVN(), tu = congNgay(den, -92);
+  const d = await crmGoiCham('search_calls', {customer_id: cid, from: tu, to: den, per_page: 30});
+  const v = (d.calls || []).map(x => ({luc: str(x.at, 16), nguoi: str(x.staff?.name, 60), chieu: x.direction === 'inbound' ? 'Khách gọi đến' : 'Gọi đi',
+    kq: str(x.result_label || x.result, 30), giay: +x.talk_seconds || 0, ghi_am: x.has_recording ? 1 : 0}));
+  if (crmGoiNho.size > 500) crmGoiNho.clear();
+  crmGoiNho.set(cid, {t: now(), v}); return v;
+}
+R('GET', '/api/chu/crm-goi/:ma', async ({req, params}) => {
+  CHU(req);
+  const m = String(params.ma || '').toUpperCase().match(/^(?:KH)?(\d{1,9})$/);
+  if (!m) return {ds: [], bo_qua: 'không phải mã CRM'};
+  if (!docJson(CRM_FILE)?.access) return {ds: [], loi: 'App chưa nối CRM'};
+  try { return {ds: await crmGoiKhach(+m[1])}; }
+  catch (e) { return {ds: [], loi: crmChoDen() ? 'CRM đang tạm chặn vì gọi nhiều, thử lại sau' : /CRM_NGAT/.test(e.message) ? 'Kết nối CRM bị ngắt, vào Cài đặt kết nối lại' : 'CRM chưa trả lời được'}; }
+});
 R('POST', '/api/bg/:token/crm', async ({req, params, body}) => {
   const l = bgLink(params.token, req);
   if (!['tele', 'cskh'].includes(l.vai)) throw new Loi(403, 'Chỉ tele, CSKH tra CRM');
@@ -3312,7 +3333,7 @@ R('POST', '/api/bg-ql/goi', ({req, body}) => {
 // ---------- Kế toán đối chiếu ----------
 // Khoá kt: cặp khoá riêng, bí mật niêm phong cho chủ; tài khoản kế toán nhận bản bọc (khoá K bàn giao + khoá kt).
 // Kế toán đọc phiếu bàn giao (bản K, đã bỏ SĐT) và ảnh bill (bản niêm phong cho kt). Không có khoá chủ: không xem ảnh lâm sàng, ghi âm, SĐT.
-const kiemEnvKt = e => { const t = JSON.stringify(e); if (!e || typeof e !== 'object' || typeof e.iv !== 'string' || typeof e.ct !== 'string' || !e.keys?.kt || Object.keys(e.keys).length !== 1 || t.length > 12e6) throw new Loi(400, 'Ảnh bill cho kế toán không hợp lệ'); return t; };
+const kiemEnvKt = e => { const t = JSON.stringify(e); if (!e || typeof e !== 'object' || typeof e.iv !== 'string' || typeof e.ct !== 'string' || !e.keys?.kt || Object.keys(e.keys).some(k => k !== 'kt' && k !== 'may') || t.length > 12e6) throw new Loi(400, 'Ảnh bill cho kế toán không hợp lệ'); return t; };
 function ktBillLuu(phieuId, ds, luc) {
   if (!keyGet('pub_kt') || !Array.isArray(ds)) return;
   for (const e of ds.slice(0, 8)) run('INSERT INTO kt_bill(phieu_id,luc,env) VALUES(?,?,?)', phieuId, luc, kiemEnvKt(e));
@@ -6475,8 +6496,64 @@ ${(g.quy_tele || '').trim() || CHUAN_CHUNG}
 === QUY ĐỊNH TƯ VẤN ===
 ${(g.quy_tv || '').trim() || CHUAN_CHUNG}`;
 }
+// ---- Ghi âm tele từ tổng đài (chủ 29/12): webhook có id_kh + link ghi âm voicecloud -> gắn mã KH, chấm theo quy định tele ----
+const TD_LINK = /^https:\/\/portal\.voicecloud\.vn\/play_audio\/[\w\/-]{8,120}$/;
+const TD_CHAM_TU = '2026-12-29', TD_GIAY_MIN = 20;
+try { db.exec('ALTER TABLE cham ADD COLUMN ma_kh_tra TEXT'); } catch {}
+db.exec('CREATE INDEX IF NOT EXISTS cham_ma_kh ON cham(ma_kh_tra)');
+async function layTepTd(link) {
+  if (!TD_LINK.test(link)) throw new Error('Link ghi âm không hợp lệ');
+  let r = await fetch(link, {signal: AbortSignal.timeout(120e3), redirect: 'manual'});
+  // voicecloud chuyển sang /system_records/temp/<id>.wav: chỉ theo nếu vẫn trong portal.voicecloud.vn
+  if (r.status >= 300 && r.status < 400) {
+    const den = new URL(r.headers.get('location') || '', link);
+    if (den.protocol !== 'https:' || den.hostname !== 'portal.voicecloud.vn') throw new Error('Ghi âm tổng đài chuyển hướng lạ');
+    r = await fetch(den, {signal: AbortSignal.timeout(120e3), redirect: 'error'});
+  }
+  if (!r.ok) throw new Error('Tải ghi âm tổng đài ' + r.status);
+  const b = Buffer.from(await r.arrayBuffer()); if (b.length > 150e6) throw new Error('Ghi âm quá lớn'); if (b.length < 1000) throw new Error('Ghi âm tổng đài rỗng');
+  return b;
+}
+// Tên nhân viên theo mã tổng đài (= mã nhân viên CRM): hỏi CRM 1 lần mỗi mã rồi nhớ
+async function tenNvTd(idNv, idKh, ngay) {
+  const nho = JSON.parse(keyGet('td_nv') || '{}'); if (nho[idNv]) return nho[idNv];
+  try {
+    const d = await crmGoiCham('search_calls', {customer_id: +idKh, from: ngay, to: ngay, per_page: 30});
+    for (const x of d.calls || []) if (x.staff?.id && x.staff?.name) nho[x.staff.id] = str(x.staff.name, 60);
+    keySet('td_nv', JSON.stringify(nho));
+  } catch {}
+  return nho[idNv] || null;
+}
+async function tdXepCham(b) {
+  if (!b || typeof b !== 'object') return;
+  const link = String(b.file_ghi_am || ''), idKh = String(b.id_kh || ''), bd = String(b.tg_bat_dau || ''), id = String(b.id_cuoc_goi || '');
+  if (!TD_LINK.test(link) || !/^\d{1,9}$/.test(idKh) || !/^[\w-]{8,60}$/.test(id) || b.trang_thai_tra_loi !== 'ANSWER') return;
+  if (bd.slice(0, 10) < TD_CHAM_TU || (+b.tong_tien || 0) < TD_GIAY_MIN) return;
+  const g = gemDoc(); if (!g?.key || g.bat === false) return;
+  const maTep = 'td-' + id; if (q1('SELECT 1 FROM cham WHERE ma_tep=?', maTep)) return;
+  const nv = await tenNvTd(String(b.id_nv_goi || ''), idKh, bd.slice(0, 10));
+  const ctx = {ma_kh: ['KH' + idKh], nguon: 'Tổng đài', nguoi_gui_tg: nv || ('NV ' + (b.id_nv_goi || '?')), nhan_vien: nv, luc_tg: new Date(bd.replace(' ', 'T') + '+07:00').toISOString(),
+    giay: +b.tong_tien || 0, chieu: String(b.sdt_goi_ra || '').startsWith('100') ? 'Gọi đi' : 'Gọi đến', chu_thich: ''};
+  run('INSERT INTO cham(ma_tep,luc,trang_thai,file_id,mime,size,ngu_canh,ma_kh_tra) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING',
+    maTep, Date.parse(ctx.luc_tg) || now(), 'cho', link, 'audio/wav', null, JSON.stringify(await C.niemPhong(ctx, await pubChu())), hmac('ma:KH' + idKh));
+  chayCham();
+}
+R('GET', '/api/chu/cham-khach/:ma', ({req, params}) => {
+  XEM(req);
+  const ma = chuanMa(params.ma || ''); if (!/^KH\d{1,9}$/.test(ma)) return {ds: []};
+  return {ds: q('SELECT ma_tep,luc,trang_thai,env,ngu_canh,loi FROM cham WHERE ma_kh_tra=? ORDER BY luc DESC LIMIT 50', hmac('ma:' + ma))
+    .map(r => ({...r, env: r.env ? JSON.parse(r.env) : null, ngu_canh: r.ngu_canh ? JSON.parse(r.ngu_canh) : null}))};
+});
+R('GET', '/api/chu/ghi-am-td/:ma_tep', async ({req, params, res}) => {
+  XEM(req);
+  const r = q1('SELECT file_id FROM cham WHERE ma_tep=?', String(params.ma_tep || ''));
+  if (!r || !TD_LINK.test(r.file_id || '')) throw new Loi(404, 'Không có ghi âm này');
+  const buf = await layTepTd(r.file_id);
+  return {b64: buf.toString('base64'), mime: 'audio/wav'};
+});
 async function chamMot(row, g, chiBs = false) {
-  let buf = await layTepTg(row.file_id), file = null;
+  let buf = TD_LINK.test(row.file_id || '') ? await layTepTd(row.file_id) : await layTepTg(row.file_id), file = null;
+  const goiY = TD_LINK.test(row.file_id || '') ? 'Đây là cuộc gọi điện thoại qua tổng đài giữa nhân viên telesale/CSKH và khách: loai = "tele", áp QUY ĐỊNH TELE.\n' : '';
   const mime = MIME_GEM[row.mime] || row.mime || 'audio/ogg';
   try {
     const bd = await gemFetch('/upload/v1beta/files', {method: 'POST', headers: {'X-Goog-Upload-Protocol': 'resumable', 'X-Goog-Upload-Command': 'start',
@@ -6488,7 +6565,7 @@ async function chamMot(row, g, chiBs = false) {
     for (let i = 0; file.state === 'PROCESSING' && i < 120; i++) { await new Promise(r => setTimeout(r, 5000)); file = await (await gemFetch('/v1beta/' + file.name, {}, g.key)).json(); }
     if (file.state !== 'ACTIVE') throw new Error('Gemini không xử lý được tệp (' + file.state + ')');
     const j = await (await gemFetch(`/v1beta/models/${g.model}:generateContent`, {method: 'POST', headers: {'content-type': 'application/json'}, cho: 900e3,
-      body: JSON.stringify({contents: [{role: 'user', parts: [{file_data: {mime_type: file.mimeType || mime, file_uri: file.uri}}, {text: chiBs ? 'Nghe toàn bộ ghi âm tiếng Việt của phòng khám. ' + NHAC_BS : nhacCham(g)}]}],
+      body: JSON.stringify({contents: [{role: 'user', parts: [{file_data: {mime_type: file.mimeType || mime, file_uri: file.uri}}, {text: chiBs ? 'Nghe toàn bộ ghi âm tiếng Việt của phòng khám. ' + NHAC_BS : goiY + nhacCham(g)}]}],
         generationConfig: {temperature: 0.2, responseMimeType: 'application/json', responseSchema: chiBs ? BS_SCHEMA : CHAM_SCHEMA}})}, g.key)).json();
     const txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
     if (!txt) throw new Error('Gemini không trả kết quả (' + (j.candidates?.[0]?.finishReason || j.promptFeedback?.blockReason || '?') + ')');
@@ -6512,7 +6589,7 @@ async function chayCham() {
         const kq = await chamMot(row, g);
         run("UPDATE cham SET trang_thai='xong', env=?, loi=NULL, xong=? WHERE ma_tep=?", JSON.stringify(await C.niemPhong(kq, await pubChu())), now(), row.ma_tep);
       } catch (e) {
-        const het = row.lan + 1 >= 3 || /Telegram|không lấy được|file is too big|not found/i.test(e.message);
+        const het = row.lan + 1 >= 3 || /Telegram|không lấy được|file is too big|not found|tổng đài 40|không hợp lệ|rỗng/i.test(e.message);
         run('UPDATE cham SET trang_thai=?, loi=? WHERE ma_tep=?', het ? 'loi' : 'cho', String(e.message).slice(0, 300), row.ma_tep);
         console.log('[cham] lỗi', row.ma_tep, e.message);
         if (!het) await new Promise(r => setTimeout(r, 60e3));
@@ -7043,13 +7120,13 @@ R('POST', '/api/chu/crm/ket-noi', async ({req}) => {
   if (cho) throw new Loi(429, `FasterCRM đang tạm chặn máy chủ app vì gọi nhiều. App tự ngừng gọi tới khoảng ${new Date(cho).toLocaleTimeString('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit'})}, sau giờ đó hãy bấm Kết nối lại (bấm sớm sẽ bị chặn lâu hơn).`);
   const c = docJson(CRM_FILE) || {};
   const redirect = crmRedirect(req);
-  if (!c.client_id || c.redirect !== redirect) {
+  if (!c.client_id || c.redirect !== redirect || c.client_scope !== CRM_SCOPE) {
     const r = await fetch(CRM_GOC + '/oauth/register', {method: 'POST', headers: {'content-type': 'application/json'}, signal: AbortSignal.timeout(30e3),
       body: JSON.stringify({client_name: 'Ho so Dai Nam - Bao cao', redirect_uris: [redirect], grant_types: ['authorization_code', 'refresh_token'],
         response_types: ['code'], token_endpoint_auth_method: 'none', scope: CRM_SCOPE})});
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.client_id) throw new Loi(502, `CRM không cho đăng ký ứng dụng (${r.status} ${j.error_description || j.error || ''})`.slice(0, 200));
-    Object.assign(c, {client_id: j.client_id, redirect}); ghiJson(CRM_FILE, c);
+    Object.assign(c, {client_id: j.client_id, redirect, client_scope: CRM_SCOPE}); ghiJson(CRM_FILE, c);
   }
   for (const [k, x] of crmCho) if (now() - x.t > 10 * 60e3) crmCho.delete(k);
   const state = b64u(crypto.randomBytes(24)), verifier = b64u(crypto.randomBytes(48));
@@ -7653,6 +7730,7 @@ async function tdHook(req, res, url) {
   const loai = String(tim(obj) || tim(qs) || '').slice(0, 40) || null;
   run('INSERT INTO td_hook(luc,ip,loai,mau) VALUES(?,?,?,?)', now(), String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim().slice(0, 60), loai, cheSo(JSON.stringify(goi)).slice(0, 20000));
   run('DELETE FROM td_hook WHERE luc<? OR id<=(SELECT MAX(id)-500 FROM td_hook)', now() - 14 * 864e5);
+  if (obj && typeof obj === 'object') tdXepCham(obj).catch(e => console.log('[td-cham]', e.message));
   return tl(200, {ok: true});
 }
 R('GET', '/api/chu/tong-dai', ({req}) => {

@@ -559,3 +559,7 @@
 - [Lương cứng theo hợp đồng, HCNS điền](facts/luong-cung-theo-hop-dong-nhan-su-dien.md) - mức cơ chế chỉ tham khảo, lương cứng từng người lấy ở tab "Lương cứng nhân sự"
 - [Nhắc thiếu hồ sơ: phải rà từng dòng trước khi gửi](facts/nhac-thieu-phai-ra-tung-dong-truoc-khi-gui.md) - Chủ yêu cầu rà kỹ trước khi gửi nhắc; không để bot tự gửi theo lịch khi chưa rà
 - [Không gửi danh sách rà nhắc cho chủ, Javis tự kiểm](facts/khong-gui-danh-sach-ra-cho-chu.md) - Chủ nói rõ không cần danh sách rà vì chủ cũng không rà được; Javis tự check và chỉ báo khi có lỗi
+- [App hồ sơ: hỏi mật khẩu sau 2 tiếng rời máy](facts/app-ho-so-khoa-sau-2-tieng.md) - Tự khoá app hồ sơ đổi từ 15 phút lên 2 tiếng không thao tác, áp cho cả bác sĩ
+- [Lịch sử cuộc gọi CRM hiện ở thẻ khách và form tele/CSKH](facts/lich-su-cuoc-goi-crm-hien-o-ca-hai-cho.md) - Chủ chọn hiện cuộc gọi CRM ở cả thẻ khách lẫn form tele/CSKH; không có số điện thoại, không có file ghi âm
+- [Máy Bizfly chỉ đăng nhập bằng khoá, tắt mật khẩu](facts/bizfly-chi-dang-nhap-bang-khoa.md) - Chủ không đăng nhập máy chủ app hồ sơ bằng mật khẩu, đã tắt đăng nhập mật khẩu trên Bizfly (29/12)
+- [Gói Hostinger đã trả không được hoàn tiền](facts/hostinger-goi-khong-hoan-tien.md) - Hai gói Hostinger của chủ (khoảng 8 triệu) không nằm trong chính sách hoàn 30 ngày; giữ máy dùng đến hết hạn gói

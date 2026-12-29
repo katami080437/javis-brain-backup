@@ -57,7 +57,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, CDC
 - [x] Vệ sinh trước và sau quan hệ -> ve-sinh-truoc-va-sau-quan-he
 - [x] Tẩy lông vùng kín an toàn -> tay-long-vung-kin-an-toan
 - [x] Ăn uống tốt cho sức khoẻ vùng kín -> an-uong-tot-cho-suc-khoe-vung-kin
-- [ ] Khám phụ khoa định kỳ: bao lâu một lần, khám những gì
+- [x] Khám phụ khoa định kỳ: bao lâu một lần, khám những gì -> kham-phu-khoa-dinh-ky-bao-lau-mot-lan-kham-nhung-gi
 - [ ] Khám phụ khoa lần đầu: cần chuẩn bị gì
 - [ ] Tầm soát ung thư cổ tử cung: Pap và HPV
 - [ ] Vắc xin HPV: ai nên tiêm

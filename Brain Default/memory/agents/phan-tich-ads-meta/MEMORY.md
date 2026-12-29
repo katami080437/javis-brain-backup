@@ -1,5 +1,4 @@
 ## Bài học (tự học)
-- when: meta_media_totals báo lỗi tài khoản rồi gọi lại riêng bằng account_ids | do: so từng mã số lần đầu với lần gọi riêng, lần đầu lớn hơn hoặc bằng thì dùng lần đầu, rồi so tiếp với số đang có trong bảng và chỉ ghi khi mới lớn hơn hoặc bằng | evidence: 9 mã Trĩ và Cô bé có số lần đầu bằng hoặc lớ…
 - when: ghi ô bằng Google Sheets update_values | do: chỉ truyền spreadsheetId, range, values, không thêm valueInputOption vì tool trả lỗi 400 | evidence: 4 lệnh có valueInputOption bị lỗi "Unknown name valueInputOption", gọi lại không có tham số này thì cả 4 ghi thành công
 - when: gộp map_moi_tu_ten_ad của meta_media_totals vào map-video-ad.json | do: bỏ mọi video_id và post_id đã thuộc mã khác trước khi ghi, rồi đối chiếu post_id với cột AA trước khi ghép SĐT | evidence: CTC031 bị gộp thêm 2 video_id và 2 post_id vốn của CDT029 và CFB027, phải gỡ ra
 - when: chạy meta_media_totals cập nhật bảng media khi có tài khoản bị tắt hoặc không chi | do: gọi với moi_tai_khoan true để quét đủ tài khoản, rồi mới so với số trong bảng | evidence: lần mặc định bỏ 22 tài khoản, TFB001 ra 79.392.407 so với 85.982.689 trong bảng; quét đủ 31 tài khoản ra 92.594.858
@@ -14,6 +13,7 @@
 - when: meta_media_totals gợi ý map_moi_tu_ten_… | do: gọi lại cả lần có moi_tai_khoan true đến khi loi_tai_khoan rỗng rồi mới dùng; khi gộp map thì so spend của post được gợi ý trong ad_chua_ghep_co_chi_tieu với ghi chú test của mã, không gộp post… | evidence: lần 1 báo lỗi Facebook, lần 2 thiếu Hoà…
 - when: meta_media_totals gợi ý map_moi_tu_ten_… | do: trước khi gộp vào map-video-ad.json, đối chiếu post_id/video_id gợi ý với ad_chua_ghep_co_chi_tieu.top (ad nào đang giữ post đó, chi bao nhiêu) và với chủ sở hữu hiện tại trong map; chi lớn gấp… | evidence: ngày 27/12 gợi ý TKT033 (6,9tr) nhận vi…
 - when: gọi get_values của Google Sheets | do: chỉ truyền spreadsheetId và range, không thêm valueRenderOption | evidence: lần gọi có valueRenderOption trả HTTP 400 "Unknown name", gọi lại không có thì đọc được
+- when: kiểm quyền video Drive bằng curl trước khi cắt khung đầu | do: luôn thêm -L, không có -L chỉ thấy 302 và dễ tưởng video mở được | evidence: CFB051 và CFB052 không -L chỉ ra 302, có -L trả HTTP 200 text/html là trang accounts.google.com/v3/signin
 
 ## Luật chủ dặn
 - Bài chưa chạy lần nào: gọi là chạy test, không gọi là nhân (chủ sửa ngày 14/11).

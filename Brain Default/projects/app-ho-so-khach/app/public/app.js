@@ -3,6 +3,8 @@ import * as C from './crypto.js';
 import * as GT from './giayto.js';
 import * as HD from './hd.js';
 import {taoKeToan} from './kt.js';
+// ô 'Trừ tiền cọc - khám', 'Trừ tiền xe' là khoản trừ, không phải Tiền cọc / Tiền dịch vụ: chỉ khớp khi tìm đúng chữ 'tru ...' (sửa 29/12, KH15779)
+const khopO = (ten, t) => ten.includes(t) && (t.startsWith('tru') || !/^\s*tru /.test(ten));
 
 const $app = document.getElementById('app'), $nav = document.getElementById('nav'), $ai = document.getElementById('ai');
 const S = {me: null, wrap: null, pubs: null, privChu: null, privLs: null};
@@ -201,7 +203,7 @@ async function dangXuat() {
   Object.assign(S, {me: null, wrap: null, pubs: null, privChu: null, privLs: null, csK: null, kt: null, ns: null});
   khoiDong();
 }
-// Rời máy quá 15 phút thì xoá khoá trong bộ nhớ (chủ, bác sĩ phải nhập lại mật khẩu)
+// Rời máy quá 2 tiếng thì xoá khoá trong bộ nhớ (chủ, bác sĩ phải nhập lại mật khẩu)
 let lanCuoi = Date.now();
 for (const ev of ['click', 'keydown', 'touchstart']) document.addEventListener(ev, () => { lanCuoi = Date.now(); }, {passive: true});
 setInterval(() => {
@@ -363,7 +365,7 @@ function manKhoiPhuc() {
 }
 function manMoKhoa() {
   const f = h('form', {}, h('h2', {text: 'Mở khoá dữ liệu'}),
-    h('p', {class: 'sub', text: 'Khoá giải mã chỉ nằm trong bộ nhớ, tải lại trang hoặc rời máy 15 phút là phải nhập lại mật khẩu.'}),
+    h('p', {class: 'sub', text: 'Khoá giải mã chỉ nằm trong bộ nhớ, tải lại trang hoặc rời máy 2 tiếng là phải nhập lại mật khẩu.'}),
     truong('Mật khẩu', nhap('pw', {type: 'password', autocomplete: 'current-password'})));
   const go = () => chay(f, async () => {
     const d = await C.dauXuatMatKhau(f.elements.pw.value, S.me.csalt);
@@ -966,7 +968,52 @@ function theKhach(g) {
       Object.entries(dem).map(([l, n]) => h('span', {text: `${n} ${(TEN_LOAI[l] || l).toLowerCase()}`}))),
     oTienKeToan(g),
     ...(lk => [h('div', {class: 'actions'}, lk.nut), lk.f, lk.kq])(khungLinkXem(g)),
+    khungGoiCrm(g.ma),
+    khungGhiAmTele(g.ma),
     h('div', {class: 'tl'}, g.phieu.map(([p, nd]) => oPhieu(p, nd, 'chu', S.privChu))));
+}
+// Lịch sử cuộc gọi tổng đài lấy từ CRM (chủ 29/12), tải khi mở thẻ khách
+function khungGoiCrm(ma) {
+  if (!/^(KH)?\d{1,9}$/i.test(String(ma || ''))) return null;
+  const o = h('details', {class: 'ev'}, h('summary', {text: 'Cuộc gọi trên CRM (đang tải...)'}));
+  const tg = s => s >= 60 ? `${Math.floor(s / 60)} phút ${s % 60}s` : `${s}s`;
+  api('GET', '/api/chu/crm-goi/' + encodeURIComponent(ma)).then(r => {
+    const ds = r.ds || [];
+    o.replaceChildren(h('summary', {text: r.loi ? 'Cuộc gọi trên CRM: ' + r.loi : `Cuộc gọi trên CRM (${ds.length} cuộc, 3 tháng gần nhất)`}),
+      ...ds.map(x => h('div', {class: 'muted', text: `${x.luc} · ${x.nguoi || '?'} · ${x.chieu} · ${x.kq}${x.giay ? ' · ' + tg(x.giay) : ''}${x.ghi_am ? ' · có ghi âm' : ''}`})),
+      !r.loi && !ds.length ? h('div', {class: 'muted', text: 'Chưa có cuộc gọi nào với khách này.'}) : '');
+  }).catch(() => o.replaceChildren(h('summary', {text: 'Cuộc gọi trên CRM: không tải được'})));
+  return o;
+}
+// Ghi âm tele từ tổng đài gắn theo mã KH, kèm kết quả chấm theo quy định tele
+function khungGhiAmTele(ma) {
+  if (!/^(KH)?\d{1,9}$/i.test(String(ma || ''))) return null;
+  const o = h('details', {class: 'ev'}, h('summary', {text: 'Ghi âm tele (đang tải...)'}));
+  const tg = s => s >= 60 ? `${Math.floor(s / 60)} phút ${s % 60}s` : `${s}s`;
+  api('GET', '/api/chu/cham-khach/' + encodeURIComponent(/^\d/.test(ma) ? 'KH' + ma : ma)).then(async r => {
+    const ds = r.ds || [];
+    const dong = await Promise.all(ds.map(async x => {
+      let ctx = {}, kq = null;
+      try { ctx = x.ngu_canh ? await C.moNiemPhong(x.ngu_canh, 'chu', S.privChu) : {}; } catch {}
+      try { kq = x.trang_thai === 'xong' && x.env ? await C.moNiemPhong(x.env, 'chu', S.privChu) : null; } catch {}
+      const ct = h('div', {class: 'hidden'});
+      const nghe = x.ma_tep.startsWith('td-') ? h('button', {class: 'btn sec small', type: 'button', text: 'Nghe ghi âm', onclick: async e => {
+        e.target.disabled = true; e.target.textContent = 'Đang tải...';
+        try { const a = await api('GET', '/api/chu/ghi-am-td/' + encodeURIComponent(x.ma_tep));
+          const bin = Uint8Array.from(atob(a.b64), c => c.charCodeAt(0));
+          e.target.replaceWith(h('audio', {controls: true, src: URL.createObjectURL(new Blob([bin], {type: a.mime}))}));
+        } catch (er) { e.target.disabled = false; e.target.textContent = 'Nghe lại (lỗi: ' + er.message + ')'; } }}) : null;
+      ct.append(nghe || '', kq ? veKqCham(kq) : h('p', {class: 'hint', text: x.trang_thai === 'loi' ? 'Chấm lỗi: ' + (x.loi || '') : 'Đang chờ Gemini chấm, xem lại sau ít phút.'}));
+      const tt = kq ? `${kq.diem ?? '?'}/10 · ${kq.loi?.length ? kq.loi.length + ' lỗi' : 'không lỗi'}` : x.trang_thai === 'loi' ? 'chấm lỗi' : 'chờ chấm';
+      return h('div', {},
+        h('button', {type: 'button', class: 'cham-tom ' + (kq?.loi?.some(l => l.muc_do === 'nang') ? 'xau' : kq?.loi?.length ? 'vua' : ''), onclick: () => ct.classList.toggle('hidden')},
+          h('span', {text: nhanNgay(x.luc) + ' ' + gioPhut(x.luc)}), h('b', {text: ctx.nhan_vien || kq?.nhan_vien || ctx.nguoi_gui_tg || '?'}),
+          h('span', {text: [ctx.chieu, ctx.giay ? tg(ctx.giay) : ''].filter(Boolean).join(' · ')}), h('span', {text: tt})), ct);
+    }));
+    o.replaceChildren(h('summary', {text: `Ghi âm tele (${ds.length} cuộc đã gắn, chấm theo quy định tele)`}),
+      ...(dong.length ? dong : [h('div', {class: 'muted', text: 'Chưa có ghi âm tele nào của khách này (gắn tự động từ 29/12, cuộc nói chuyện từ 20 giây).'})]));
+  }).catch(() => o.replaceChildren(h('summary', {text: 'Ghi âm tele: không tải được'})));
+  return o;
 }
 // Link chỉ xem cho 1 hồ sơ: gói nội dung, mã hoá AES-GCM bằng khoá ngẫu nhiên, gửi bản mã lên máy chủ.
 // Khoá chỉ nằm sau dấu # của link nên máy chủ không đọc được. Trang xem chặn chọn chữ, copy, tải, in; có dấu chìm.
@@ -1956,7 +2003,7 @@ async function manBanGiao() {
   const lienKet = (t, vai) => `${vai === 'cskh' ? location.origin : GOC_BG}/bg/${t}#${dl.khoa.kid}.${K.raw}`;
   const maHoaK = async obj => { const iv = C.ngauNhien(12); return {kid: dl.khoa.kid, iv: C.b64(iv), ct: C.b64(new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, K.key, new TextEncoder().encode(JSON.stringify(obj)))))}; };
   const tienVN = el => el.addEventListener('input', () => { const so = el.value.replace(/\D/g, '').replace(/^0+(?=\d)/, ''); el.value = so ? Number(so).toLocaleString('vi-VN') : ''; });
-  const layH = (nd, t) => (nd?.truong || []).find(([n]) => khongDauVN(n).includes(t))?.[1] || '';
+  const layH = (nd, t) => (nd?.truong || []).find(([n]) => khopO(khongDauVN(n), t))?.[1] || '';
   const chep = async (t, vai) => { try { await navigator.clipboard.writeText(lienKet(t, vai)); alert('Đã chép link. Gửi cho đúng người dùng (nhóm tele hoặc nhóm tư vấn). Link có khoá ở cuối, chép đủ cả đoạn.'); } catch { prompt('Chép link này:', lienKet(t)); } };
   const ve = () => {
     const theKhoa = !dl.khoa ? card(h('h2', {text: 'Bật form bàn giao'}),
@@ -2107,7 +2154,7 @@ async function manBanGiao() {
     const oNgay = nhap('ngay', {type: 'date', value: ngay, onchange: e => { ngay = e.target.value; tai(); }});
     const truongDs = nd => nd ? [...nd.truong.map(([n, v]) => h('div', {style: 'white-space:pre-line'}, h('span', {class: 'muted', text: n + ': '}), v)), oLichSuSua(nd)].filter(Boolean) : [h('div', {class: 'muted', text: 'Khoá cũ: mở ở Tra cứu theo mã.'})];
     const thuTxt = d => d?.thu_sau ? (d.da_thu_luc ? ` · ĐÃ THU ĐỦ có bill (${d.da_thu_nguoi} ${gioPhut(d.da_thu_luc)})` : d.con_no ? ` · CÒN NỢ${d.hen_thu ? ' hẹn thu ' + d.hen_thu.split('-').reverse().slice(0, 2).join('/') : ''}` : ' · CHƯA THU (chưa có bill)') : '';
-    const lay1 = (nd, t) => (nd?.truong || []).find(([n]) => khongDauVN(n).includes(t))?.[1] || '';
+    const lay1 = (nd, t) => (nd?.truong || []).find(([n]) => khopO(khongDauVN(n), t))?.[1] || '';
     const theChoThu = dl.cho_thu?.length ? card(h('h2', {text: `Chờ thu: ${dl.cho_thu.length} khách chưa có bill hoặc còn nợ`}),
       h('p', {class: 'sub', text: 'Tư vấn hoặc điều dưỡng đã ghi tiền thu nhưng chưa gửi bill, hoặc khách mới thu một phần và còn nợ. Khi thu được, tư vấn bấm Xác nhận đã thu trên link của mình, kèm số tiền và ảnh bill.'}),
       dl.cho_thu.map(x => h('div', {class: 'ev hen'}, h('b', {text: `${x.nd?.ma_kh || '?'} · ${x.buoc === 'dd' ? 'điều dưỡng · ' : x.vong === 2 ? 'vòng 2 · ' : ''}${x.nguoi} · ${x.ngay.split('-').reverse().join('/')}`}),
@@ -3264,7 +3311,7 @@ function khungKhoaMay() {
 function manCaiDatChu() {
   return [khungKhoaMay(), manDoiMatKhau(false), khungPasskey(), khungSaoLuu(), khungMeta(), khungCrm(), khungGemini(), khungTongDai(), khungBotRieng(), card(h('h2', {text: 'Ghi nhớ an toàn'}),
     h('ul', {}, h('li', {text: 'Mã khôi phục giấy là đường lui duy nhất khi quên mật khẩu chủ.'}),
-      h('li', {text: 'Không đăng nhập tài khoản chủ trên máy dùng chung. Rời máy 15 phút khoá tự xoá khỏi bộ nhớ.'}),
+      h('li', {text: 'Không đăng nhập tài khoản chủ trên máy dùng chung. Rời máy 2 tiếng khoá tự xoá khỏi bộ nhớ.'}),
       h('li', {text: 'Mất điện thoại OTP của chủ: cần vào máy chủ để gỡ (xem CAI-DAT.md).'})))];
 }
 

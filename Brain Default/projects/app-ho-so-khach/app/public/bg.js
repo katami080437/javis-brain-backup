@@ -10,6 +10,8 @@ import {taoNhap, baoNhap} from './nhap.js';
 import {taoTinhTrang} from './tinh-trang.js';
 import {dongTien, moThangTele, datDanhMuc} from './tien-tele.js';
 import {tienPhieu} from './tien-phieu.js';
+// ô 'Trừ tiền cọc - khám', 'Trừ tiền xe' là khoản trừ, không phải Tiền cọc / Tiền dịch vụ: chỉ khớp khi tìm đúng chữ 'tru ...' (sửa 29/12, KH15779)
+const khopO = (ten, t) => ten.includes(t) && (t.startsWith('tru') || !/^\s*tru /.test(ten));
 // append/replaceChildren gốc biến null thành chữ "null": lọc bỏ giá trị rỗng
 for (const fn of ['append', 'prepend', 'replaceChildren']) {
   const goc = Element.prototype[fn];
@@ -308,7 +310,7 @@ function oTruong(f, nhanSu) {
 }
 const giaTri = o => o.tien ? dongVN(o.el.value) : String(o.el.value || '').trim();
 const veTruong = (truong, bo = []) => (truong || []).filter(([n, v]) => v && !bo.includes(n)).map(([n, v]) => h('div', {style: 'white-space:pre-line'}, h('span', {class: 'm', text: n + ': '}), v));
-const lay = (nd, ...tu) => { for (const [n, v] of nd?.truong || []) if (tu.some(t => khongDau(n).includes(t))) return v; return ''; };
+const lay = (nd, ...tu) => { for (const [n, v] of nd?.truong || []) if (tu.some(t => khopO(khongDau(n), t))) return v; return ''; };
 const KQ_O = ['ket qua', 'dich vu chot', 'tong tien', 'da thu', 'tien coc', 'hinh thuc thu', 'con no', 'thu no', 'hen ngay thu'];
 const ngayNgan = s => s ? s.split('-').reverse().slice(0, 2).join('/') : '';
 const trangThaiThu = d => !d?.thu_sau ? '' : d.da_thu_luc ? `ĐÃ THU ĐỦ, có bill (${d.da_thu_nguoi} ${gioVN(d.da_thu_luc)})` : d.con_no ? `CÒN NỢ${d.hen_thu ? ', hẹn thu ' + ngayNgan(d.hen_thu) : ''}${d.co_bill ? ' (phần đã thu có bill)' : ''}` : 'CHƯA THU (chưa có bill)';
@@ -527,7 +529,8 @@ async function mo() {
   const theCrm = x => h('div', {class: 'bg-v1'},
     h('b', {text: `CRM: ${x.ma} · ${x.ten || ''}`}),
     veTruong([['Dịch vụ', x.dich_vu], ['Nguồn', x.nguon], ['Cơ sở', x.co_so], ['Phụ trách', x.phu_trach], ['Tạo lúc', x.tao]]),
-    x.ghi_chu?.length ? h('details', {open: true}, h('summary', {text: `Lịch sử CRM (${x.ghi_chu.length} ghi chú)`}), x.ghi_chu.map(n => h('div', {class: 'm'}, `${n.luc} · ${n.nguoi}: `, h('span', {style: 'color:inherit', text: n.nd})))) : h('div', {class: 'm', text: 'CRM chưa có ghi chú cho khách này.'}));
+    x.ghi_chu?.length ? h('details', {open: true}, h('summary', {text: `Lịch sử CRM (${x.ghi_chu.length} ghi chú)`}), x.ghi_chu.map(n => h('div', {class: 'm'}, `${n.luc} · ${n.nguoi}: `, h('span', {style: 'color:inherit', text: n.nd})))) : h('div', {class: 'm', text: 'CRM chưa có ghi chú cho khách này.'}),
+    x.cuoc_goi?.length ? h('details', {}, h('summary', {text: `Cuộc gọi tổng đài (${x.cuoc_goi.length} cuộc, 3 tháng gần nhất)`}), x.cuoc_goi.map(n => h('div', {class: 'm', text: `${n.luc} · ${n.nguoi || '?'} · ${n.chieu} · ${n.kq}${n.giay ? ' · ' + (n.giay >= 60 ? Math.floor(n.giay / 60) + ' phút ' + n.giay % 60 + 's' : n.giay + 's') : ''}`}))) : h('div', {class: 'm', text: 'CRM chưa có cuộc gọi nào với khách này.'}));
   const veCrm = (x, loi) => vungCrm.replaceChildren(loi ? h('div', {class: 'loi', text: loi}) : !x ? '' : theCrm(x));
   const traCrm = async (im = false) => {
     const ma = oMa.value.toUpperCase().replace(/\s+/g, '').replace(/^KH0*(\d)/, 'KH$1');
