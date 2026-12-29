@@ -143,7 +143,7 @@ async function khoiDong() {
   }
   // nút ngắt Telegram chỉ hiện khi chủ đã mở khoá dữ liệu bằng mật khẩu (khoá lại sau 15 phút là ẩn)
   if (me.role === 'chu' && S.privChu) $ai.prepend(nutNgatTg());
-  ({chu: manChu, hcns: () => khungThe([['Nhân sự', manNs], ['Hành chính', manHc], ...(me.tp_kho ? [['Kho', () => manKho()], ['Nhà cung cấp', () => manKho('ncc')], ['Bảo hành', () => manKho('bh_tb')]] : []), ['Thông báo', manThongBao], ['Hướng dẫn', () => HD.ve(h, me.tp_kho ? ['hcns', 'kho'] : 'hcns')], tabCuoi()]), tele: manTele, letan: manLeTan, ketoan: manKeToan, bacsi: manBacSi, quanly: manQuanLy, cskh: () => { if (!me.bg_token) return man(card(loi('Tài khoản CSKH chưa gắn form, báo chủ tạo lại.'))); location.replace(`/bg/${me.bg_token}#${hashCs(S.csK)}`); }, lead: () => khungThe([['Báo cáo', manBaoCao], ['Hướng dẫn', () => HD.ve(h, 'lead')], ['Mật khẩu', () => manDoiMatKhau(false)]]), kho: () => khungThe([['Kho', () => manKho()], ['Nhà cung cấp', () => manKho('ncc')], ['Bảo hành', () => manKho('bh_tb')], ['Hướng dẫn', () => HD.ve(h, 'kho')], tabCuoi()])})[me.role]();
+  ({chu: manChu, hcns: () => khungThe([['Nhân sự', manNs], ['Hành chính', manHc], ...(me.tp_kho ? [['Kho', () => manKho()], ['Nhà cung cấp', () => manKho('ncc')], ['Bảo hành', () => manKho('bh_tb')]] : []), ['Thông báo', manThongBao], ['Hướng dẫn', () => HD.ve(h, me.tp_kho ? ['hcns', 'kho'] : 'hcns')], ...(S.me?.form ? [['Công việc', khungCv]] : []), tabCuoi()]), tele: manTele, letan: manLeTan, ketoan: manKeToan, bacsi: manBacSi, quanly: manQuanLy, cskh: () => { if (!me.bg_token) return man(card(loi('Tài khoản CSKH chưa gắn form, báo chủ tạo lại.'))); location.replace(`/bg/${me.bg_token}#${hashCs(S.csK)}`); }, lead: () => khungThe([['Báo cáo', manBaoCao], ['Hướng dẫn', () => HD.ve(h, 'lead')], ['Mật khẩu', () => manDoiMatKhau(false)]]), kho: () => khungThe([['Kho', () => manKho()], ['Nhà cung cấp', () => manKho('ncc')], ['Bảo hành', () => manKho('bh_tb')], ['Hướng dẫn', () => HD.ve(h, 'kho')], ...(S.me?.form ? [['Công việc', khungCv]] : []), tabCuoi()])})[me.role]();
 }
 // tài khoản form không có mật khẩu: tab cuối là quay lại Đề xuất trên form
 // chủ 28/12: kho, HCNS chỉ thấy FORM. Tab Đề xuất nhúng ngay trong trang, không chuyển trang
@@ -163,10 +163,18 @@ function soatFormApp(l, hash) {
     f.addEventListener('load', () => { co(); try { new ResizeObserver(co).observe(f.contentDocument.body); } catch { setInterval(co, 1000); } }); return f; };
   const bao = nd => () => { const x = nd(); const dau = card(h('p', {class: 'err', style: 'background:#fff8e1;color:#8a5a00;border-color:#f0d58a', text: `Đang soát form "${l.ten}" (${tieu}): đúng các tab nhân sự này thấy. Tab Đề xuất chỉ xem; các tab khác đang mở bằng quyền của anh nên vẫn sửa được, cẩn thận khi bấm.`}),
     h('button', {type: 'button', class: 'btn small sec', text: '← Thoát soát', onclick: () => (S.me?.role === 'quanly' ? manQuanLy : manChu)()})); return x instanceof Promise ? x.then(y => [dau, ...[y].flat()]) : [dau, ...[x].flat()]; };
-  const tabs = [['Đề xuất', dx], ...(l.vai === 'hcns' ? [['Nhân sự', manNs], ['Hành chính', manHc]] : []), ...(tp || l.vai === 'kho' ? [['Kho', () => manKho()], ['Nhà cung cấp', () => manKho('ncc')], ['Bảo hành', () => manKho('bh_tb')]] : []),
+  const tabs = [['Đề xuất', dx], ['Công việc', () => khungNhung(`/bg/${l.token}?soat=1&nhung=1&cv=1#${hash}`, 'Công việc')], ...(l.vai === 'hcns' ? [['Nhân sự', manNs], ['Hành chính', manHc]] : []), ...(tp || l.vai === 'kho' ? [['Kho', () => manKho()], ['Nhà cung cấp', () => manKho('ncc')], ['Bảo hành', () => manKho('bh_tb')]] : []),
     ...(l.vai === 'hcns' ? [['Thông báo', manThongBao]] : []), ['Hướng dẫn', () => HD.ve(h, tp ? ['hcns', 'kho'] : l.vai)]];
   khungThe(tabs.map(([t, f]) => [t, bao(f)]));
 }
+// chủ 29/12: tab Công việc (giao việc / việc được giao) của form, nhúng như tab Đề xuất
+const khungNhung = (u, ten) => {
+  const f = h('iframe', {src: u, title: ten, style: 'width:100%;border:0;display:block;min-height:70vh;background:transparent'});
+  const co = () => { try { const d = f.contentDocument; if (d?.documentElement) f.style.height = Math.max(400, d.documentElement.scrollHeight) + 'px'; } catch {} };
+  f.addEventListener('load', () => { co(); try { new ResizeObserver(co).observe(f.contentDocument.body); } catch { setInterval(co, 1000); } });
+  return f;
+};
+const khungCv = () => { const u = sessionStorage.getItem('form_url'); return u ? khungNhung(u.replace('#', '?cv=1&nhung=1#'), 'Công việc') : card(h('p', {text: 'Mở lại form từ bot Telegram để xem công việc.'})); };
 const tabCuoi = () => S.me?.form ? ['Đề xuất', khungDx] : ['Mật khẩu', () => manDoiMatKhau(false)];
 async function moKhoaCaNhan(k) {
   try {

@@ -929,6 +929,26 @@ try {
           await chu2.post('/api/bg-ql/link/lead', {token: ldv.token, lead: 0}); const r2 = await nv.get(`/api/bg/${ldv.token}/tv-dt`);
           t('tư vấn thường: chỉ doanh thu của mình', r2.code === 200 && r2.j.lead === false && r2.j.ds.every(x => !('tv' in x)));
           await chu2.post('/api/bg-ql/link/lead', {token: ldv.token, lead: 1}); }
+        { // giao việc (29/12)
+          const nv2 = (await chu2.post('/api/bg-ql/link', {ten: 'Tư vấn Mai', vai: 'dv'})).j, hanS = d => new Date(Date.now() + 7 * 3600e3 + d).toISOString().slice(0, 16);
+          const g0 = (await nv.get(`/api/bg/${ldv.token}/cv`)).j;
+          t('giao việc: lead thấy nhân sự cùng bộ phận, không thấy tele', g0?.lead === true && g0.nv.some(x => x.ten === 'Tư vấn Mai') && !g0.nv.some(x => x.vai === 'tele'));
+          t('giao việc: nhân sự thường không giao được', (await nv.post(`/api/bg/${nv2.token}/cv/giao`, {nhan: ['Tư vấn Lan'], tieu_de: 'x', han: hanS(864e5)})).code === 403);
+          t('giao việc: hạn đã qua bị chặn', (await nv.post(`/api/bg/${ldv.token}/cv/giao`, {nhan: ['Tư vấn Mai'], tieu_de: 'Gọi lại khách', han: hanS(-3600e3)})).code === 400);
+          t('giao việc: lead giao', (await nv.post(`/api/bg/${ldv.token}/cv/giao`, {nhan: ['Tư vấn Mai', 'Người lạ'], tieu_de: 'Gọi lại khách', mo_ta: '20 khách', han: hanS(864e5)})).j?.ra?.length === 1);
+          const v = (await nv.get(`/api/bg/${nv2.token}/cv`)).j?.toi?.[0];
+          t('giao việc: nhân sự thấy việc', v?.tieu_de === 'Gọi lại khách' && v.tt === 'lam' && !('nhan_tok' in v));
+          t('giao việc: báo tiến độ', (await nv.post(`/api/bg/${nv2.token}/cv/bc`, {id: v.id, tien_do: 40, nd: 'Đã gọi 8'})).j?.ok);
+          t('giao việc: lead không báo tiến độ hộ', (await nv.post(`/api/bg/${ldv.token}/cv/bc`, {id: v.id, tien_do: 50, nd: 'x'})).code === 404);
+          t('giao việc: xin gia hạn', (await nv.post(`/api/bg/${nv2.token}/cv/xin-gh`, {id: v.id, han: hanS(2 * 864e5), ly: 'Khách bận'})).j?.ok);
+          t('giao việc: xin trùng bị chặn', (await nv.post(`/api/bg/${nv2.token}/cv/xin-gh`, {id: v.id, han: hanS(3 * 864e5), ly: 'x'})).code === 409);
+          t('giao việc: lead duyệt gia hạn', (await nv.post(`/api/bg/${ldv.token}/cv/duyet-gh`, {id: v.id, ok: true})).j?.ok);
+          const g1 = (await nv.get(`/api/bg/${ldv.token}/cv`)).j.giao.find(x => x.id === v.id);
+          t('giao việc: hạn mới, còn hạn gốc, có lịch sử', g1.han > g1.han_goc && !g1.gh_han && g1.tien_do === 40 && g1.nk.length >= 4);
+          t('giao việc: báo xong', (await nv.post(`/api/bg/${nv2.token}/cv/bc`, {id: v.id, tien_do: 100, nd: 'Xong'})).j?.ok && (await nv.get(`/api/bg/${nv2.token}/cv`)).j.toi[0].tt === 'xong');
+          t('giao việc: lead mở lại', (await nv.post(`/api/bg/${ldv.token}/cv/sua`, {id: v.id, mo_lai: true, han: hanS(864e5), ghi: 'Thiếu 2 khách'})).j?.ok);
+          t('giao việc: lead huỷ', (await nv.post(`/api/bg/${ldv.token}/cv/sua`, {id: v.id, huy: true})).j?.ok);
+        }
         { const th = (await nv.get(`/api/bg/${ldv.token}/thieu-hs`)).j;
           t('lead tư vấn xem nhân sự thiếu hồ sơ, chỉ bộ phận mình', th?.vai === 'dv' && Array.isArray(th.ds) && th.ds.every(x => x.dong.every(d => d.vai === 'dv')));
           const ldd = (await chu2.post('/api/bg-ql/link', {ten: 'Điều dưỡng Trang', vai: 'dd'})).j;
@@ -1235,7 +1255,7 @@ try {
       t('tìm mã khách lễ tân nhận thẳng', (await nv.post('/api/bg/' + ldv.token + '/tim', {ma: 'KH77070'})).j.buoc === 'le_tan');
       t('tin bot báo lễ tân không có tên khách', !/undefined/.test(JSON.stringify((await chu2.get('/api/bg-ql')).j.nhom)));
       const qlb = (await chu2.get('/api/bg-ql')).j;
-      t('chủ thấy danh sách ngày đủ 13 mục (có 1 CSKH), link gồm 2 tài khoản CSKH', qlb.ds.length === 13 && qlb.ds.some(x => x.vong === 2) && qlb.ds.some(x => x.link_vai === 'cskh') && qlb.link.length === 7);
+      t('chủ thấy danh sách ngày đủ 13 mục (có 1 CSKH), link gồm 2 tài khoản CSKH', qlb.ds.length === 13 && qlb.ds.some(x => x.vong === 2) && qlb.ds.some(x => x.link_vai === 'cskh') && qlb.link.length === 8);
       const tb = (await chu2.get('/api/chu/tim?q=KH77001')).j;
       t('hồ sơ khách có 4 phần bàn giao (tele, lễ tân, 2 vòng)', tb.khach?.[0]?.phieu.filter(p => p.loai === 'ban_giao').length === 4);
       // hoàn tiền

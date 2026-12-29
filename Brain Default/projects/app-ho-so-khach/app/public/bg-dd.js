@@ -13,7 +13,8 @@ export async function moDd(c) {
   const loiDs = (tb, ds) => { tb.replaceChildren(h('div', {class: 'loi'}, h('b', {text: `Chưa gửi được, còn ${ds.length} lỗi:`}), ds.map(t => h('div', {text: '- ' + t})))); tb.scrollIntoView({block: 'center', behavior: 'smooth'}); };
   const ddNgan = d => [d.muc === 'upsale' && d.vong > 1 ? `Vòng ${d.vong} · Điều dưỡng bán dịch vụ` : MUC[d.muc] || 'Điều dưỡng', d.nguoi, gioVN(d.luc), lay(d.nd, 'dich vu upsale', 'dich vu ban', 'dich vu da tu van') || (d.muc === 'san_pham' ? lay(d.nd, 'san pham') : ''), lay(d.nd, 'ket qua')].filter(Boolean).join(' · ');
   // ô liên quan tiền: điều dưỡng không được thấy
-  const tenKh = x => (x && (lay(x.nd, 'ho ten', 'ten khach') || (x.lt?.nd && lay(x.lt.nd, 'ho ten', 'ten khach')))) || '';
+  // tên theo CCCD lễ tân ghi đứng trước tên tele ghi (chủ 29/12)
+  const tenKh = x => (x && (lay(x.lt?.nd, 'ho ten') || lay(x.nd, 'ho ten', 'ten khach'))) || '';
   const laTienO = n => /tien|\bthu\b|\bno\b|coc|\bgia\b|bill|thanh toan|chiet khau|giam gia|uu dai/.test(khongDau(n));
   const chuanMa = v => { const m = String(v || '').toUpperCase().replace(/\s+/g, ''), d = m.match(/^KH0*(\d{1,9})$/), t = m.match(/^(?:CTV[-:.#]?)?TR[-:.#]?(\d{2,7})$/); return d ? 'KH' + d[1] : t ? 'KHTR' + t[1] : m; };
   const oTen = h('input', {type: 'text', value: dl.nguoi || localStorage.getItem('bg_ten') || '', placeholder: 'Họ và tên'});
@@ -52,7 +53,7 @@ export async function moDd(c) {
     // điều dưỡng thấy toàn bộ phần tư vấn bàn giao trừ các ô tiền; không thấy SĐT
     const dvDong = (tieuDe, d) => { const v = d?.nd && lay(d.nd, 'dich vu chot', 'dich vu upsale', 'dich vu'); return v ? h('div', {}, h('span', {class: 'm', text: tieuDe + ': '}), v) : null; };
     vungKh.replaceChildren(h('div', {class: 'bg-tele'},
-      h('b', {text: `${x.nd?.ma_kh || ''} · ${lay(x.nd, 'ho ten', 'ten khach') || lay(x.lt?.nd, 'ho ten') || ''}`}),
+      h('b', {text: `${x.nd?.ma_kh || ''} · ${tenKh(x)}`}),
       dvDong('Dịch vụ đăng ký', x),
       dl.lead ? chiTietLead(x) : null,
       dl.lead ? null : [[x.dv, 'Tư vấn vòng 1'], [x.dv2, 'Vòng ' + (x.dv2?.stt || 2)]].map(([d, t]) => d?.nd ? h('div', {class: 'bg-v1'}, h('b', {text: `${t} · ${d.nguoi} · ${gioVN(d.luc)}`}),
@@ -98,7 +99,7 @@ export async function moDd(c) {
   const choTv = x => !x.dv && !x.cskh;
   // lead xem khách tư vấn chưa bàn giao / khách fail, chỉ đọc, không tích nhận
   const xemLead = x => { if (cha) chonKhach(null); vungKh.replaceChildren(h('div', {class: 'bg-tele'},
-    h('b', {text: `${x.nd?.ma_kh || ''} · ${lay(x.nd, 'ho ten', 'ten khach') || lay(x.lt?.nd, 'ho ten') || ''} (chỉ xem)`}), chiTietLead(x),
+    h('b', {text: `${x.nd?.ma_kh || ''} · ${tenKh(x)} (chỉ xem)`}), chiTietLead(x),
     x.id && x.nd?.ma_kh ? xemCccd(x) : null, h('button', {type: 'button', class: 'btn phu', text: 'Đóng', onclick: () => vungKh.replaceChildren()}))); vungKh.scrollIntoView?.({behavior: 'smooth'}); };
   const veDs = () => {
     const tu = khongDau(oLoc.value), qua = dl.tele.filter(daQuaLt);
@@ -110,7 +111,7 @@ export async function moDd(c) {
       ds.length ? h('div', {class: 'bg-bang'}, h('div', {class: 'bg-hang bg-dau'}, h('span'), h('span', {text: 'Mã KH'}), h('span', {text: 'Tên khách'}), h('span', {text: 'Dịch vụ'}), h('span', {text: 'Giờ đến'}))) : null,
       ds.length ? ds.map(x => h('div', {class: 'bg-kh' + (cha === x ? ' chon-roi' : ''), onclick: () => { if (cha !== x && choTv(x) && dl.lead) return xemLead(x); if (cha !== x && choTv(x)) return alert('Tư vấn chưa gửi phiếu bàn giao khách này, chưa chọn được. Tư vấn gọi lấy mẫu xét nghiệm thì tích ô "Đã lấy mẫu" bên dưới.'); const k = cha !== x && c.tt?.khoa(x.id); if (k) return alert(k + ' đang nhận khách này, chưa tích được.'); chonKhach(cha === x ? null : x); veDs(); }},
         h('div', {class: 'bg-hang'}, x.id && c.tt ? c.tt.tich(x.id, h('input', {type: 'checkbox', tabIndex: -1}), () => cha === x, cha !== x && choTv(x)) : h('input', {type: 'checkbox', checked: cha === x, disabled: cha !== x && choTv(x), tabIndex: -1}), h('b', {text: x.nd?.ma_kh || '?'}),
-          h('span', {}, lay(x.nd, 'ho ten', 'ten khach') || '-', x.cskh ? [' ', h('span', {class: 'pg-tt tk', text: 'Tái khám'}), !x.lt ? h('span', {class: 'm', text: ' (lễ tân chưa gửi phiếu đón)'}) : null] : null), h('span', {text: lay(x.dv?.nd, 'dich vu chot') || lay(x.nd, 'dich vu') || '-'}), h('span', {text: x.lt ? gioVN(x.lt.luc) : gioVN(x.luc)})),
+          h('span', {}, tenKh(x) || '-', x.cskh ? [' ', h('span', {class: 'pg-tt tk', text: 'Tái khám'}), !x.lt ? h('span', {class: 'm', text: ' (lễ tân chưa gửi phiếu đón)'}) : null] : null), h('span', {text: lay(x.dv?.nd, 'dich vu chot') || lay(x.nd, 'dich vu') || '-'}), h('span', {text: x.lt ? gioVN(x.lt.luc) : gioVN(x.luc)})),
         (x.dd || []).map(d => h('div', {class: 'bg-kq', text: ddNgan(d)})), x.id && c.tt?.oXnDd ? c.tt.oXnDd(x.id, {ma: x.nd?.ma_kh || '', ten: tenKh(x) || ''}) : null, x.id && c.tt ? c.tt.o(x.id) : null,
         [x.dv, x.dv2].filter(d => d && d.thu_sau && !d.da_thu_luc && (!d.co_bill || d.con_no)).map(d => noteThu(d, 'Tư vấn thu xong mới tiếp nhận được.'))))
         : h('p', {class: 'm', text: 'Chưa có khách nào qua lễ tân hôm nay.'}),

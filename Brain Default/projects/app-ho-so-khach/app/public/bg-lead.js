@@ -93,7 +93,7 @@ export function khachHomNay({el, h, dl, lay, soNo, soTien, gioVN, ngayDep, ddTom
     const ltNd = x.lt?.nd || (x.buoc === 'le_tan' ? x.nd : null), loaiPhi = ltNd ? lay(ltNd, 'loai phi thu') : '';
     const ltT = ltNd && !/khong thu/.test(khongDauL(loaiPhi)) ? soTien(lay(ltNd, 'so tien thu')) : 0;
     const ct = [...vong.map((d, i) => [`Vòng ${i + 1}`, d]), ...up.map(d => [`ĐD bán${d.vong > 1 ? ' vòng ' + d.vong : ''}`, d])].map(([n, d]) => chiTiet(n, d)).filter(Boolean);
-    dong.push({ltT, ltLoai: ltT ? loaiPhi : '', ct: ct.join(' | '),ma: x.nd?.ma_kh || '?', ten: tenKh(x.nd), dv: lay(x.nd, 'dich vu'), tele: x.buoc === 'tele' ? x.nguoi : '(lễ tân nhận thẳng)',
+    dong.push({ltT, ltLoai: ltT ? loaiPhi : '', ct: ct.join(' | '),ma: x.nd?.ma_kh || '?', ten: tenKh(ltNd) || tenKh(x.nd), dv: lay(x.nd, 'dich vu'), tele: x.buoc === 'tele' ? x.nguoi : '(lễ tân nhận thẳng)',
       hen: lay(x.nd, 'gio hen', 'gio den'), den: x.lt ? gioVN(x.lt.luc) : '', lt: x.lt?.nguoi || '', v1: x.dv ? `${x.dv.nguoi} ${gioVN(x.dv.luc)}` : '', v2: x.dv2 ? `${x.dv2.nguoi} ${gioVN(x.dv2.luc)}` : '',
       kq: den ? kq || (vong.length ? 'đã tư vấn' : 'chờ tư vấn') : 'chưa đến', chot: lay(x.dv2?.nd, 'dich vu chot') || lay(x.dv?.nd, 'dich vu chot'),
       bill: ltT + tien.reduce((a, v) => a + v.tong, 0), thu: ltT + tien.reduce((a, v) => a + v.tt, 0), no: tien.reduce((a, v) => a + v.no, 0),
@@ -129,6 +129,12 @@ export function khachHomNay({el, h, dl, lay, soNo, soTien, gioVN, ngayDep, ddTom
     const o = tv[x.nguoi] ||= {ten: x.nguoi, khach: 0, chot: 0, thu: 0};
     o.khach++; if (/chot lam|coc/i.test(String(lay(x.nd, 'ket qua')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())) o.chot++; o.thu += soNo(x).tt;
   }
+  // chủ 29/12: lead tư vấn xem TOÀN BỘ phiếu bàn giao của tele trong ngày (lịch hẹn + triệu chứng, ghi chú, tiền xe, nguồn...), bấm từng khách để mở
+  const teleDs = dl.tele.filter(x => x.buoc === 'tele' && x.nd).sort((a, b) => String(lay(a.nd, 'gio hen')).localeCompare(String(lay(b.nd, 'gio hen'))));
+  const theTele = teleDs.length ? h('div', {class: 'the'}, h('h2', {text: `Bàn giao của tele (${teleDs.length} khách)`}), h('p', {class: 'm', text: 'Bấm vào từng khách để xem toàn bộ thông tin tele đã bàn giao.'}),
+    teleDs.map(x => h('details', {class: 'bg-kq', style: 'margin:6px 0'},
+      h('summary', {text: [lay(x.nd, 'gio hen') || '--:--', x.nd.ma_kh || '?', lay(x.lt?.nd, 'ho ten') || tenKh(x.nd) || '-', lay(x.nd, 'dich vu'), `Tele ${x.nguoi} ${gioVN(x.luc)}`, x.lt ? `đã tới lễ tân ${gioVN(x.lt.luc)}` : 'chưa tới'].filter(Boolean).join(' · ')}),
+      (x.nd.truong || []).map(([n, v]) => h('div', {style: 'white-space:pre-line;margin:4px 0'}, h('b', {text: n + ': '}), String(v)))))) : null;
   el.replaceChildren(
     h('div', {class: 'the dau'}, h('h1', {text: 'Khách hôm nay'}), h('div', {class: 'm', text: `Ngày ${ngayDep(dl.ngay)} · số theo lúc mở form, bấm Tải lại để cập nhật`}),
       h('button', {type: 'button', class: 'btn phu', text: 'Tải lại', onclick: () => location.reload()})),
@@ -143,7 +149,7 @@ export function khachHomNay({el, h, dl, lay, soNo, soTien, gioVN, ngayDep, ddTom
         ['Tư vấn vòng 1', d => d.v1], ['Vòng 2', d => d.v2], ['Kết quả', d => h('span', {class: 'dg ' + (laChot(d) ? 'dg-xanh' : laFail(d) ? 'dg-do' : d.coDen ? 'dg-vang' : 'dg-xam'), text: d.kq})],
         ['Dịch vụ chốt', d => d.chot], ['Chi tiết tiền dịch vụ', d => d.ct], ['Tổng bill', d => d.bill ? tienGon(d.bill) : '', 1], ['Đã thu', d => d.thu ? tienGon(d.thu) : '', 1], ['Còn nợ', d => d.no ? tienGon(d.no) : '', 1], ['Điều dưỡng', d => d.dd]],
         sapXep, {ma: 'Tổng', ten: '', dv: '', tele: '', hen: '', den: '', lt: '', v1: '', v2: '', kq: `${chot.length} chốt`, chot: '', ct: '', ltT: cong('ltT'), ltLoai: '', bill: cong('bill'), thu: cong('thu'), no: cong('no'), dd: ''})
-        : h('p', {class: 'm', text: 'Hôm nay chưa có khách nào.'})));
+        : h('p', {class: 'm', text: 'Hôm nay chưa có khách nào.'})), theTele);
 }
 
 // Bàn giao của nhân sự trong team (chủ 27/12): lead tele chọn ngày gửi phiếu, thấy từng khách tele trong team đã bàn giao và khách đang ở đâu.
@@ -163,7 +169,8 @@ function banGiaoTeam({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
         const nd = await giaiK(x.env_k); if (!nd) continue;
         const lt = [], dv = [], dd = [];
         for (const c of x.con || []) { const cn = await giaiK(c.env_k); if (cn) (c.buoc === 'le_tan' ? lt : c.buoc === 'dv' ? dv : dd).push(cn); }
-        goc.push({ma: String(nd.ma_kh || '?').toUpperCase(), ten: lay(nd, 'ho ten', 'ten khach'), dv: lay(nd, 'dich vu'), ngayHen: String(lay(nd, 'ngay hen') || '').trim(),
+        const tTele = lay(nd, 'ho ten', 'ten khach'), tCccd = lt.map(n => lay(n, 'ho ten')).find(Boolean) || ''; // chủ 29/12: tên theo CCCD trước, tên tele ghi kèm
+        goc.push({ma: String(nd.ma_kh || '?').toUpperCase(), ten: tCccd ? (tTele && tTele.toLowerCase() !== tCccd.toLowerCase() ? `${tCccd} (tele ghi: ${tTele})` : tCccd) : tTele, dv: lay(nd, 'dich vu'), ngayHen: String(lay(nd, 'ngay hen') || '').trim(),
           gioHen: String(lay(nd, 'gio hen') || '').trim(), ngay: x.ngay, luc: x.luc, tele: x.tele, lt: x.lt, tv: x.dv, t: chiaTien(lt, dv, dd)});
       }
       ve();

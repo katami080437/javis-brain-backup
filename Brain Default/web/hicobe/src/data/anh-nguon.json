@@ -1280,5 +1280,38 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 640
+  },
+  "kham-vung-chau-so-do-nci": {
+    "title": "File:Pelvic exam nci-vol-1786-300.jpg",
+    "tac_gia": "Unknown photographer/artist",
+    "giay_phep": "Public domain",
+    "link_giay_phep": "",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Pelvic_exam_nci-vol-1786-300.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 1344
+  },
+  "ghe-kham-phu-khoa-phong-kham": {
+    "title": "File:Chair for gynaecological examination.jpg",
+    "tac_gia": "Sciencia58",
+    "giay_phep": "CC0",
+    "link_giay_phep": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Chair_for_gynaecological_examination.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 920
+  },
+  "bia-kham-phu-khoa-lan-dau": {
+    "title": "File:Stethoscope pink.JPG",
+    "tac_gia": "Dra marina",
+    "giay_phep": "Public domain",
+    "link_giay_phep": "",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Stethoscope_pink.JPG",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 570,
+    "cao": 475
   }
 }
