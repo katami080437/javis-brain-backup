@@ -311,3 +311,8 @@ Nhật ký thời gian (append-only). Mỗi entry: `## [YYYY-MM-DD] loại | ti�
 
 Đã tạo:
 - [[Hỏi đáp xác nhận quy tắc lương bằng bảng điền]]
+
+## [2026-12-30] ingest | tự học từ chat
+
+Đã tạo:
+- [[Hoa hồng bậc thang theo % đạt KPI]]

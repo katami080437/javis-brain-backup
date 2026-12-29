@@ -378,7 +378,6 @@
 - [Sao lưu VPS và brain](facts/sao-luu-vps-va-brain.md) - GitHub 6 tiếng cho phần chữ; Hostinger sao lưu hằng ngày máy Javis (mua 23/12); máy hồ sơ tự sao lưu đêm, Drive chưa kết nối (23/12)
 - [Tiền bàn giao dịch vụ về kế toán](facts/thu-no-ban-giao-ve-ke-toan.md) - tổng bill, đã thu, nợ, bill ở form bàn giao sau này tổng hợp sang kế toán; chưa bill = chưa thu
 - [App hồ sơ khách byetri.vn: ba lớp bảo vệ dữ liệu CSKH](facts/app-ho-so-khach-cskh-byetri-vn-bao-ve.md) - Hai tài khoản CSKH (phuonganhcskh, trangcskh) đã tạo; CSKH không thấy SĐT, chặn chép, chỉ mở 1 khách mỗi lần
-- [Nạp 632 khách cũ từ 2 Google Sheet (2025, 2026) vào app](facts/nap-632-khach-cu-sheet-vao-app.md) - Tải .xlsx rồi nạp; app lấy mã/tên/ngày/dịch vụ, không lấy tiền/SĐT/ghi chú; CSKH thấy khách giao cho mình
 - [Phiếu khách ký (hồ sơ bắt buộc): quy trình soát tự động](facts/phieu-khach-ky-ho-so-bat-buoc.md) - Điều dưỡng bấm Hoàn thiện; app kiểm phiếu bắt buộc; nếu thiếu không đóng được; bot báo vào nhóm lễ tân
 - [Mục tiêu app: nhân sự không biết lưu ở đâu, nhưng có thông báo qua bot Telegram](facts/muc-tieu-app-toi-uu-bi-mat-co-so-va-thong-bao.md) - Tối ưu: 5 bộ phận chạy link riêng + bot Telegram, nhân viên không biết máy chủ/database
 - [Via 2026 6 và 9 bị Meta khóa (23/12/2026)](facts/via-2026-6-9-khoa-23-12.md) - Hai tài khoản bị khóa vì vi phạm chính sách toàn vẹn quảng cáo
@@ -398,7 +397,6 @@
 - [Ảnh chụp quá xa: chủ chọn để sau](facts/chup-xa-anh-chua-lam.md) - Chủ chọn chưa làm cách xử lý ảnh chụp xa; hiện chỉ chặn ảnh mờ và lễ tân kiểm bằng mắt
 - [Vòng 2 tính doanh thu cho người chốt vòng 2](facts/vong-2-tinh-luong-cho-nguoi-chot.md) - Vòng 1 và vòng 2 tính lương riêng; ai chốt vòng 2 thì doanh thu vòng 2 tính cho người đó
 - [Upsale lúc đang mổ do tư vấn ghi](facts/upsale-luc-mo-do-tu-van-ghi.md) - Upsale trong lúc mổ luôn do tư vấn ghi vào app, không do điều dưỡng ghi
-- [Sửa phiếu đã gửi: trong ngày và khách còn nợ](facts/sua-phieu-da-gui-trong-ngay-va-cong-no.md) - Nhân viên sửa được phiếu đã gửi của mình trong ngày, và khách còn nợ tới khi thu xong
 - [Bot báo nhóm có tên nhân viên và icon theo kết quả](facts/bot-bao-nhom-ten-nhan-vien-icon.md) - Tin bot báo nhóm có mã KH, tên khách, tên nhân viên và icon theo kết quả; không SĐT, không tên dịch vụ
 - [Lễ tân thay ảnh hồ sơ thiếu chữ ký](facts/le-tan-thay-anh-ho-so-thieu-chu-ky.md) - Lễ tân chụp lại và thay ảnh hồ sơ khi đã có bản đủ chữ ký, không báo bộ phận chụp lại
 - [Thắt cơ vòng trong dịch vụ phẫu trĩ](facts/thac-co-vong-dich-vu-phau-tri.md) - Thắt cơ vòng là một dịch vụ trong nhóm Trĩ - Dịch vụ phẫu
@@ -582,3 +580,10 @@
 - [Form CEO tab Khách hàng: tổng ở trên, chi tiết bấm mới xổ ra](facts/ceo-tab-khach-bo-cuc-bam-xo.md) - Chủ muốn ô tổng nhìn nhanh, không lọc danh sách khi bấm ô tổng, và hành trình/ghi âm/chấm điểm gấp theo đầu mục
 - [Chốt / không chốt trên form CEO lấy theo tư vấn vòng 1](facts/chot-khong-chot-theo-tu-van-vong-1.md) - Kết quả khách lấy từ phiếu tư vấn vòng 1; không lấy kết quả tốt nhất qua các vòng
 - [Khách tái khám: kết quả chờ phiếu của điều dưỡng, bot nhắc khi thiếu](facts/tai-kham-dieu-duong-phieu-va-bot-nhac.md) - Khách tái khám chỉ có kết quả khi điều dưỡng gửi phiếu Tái khám có ảnh; bot nhắc điều dưỡng khi quá 2 tiếng chưa có
+- [Chủ chọn Cloudflare R2 cho ảnh hồ sơ, không dùng Drive](facts/chon-r2-cho-anh-ho-so-khong-drive.md) - 29/12 chủ chốt R2 làm kho ảnh app hồ sơ, bỏ Google Drive
+- [App hồ sơ lưu cả video và ghi âm từ đội tư vấn](facts/app-ho-so-luu-video-va-ghi-am.md) - Chủ sửa Javis: app có lưu video gửi qua bot nhóm và form bàn giao
+- [Dự phòng Drive hoãn sau, ưu tiên bật 2FA cho Cloudflare R2](facts/du-phong-drive-hoan-sau-uu-tien-2fa-r2.md) - 29/12/2026 chủ bảo làm dự phòng Drive sau, bật 2FA cho R2 trước
+- [Bucket R2 hoso-anh đã nối app hồ sơ (29/12/2026)](facts/r2-bucket-hoso-anh-ket-noi-29-12.md) - Bucket hoso-anh tạo ngày 29/12/2026, chủ nhắn 'xong R2' và app kết nối được
+- [Người đã nghỉ vẫn có dòng trong bảng lương tháng](facts/nguoi-nghi-van-len-bang-luong.md) - Chủ muốn người đã nghỉ vẫn lên bảng lương, không xoá dòng, chỉ đánh dấu nghỉ
+- [Mai Thị Kim Trang là Lead điều dưỡng](facts/kim-trang-lead-dieu-duong.md) - Chủ đồng ý đổi vị trí Kim Trang thành Lead điều dưỡng; tab Lương cứng vẫn ghi Điều dưỡng
+- [Chủ muốn hoa hồng tự động trong app, bấm tên xem công thức](facts/hoa-hong-tu-dong-realtime.md) - Mỗi nhân sự có công thức và hoa hồng realtime hằng ngày trong app

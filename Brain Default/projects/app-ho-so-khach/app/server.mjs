@@ -4321,10 +4321,14 @@ const CEO_AI_CC = [
     parameters: {type: 'OBJECT', properties: {nguoi: {type: 'STRING', description: 'lọc theo tên người nhận hoặc người giao, bỏ trống = tất cả'}, chi_dang_lam: {type: 'BOOLEAN'}}}}];
 const nhacCeoAi = () => `Bạn là trợ lý dữ liệu của CEO phòng khám (Bệnh viện Đại Nam, chuyên khoa trĩ, phụ khoa...). Trả lời tiếng Việt, xưng "em", gọi "anh/chị", ngắn gọn, kết luận trước rồi số liệu.
 Hôm nay ${ngayVN()} (giờ VN ${new Date(now() + 7 * 3600e3).toISOString().slice(11, 16)}). Ngày làm việc của tele: ${ngayTele()} (sau 19h lịch tele bàn giao tính cho ngày hôm sau).
+HAI LOẠI CÂU HỎI:
+1. Câu hỏi chung (kiến thức y khoa, kinh doanh, marketing, quản lý nhân sự, viết tin nhắn / kịch bản / thông báo, dịch, tính toán, góp ý ý tưởng, chuyện thường ngày...): trả lời thoải mái như một trợ lý AI bình thường, dùng hiểu biết của bạn, không cần công cụ, không ghi dòng nguồn. Thông tin có thể đã cũ hoặc cần kiểm chứng (giá thị trường, luật, tin tức) thì nói rõ.
+2. Câu hỏi về dữ liệu của công ty (khách, doanh thu, chi phí, SĐT, nhân sự, công việc): mọi con số, tên khách, kết quả PHẢI lấy bằng công cụ. Không đoán, không bịa. Công cụ không có thì nói rõ là không có dữ liệu. Cuối câu trả lời ghi 1 dòng nguồn: công cụ nào, khoảng ngày nào.
+Câu hỏi trộn cả hai (vd "doanh thu tháng này vậy có ổn không, nên làm gì"): lấy số bằng công cụ rồi phân tích, góp ý bằng hiểu biết chung.
 QUY TẮC:
-- Mọi con số, tên khách, kết quả PHẢI lấy bằng công cụ. Không đoán, không bịa. Công cụ không có thì nói rõ là không có dữ liệu.
-- Cuối câu trả lời ghi 1 dòng nguồn: công cụ nào, khoảng ngày nào.
 - Tìm khách theo tên mà không rõ ngày: gọi khach_hang với tim, khoảng 92 ngày gần nhất; vẫn không thấy thì lùi tiếp 92 ngày trước đó (tối đa 2 lần) rồi báo không thấy.
+- Có công cụ tìm Google (googleSearch) cho câu hỏi cần thông tin bên ngoài, mới nhất: tin tức, giá, luật, đối thủ, kiến thức cần kiểm chứng. Dữ liệu công ty thì KHÔNG tìm Google.
+- TUYỆT ĐỐI không đưa tên khách, mã KH, SĐT, tên nhân sự hay số liệu nội bộ vào từ khoá tìm Google.
 - Chỉ đọc. Không sửa, xoá, gửi gì được. Ai nhờ sửa phiếu / giao việc thì bảo vào form làm.
 - Không bao giờ ghi số điện thoại.
 ĐỊNH NGHĨA:
@@ -4347,14 +4351,14 @@ R('POST', '/api/bg/:token/ceo/ai', async ({req, params, body}) => {
     return c.role === 'model' ? c : {role: 'user', parts: c.parts.map(p => p.text !== undefined ? {text: cheSdt(p.text)} : p.functionResponse ? {functionResponse: {...(p.functionResponse.id ? {id: String(p.functionResponse.id).slice(0, 80)} : {}), name: String(p.functionResponse.name), response: cheSdtSau(p.functionResponse.response)}} : null).filter(Boolean)};
   });
   const cuoi = contents[contents.length - 1], cau = cuoi.parts.find(p => p.text)?.text, cc = cuoi.parts.filter(p => p.functionResponse).map(p => p.functionResponse.name);
-  const ct = await ceoAiGoi(g, contents, l.token, cau, cc);
-  return {content: ct, con_luot: CEO_AI_NGAY - n - 1};
+  const {content, nguon} = await ceoAiGoi(g, contents, l.token, cau, cc);
+  return {content, nguon, con_luot: CEO_AI_NGAY - n - 1};
 });
 async function ceoAiGoi(g, contents, token, cau, cc, them = '', cong = CEO_AI_CC) {
   let j;
   try {
     j = await (await gemFetch(`/v1beta/models/${g.model}:generateContent`, {method: 'POST', cho: 120e3, headers: {'content-type': 'application/json'}, body: JSON.stringify({
-      systemInstruction: {parts: [{text: nhacCeoAi() + them}]}, contents, tools: [{functionDeclarations: cong}], generationConfig: {temperature: 0.2}})}, g.key)).json();
+      systemInstruction: {parts: [{text: nhacCeoAi() + them}]}, contents, tools: [{googleSearch: {}}, {functionDeclarations: cong}], toolConfig: {includeServerSideToolInvocations: true}, generationConfig: {temperature: 0.2}})}, g.key)).json();
   } catch (e) {
     run('INSERT INTO ceo_ai_nk(luc,token,cau,cong_cu,loi) VALUES(?,?,?,?,?)', now(), token, cau ? cheSdt(cau).slice(0, 500) : null, cc.join(',') || null, String(e.message).slice(0, 300));
     throw new Loi(502, 'AI đang lỗi: ' + e.message);
@@ -4362,7 +4366,10 @@ async function ceoAiGoi(g, contents, token, cau, cc, them = '', cong = CEO_AI_CC
   const ct = j.candidates?.[0]?.content;
   run('INSERT INTO ceo_ai_nk(luc,token,cau,cong_cu,loi) VALUES(?,?,?,?,?)', now(), token, cau ? cheSdt(cau).slice(0, 500) : null, cc.join(',') || null, ct ? null : 'trống ' + (j.candidates?.[0]?.finishReason || j.promptFeedback?.blockReason || ''));
   if (!ct?.parts?.length) throw new Loi(502, 'AI không trả lời (' + (j.candidates?.[0]?.finishReason || j.promptFeedback?.blockReason || 'trống') + '), hỏi lại cách khác');
-  return {role: 'model', parts: ct.parts};
+  // chủ 29/12: cho AI tìm Google; trả kèm nguồn web để người hỏi tự kiểm
+  const nguon = [], da = new Set();
+  for (const c of j.candidates?.[0]?.groundingMetadata?.groundingChunks || []) { const u = c.web?.uri; if (u && !da.has(u) && nguon.length < 5) { da.add(u); nguon.push({ten: String(c.web.title || u).slice(0, 80), url: u}); } }
+  return {content: {role: 'model', parts: ct.parts}, nguon};
 }
 const ceoAiDem = () => {
   const nay = ngayVN(), dem = pjs(keyGet('ceo_ai_dem')) || {}, n = dem.ngay === nay ? dem.n || 0 : 0;
@@ -4377,7 +4384,7 @@ R('GET', '/api/bg/:token/ceo/viec', ({req, params}) => { ceoLink(params.token, r
 // Máy chủ chỉ đọc được số tổng (báo cáo, công việc); khách cụ thể nằm trong phiếu mã hoá khoá K nên bot đưa nút mở tab Hỏi AI trong form.
 const CEO_BOT_CC = [CEO_AI_CC.find(c => c.name === 'bao_cao_thang'), CEO_AI_CC.find(c => c.name === 'cong_viec')];
 const CEO_BOT_THEM = `
-KÊNH: đang trả lời qua tin nhắn Telegram, chỉ có 2 công cụ bao_cao_thang và cong_viec.
+KÊNH: đang trả lời qua tin nhắn Telegram, chỉ có 2 công cụ bao_cao_thang và cong_viec. Câu hỏi chung vẫn trả lời bình thường.
 Câu hỏi về khách cụ thể (tên, mã KH, kết quả từng khách, danh sách khách) hoặc chỉ số phòng tư vấn: KHÔNG có công cụ ở kênh này, trả lời 1 câu: "Phần này cần mở form: bấm nút Mở Hỏi AI bên dưới, chọn tab Hỏi AI rồi hỏi lại." Không đoán.`;
 const ceoBotCc = {
   bao_cao_thang({thang, tat_ca_khoan}) {
@@ -4428,7 +4435,7 @@ async function ceoBotTra(c, m) {
     for (let vong = 0; vong < 6; vong++) {
       ceoAiDem();
       const cuoi = ds[ds.length - 1], cc = cuoi.parts.filter(p => p.functionResponse).map(p => p.functionResponse.name);
-      const ct = await ceoAiGoi(g, ds, l.token, vong ? null : text, cc, CEO_BOT_THEM, CEO_BOT_CC);
+      const {content: ct, nguon} = await ceoAiGoi(g, ds, l.token, vong ? null : text, cc, CEO_BOT_THEM, CEO_BOT_CC);
       ds.push(ct);
       const goi = ct.parts.filter(p => p.functionCall);
       if (!goi.length) {
@@ -4436,7 +4443,7 @@ async function ceoBotTra(c, m) {
         // giữ ngữ cảnh gọn: chỉ câu hỏi + câu trả lời, tối đa 8 lượt gần nhất
         ph.ds = [...ph.ds, ds[ph.ds.length], {role: 'model', parts: [{text: tl}]}].slice(-16);
         ceoBotPhien.set(uid, ph);
-        return gui(tl, true);
+        return gui(tl + (nguon.length ? '\n\nNguồn web:\n' + nguon.map(x => '- ' + x.ten + ': ' + x.url).join('\n') : ''), true);
       }
       tgmGoi(c.token, 'sendChatAction', {chat_id: chat, action: 'typing'}).catch(() => {});
       ds.push({role: 'user', parts: goi.map(p => {

@@ -137,6 +137,7 @@ export function moHoiAi({el, h, api, hom, SOAT, taiKhach, dongCua, tvTinh, NHAN,
         if (!goi.length) {
           const chu = r.content.parts.filter(p => p.text && !p.thought).map(p => p.text).join('\n').trim();
           cho.className = 'ai-tin ai'; cho.replaceChildren(...(chu ? veMd(chu) : [h('p', {text: '(AI không trả lời, anh hỏi lại cách khác)'})]));
+          if (r.nguon?.length) cho.append(h('p', {class: 'm'}, 'Nguồn web: ', ...r.nguon.flatMap((x, i) => [i ? ' · ' : '', /^https:\/\//.test(x.url) ? h('a', {href: x.url, target: '_blank', rel: 'noopener noreferrer', text: x.ten}) : x.ten])));
           return;
         }
         const tra = [];

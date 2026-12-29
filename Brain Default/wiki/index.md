@@ -91,3 +91,4 @@ Tên, nhóm, mặt hàng, liên hệ, SĐT, email, mã số thuế, địa chỉ
 - [[Bàn giao khách qua nhóm chat: tích nhận, nhắc và huỷ tin]] - Mỗi bước bàn giao khách (lễ tân, tư vấn, điều dưỡng, tele) là một ô tích trên fo
 - [[Nhắc bù tệp thiếu theo bốn bậc]] - Khi khách thiếu tệp đính kèm (ảnh giấy tờ ký, CCCD, bill, ghi âm), bot nhắc bù t
 - [[Hỏi đáp xác nhận quy tắc lương bằng bảng điền]] - Khi cần chốt một quy tắc nhiều ngoại lệ (lương, thưởng), đưa cho người phụ trách
+- [[Hoa hồng bậc thang theo % đạt KPI]] - Hoa hồng tính theo bậc thang trên tỉ lệ đạt KPI cá nhân, mỗi bậc một mức % trên

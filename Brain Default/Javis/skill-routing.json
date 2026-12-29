@@ -8,7 +8,7 @@
   },
   "javis-builder": {
    "learned": [],
-   "shown": 121,
+   "shown": 122,
    "used": 0
   },
   "notes": {
@@ -18,7 +18,7 @@
   },
   "security-audit": {
    "learned": [],
-   "shown": 233,
+   "shown": 234,
    "used": 0
   },
   "query-wiki": {
@@ -28,12 +28,12 @@
   },
   "lint-wiki": {
    "learned": [],
-   "shown": 296,
+   "shown": 297,
    "used": 0
   },
   "ingest-source": {
    "learned": [],
-   "shown": 42,
+   "shown": 43,
    "used": 0
   },
   "deploy-cloudflare": {
