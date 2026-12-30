@@ -587,3 +587,21 @@
 - [Người đã nghỉ vẫn có dòng trong bảng lương tháng](facts/nguoi-nghi-van-len-bang-luong.md) - Chủ muốn người đã nghỉ vẫn lên bảng lương, không xoá dòng, chỉ đánh dấu nghỉ
 - [Mai Thị Kim Trang là Lead điều dưỡng](facts/kim-trang-lead-dieu-duong.md) - Chủ đồng ý đổi vị trí Kim Trang thành Lead điều dưỡng; tab Lương cứng vẫn ghi Điều dưỡng
 - [Chủ muốn hoa hồng tự động trong app, bấm tên xem công thức](facts/hoa-hong-tu-dong-realtime.md) - Mỗi nhân sự có công thức và hoa hồng realtime hằng ngày trong app
+- [Khách tái khám không hiện cho tele, chỉ lead và CEO thấy](facts/tai-kham-an-voi-tele-chi-lead-va-ceo.md) - Khách tái khám tách khỏi khách mới, chỉ hiện trên form lead và CEO (30/12)
+- [Phiếu hoàn tiền chung: một phiếu mỗi khách, ai thao tác cũng phải ghi chú](facts/phieu-hoan-tien-chung-mot-phieu-moi-khach.md) - Lễ tân chi tiền, tư vấn và điều dưỡng chỉ báo; mọi thao tác bắt buộc ghi chú (30/12)
+- [Tele tìm khách theo mã hoặc tên, chỉ thấy khách mình bàn giao](facts/tele-tim-khach-theo-ma-ten.md) - Tele tìm theo mã hoặc tên; lead Thơm thấy mọi khách tele (30/12)
+- [Tab Team Thơm lọc khách không chốt và hiện lý do tư vấn ghi](facts/tab-team-thom-loc-khach-fail.md) - Tab Team Thơm có lọc khách fail, khách fail hiện lý do từ tư vấn (30/12)
+- [Phiếu gửi trùng được đánh dấu không tính, không xoá](facts/phieu-gui-trung-danh-dau-khong-tinh.md) - Phiếu trùng #115 đánh dấu không tính, hoàn kho, giữ lịch sử (30/12)
+- [Form tự nhận khách đang thao tác, không bắt gõ lại mã](facts/form-tu-nhan-khach-dang-thao-tac.md) - Đang thao tác khách nào thì form hiện luôn khách đó (30/12)
+- [Form không có thanh điều hướng cố định, cảnh báo thiếu bằng nút đỏ](facts/form-gon-khong-thanh-co-dinh.md) - Bỏ thanh Đi nhanh, chỉ nút đỏ Thiếu cho hồ sơ thiếu; danh sách tele bấm mới xổ (30/12)
+- [Báo số phải lấy từ màn báo cáo của app, không tự đếm phiếu thô](facts/bao-so-lay-tu-man-bao-cao-khong-tu-dem-phieu.md) - Tự đếm phiếu thô đã làm báo sai 6.628,7tr; doanh thu DV tháng 12 đúng là 3.935,9tr (30/12)
+- [Hoàn tiền trừ doanh thu vào ngày hoàn](facts/hoan-tien-tru-doanh-thu-ngay-hoan.md) - Chủ chọn trừ tiền hoàn vào doanh thu đúng ngày chi thật, không trừ ngược về ngày làm dịch vụ
+- [Hoàn tiền chỉ có chuyển khoản hoặc tiền mặt, hẹn ngày hoàn bắt buộc chọn hình thức](facts/hoan-tien-chi-ck-hoac-tien-mat.md) - Bỏ Quẹt thẻ khỏi mục hoàn tiền; phiếu hẹn ngày hoàn phải chọn hình thức hoàn
+- [Tele sửa bàn giao và tích khách không đến, huỷ hẹn trong 48 giờ](facts/tele-sua-ban-giao-va-khach-huy-48-gio.md) - Ô khách không đến, huỷ hẹn và nút Sửa bàn giao của tele giữ 48 giờ kể từ lúc gửi, không còn 24 giờ
+- [Form Quản lý gồm báo cáo như CEO, công việc và duyệt đề xuất kể cả hoàn tiền](facts/form-quan-ly-bao-cao-cong-viec-duyet.md) - Chủ yêu cầu một form riêng cho quản lý: báo cáo như CEO, tab công việc, tab duyệt đề xuất và hoàn tiền; Hin là quản lý
+- [Hoàn tiền mặt: lễ tân hoàn luôn, không chờ quản lý duyệt](facts/hoan-tien-mat-le-tan-khong-qua-quan-ly.md) - Lễ tân hoàn tiền mặt tại chỗ là xong; quản lý chỉ nhận log báo riêng để nắm.
+- [Chỉnh số tồn kho chỉ qua tab Kiểm kê, không sửa trên màn kho](facts/chinh-ton-kho-chi-qua-kiem-ke.md) - Muốn sửa số tồn thì nhập số đếm thực ở Kiểm kê; sửa thẳng trên màn kho làm lần xuất sau bị trừ lại.
+- [CSKH: bộ 7 mốc chăm sóc cố định tự đặt cho khách mới](facts/cskh-bo-7-moc-cham-soc-co-dinh.md) - Mốc 1, 3, 7, 12, 19 ngày, 1 và 2 tháng; tự đặt khi CSKH nhận khách làm dịch vụ từ 30/12/2026.
+- [CSKH: mỗi lần chăm sóc có log, lịch hẹn nhắc qua tab và Telegram riêng](facts/cskh-cham-soc-co-log-va-nhac-telegram.md) - Form CSKH cần lọc khách theo ngày, lưu lịch sử chăm sóc có tệp kèm, và nhắc lịch qua tab Nhắc cùng Telegram riêng.
+- [Xuất kho: không cho bấm lặp hai lần liên tiếp](facts/xuat-kho-khong-cho-bam-lap-hai-lan.md) - Phiếu xuất dùng y hệt vừa ghi không được ghi thêm lần nữa khi bấm đúp.
+- [Bốn nhóm Telegram mới đưa vào list HCNS để nhận thông báo](facts/bon-nhom-telegram-moi-vao-list-hcns.md) - Chủ chọn cho cả 4 nhóm mới (Phòng Chuyên Môn, HCNS - MKT, ĐN- Phòng HCNS, Team Tư Vấn) vào list HCNS để bot gửi thông báo vào nhóm

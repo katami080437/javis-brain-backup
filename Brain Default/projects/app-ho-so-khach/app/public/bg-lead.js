@@ -19,6 +19,12 @@ function bang(h, cot, dong, chan, moDong) {
 }
 const o = (h, ten, gt, phu) => h('div', {}, h('span', {class: 'm', text: ten}), h('b', {text: gt}), phu ? h('small', {class: 'm', text: phu}) : null);
 
+const veTvCham = (h, ds) => (ds || []).length ? h('div', {style: 'margin-top:6px'}, ...ds.map(c => c.tt !== 'xong'
+    ? h('div', {class: 'm', text: c.tt === 'loi' ? 'Không chấm được ghi âm tư vấn này.' : '⏳ Đang tóm tắt ghi âm tư vấn, vài phút nữa xem lại.'})
+    : h('div', {style: 'margin:4px 0'}, h('b', {text: '📝 Tóm tắt buổi tư vấn' + (c.nguoi ? ' (' + c.nguoi + ')' : '')}),
+      c.tom_tat ? h('div', {text: c.tom_tat}) : null, c.nhu_cau ? h('div', {text: 'Nhu cầu, băn khoăn: ' + c.nhu_cau}) : null,
+      c.ket_qua ? h('div', {text: 'Vì sao chưa chốt: ' + c.ket_qua}) : null,
+      c.keo_lai?.length ? h('div', {text: 'Gợi ý gọi kéo lại: ' + c.keo_lai.join('; ')}) : null))) : null;
 export function moBaoCao({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
   if (el.dataset.mo) return;
   el.dataset.mo = '1';
@@ -33,7 +39,7 @@ export function moBaoCao({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
     if (k === 'lh' && giaiK) lichTeam({el: $lh, h, api, giaiK, lay, ngayDep, gioVN, hom});
   };
   for (const [k, t] of phan) nut[k] = h('button', {type: 'button', class: 'btn phu', text: t, onclick: () => chon(k)});
-  el.replaceChildren(h('div', {class: 'row'}, ...phan.flatMap(([k]) => [nut[k], ' '])), $bt, $lh, $bc);
+  el.replaceChildren(h('div', {class: 'row phan-con'}, ...phan.map(([k]) => nut[k])), $bt, $lh, $bc);
   el = $bc;
   const kq = h('div', {}, h('p', {class: 'm', text: 'Đang tính...'}));
   const thang = h('input', {type: 'month', value: new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7)});
@@ -224,7 +230,7 @@ function banGiaoTeam({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
         for (const c of x.con || []) { const cn = await giaiK(c.env_k); if (cn) (c.buoc === 'le_tan' ? lt : c.buoc === 'dv' ? dv : dd).push(cn); }
         const tTele = lay(nd, 'ho ten', 'ten khach'), tCccd = lt.map(n => lay(n, 'ho ten')).find(Boolean) || ''; // chủ 29/12: tên theo CCCD trước, tên tele ghi kèm
         goc.push({ma: String(nd.ma_kh || '?').toUpperCase(), ten: tCccd ? (tTele && tTele.toLowerCase() !== tCccd.toLowerCase() ? `${tCccd} (tele ghi: ${tTele})` : tCccd) : tTele, dv: lay(nd, 'dich vu'), ngayHen: String(lay(nd, 'ngay hen') || '').trim(),
-          gioHen: String(lay(nd, 'gio hen') || '').trim(), ngay: x.ngay, luc: x.luc, tele: x.tele, lt: x.lt, tv: x.dv, t: chiaTien(lt, dv, dd), id: x.id, ga_n: x.ga_n || 0,
+          gioHen: String(lay(nd, 'gio hen') || '').trim(), ngay: x.ngay, luc: x.luc, tele: x.tele, lt: x.lt, tv: x.dv, t: chiaTien(lt, dv, dd), id: x.id, tv_cham: x.tv_cham || null,
           ...ketQuaTv(dv)});
       }
       ve();
@@ -252,10 +258,10 @@ function banGiaoTeam({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
           ['Lý do không chốt', x => x.kq === 'fail' ? (x.lyDo || '(tư vấn chưa ghi)') : ''],
           ['Tiền dịch vụ', x => tienO(x.t?.tienDv), 1], ['Phụ phí', x => tienO(x.t?.phuPhi), 1], ['Tổng', x => h('b', {text: tienO(x.t?.tong)}), 1]], hien),
         h('p', {class: 'm', text: 'Tiền tính như form tele: Tiền dịch vụ (tư vấn + lễ tân thu + điều dưỡng bán thêm, đã trừ cọc/khám và tiền xe) · Phụ phí (xét nghiệm, giảm đau, truyền nhiễm, dụng cụ).'})),
-      fail.length && (!loc || loc === 'fail') ? h('div', {class: 'the'}, h('h2', {text: `Khách không chốt (${fail.length})`}), h('p', {class: 'm', text: 'Lý do tư vấn ghi và ghi âm buổi tư vấn (không kèm chấm điểm), để tele gọi kéo khách lại.'}),
+      fail.length && (!loc || loc === 'fail') ? h('div', {class: 'the'}, h('h2', {text: `Khách không chốt (${fail.length})`}), h('p', {class: 'm', text: 'Lý do tư vấn ghi và bản tóm tắt ghi âm buổi tư vấn (không kèm điểm chấm), để tele gọi kéo khách lại.'}),
         fail.map(x => h('div', {class: 'bg-kq', style: 'margin:8px 0'}, h('b', {text: `${x.ma} · ${x.ten || '-'} · ${x.dv || '-'} · tele ${x.tele || '-'}${x.tvFail ? ' · tư vấn ' + x.tvFail : ''}`}),
           h('div', {style: 'white-space:pre-line;margin:4px 0', text: 'Lý do: ' + (x.lyDo || '(tư vấn chưa ghi)')}),
-          x.ga_n ? [h('button', {type: 'button', class: 'btn phu', text: '🎧 Nghe ghi âm tư vấn', onclick: nghe(x)}), h('div')] : h('div', {class: 'm', text: 'Chưa có ghi âm gửi kèm (ghi âm chỉ gắn với khách fail từ 30/12).'})))) : null);
+          veTvCham(h, x.tv_cham)))) : null);
   };
   oNgay.addEventListener('change', nap);
   el.replaceChildren(h('div', {class: 'the dau'}, h('h1', {text: 'Bàn giao của team'}),

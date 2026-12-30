@@ -72,3 +72,5 @@ Câu hỏi wiki chưa trả lời đủ. Format mỗi dòng:
 - [ ] (2026-12-28) [[Nhắc bù tệp thiếu theo bốn bậc]]: đề xuất bổ sung từ chat 2026-12-28 (dedup) - status: open
 
 - [ ] (2026-12-28) [[Quy trình tính lương hàng tháng]]: mâu thuẫn với quan điểm mới - status: open
+
+- [ ] (2026-12-30) [[Sửa bản ghi đã gửi: ghi bản mới, giữ lịch sử]]: mâu thuẫn với quan điểm mới - status: open

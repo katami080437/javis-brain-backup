@@ -1576,3 +1576,83 @@
 {"ts": 1798601432.3, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.2, "mode": "script"}
 {"ts": 1798601732.1, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.7, "mode": "script"}
 {"ts": 1798602032.9, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.2, "mode": "script"}
+{"ts": 1798602305.1, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 5.0, "mode": "script"}
+{"ts": 1798602612.7, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.9, "mode": "script"}
+{"ts": 1798602911.6, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.5, "mode": "script"}
+{"ts": 1798603212.9, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.5, "mode": "script"}
+{"ts": 1798603512.4, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.5, "mode": "script"}
+{"ts": 1798603813.6, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.3, "mode": "script"}
+{"ts": 1798603845.8, "kind": "reminder", "ref": "r_f8aa1ba33d", "title": "Rà và duyệt nhắc thiếu hồ sơ (11h, 17h)", "status": "ok", "seconds": 636.4, "mode": "task"}
+{"ts": 1798604113.3, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.7, "mode": "script"}
+{"ts": 1798604414.8, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.7, "mode": "script"}
+{"ts": 1798604714.6, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.2, "mode": "script"}
+{"ts": 1798605015.2, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.4, "mode": "script"}
+{"ts": 1798605315.2, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.1, "mode": "script"}
+{"ts": 1798605615.0, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.6, "mode": "script"}
+{"ts": 1798605915.2, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.5, "mode": "script"}
+{"ts": 1798606216.1, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.0, "mode": "script"}
+{"ts": 1798606516.2, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.9, "mode": "script"}
+{"ts": 1798606818.3, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 4.7, "mode": "script"}
+{"ts": 1798606891.8, "kind": "reminder", "ref": "r_db87c26fad", "title": "Đẩy khách + tiền kế toán lên app hồ sơ (12h, 21h)", "status": "ok", "seconds": 78.3, "mode": "task"}
+{"ts": 1798607116.7, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.8, "mode": "script"}
+{"ts": 1798607417.2, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.1, "mode": "script"}
+{"ts": 1798607717.3, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.9, "mode": "script"}
+{"ts": 1798608016.2, "kind": "reminder", "ref": "r_9512709a58", "title": "Clone TRĨ 1 sang TRĨ 2 và TRĨ 3 (script, 2 tiếng/lượt)", "status": "ok", "seconds": 1.4, "mode": "script"}
+{"ts": 1798608019.3, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 4.6, "mode": "script"}
+{"ts": 1798608318.2, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.3, "mode": "script"}
+{"ts": 1798608617.9, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.6, "mode": "script"}
+{"ts": 1798608917.9, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.3, "mode": "script"}
+{"ts": 1798609218.0, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.2, "mode": "script"}
+{"ts": 1798609519.0, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.9, "mode": "script"}
+{"ts": 1798609819.5, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.0, "mode": "script"}
+{"ts": 1798610119.7, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.0, "mode": "script"}
+{"ts": 1798610420.4, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.4, "mode": "script"}
+{"ts": 1798610720.4, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.1, "mode": "script"}
+{"ts": 1798611020.8, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.1, "mode": "script"}
+{"ts": 1798611320.5, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.6, "mode": "script"}
+{"ts": 1798611622.0, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.8, "mode": "script"}
+{"ts": 1798611921.5, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.0, "mode": "script"}
+{"ts": 1798612221.9, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.0, "mode": "script"}
+{"ts": 1798612522.3, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.2, "mode": "script"}
+{"ts": 1798612822.5, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.0, "mode": "script"}
+{"ts": 1798613122.8, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.1, "mode": "script"}
+{"ts": 1798613423.3, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.1, "mode": "script"}
+{"ts": 1798613723.0, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.6, "mode": "script"}
+{"ts": 1798614023.9, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.2, "mode": "script"}
+{"ts": 1798614323.6, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.6, "mode": "script"}
+{"ts": 1798614624.1, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.8, "mode": "script"}
+{"ts": 1798614924.4, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.8, "mode": "script"}
+{"ts": 1798615223.4, "kind": "reminder", "ref": "r_9512709a58", "title": "Clone TRĨ 1 sang TRĨ 2 và TRĨ 3 (script, 2 tiếng/lượt)", "status": "ok", "seconds": 1.5, "mode": "script"}
+{"ts": 1798615226.0, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 4.1, "mode": "script"}
+{"ts": 1798615525.4, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.2, "mode": "script"}
+{"ts": 1798615825.5, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.0, "mode": "script"}
+{"ts": 1798616125.7, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.9, "mode": "script"}
+{"ts": 1798616426.1, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.0, "mode": "script"}
+{"ts": 1798616726.3, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.0, "mode": "script"}
+{"ts": 1798617026.8, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.2, "mode": "script"}
+{"ts": 1798617327.1, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.1, "mode": "script"}
+{"ts": 1798617628.3, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 4.0, "mode": "script"}
+{"ts": 1798617927.6, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.1, "mode": "script"}
+{"ts": 1798618227.8, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.9, "mode": "script"}
+{"ts": 1798618360.4, "kind": "reminder", "ref": "r_1566710762", "title": "Viết 1 bài ByeTrĩ và đưa lên byetri.vn (9h, 15h)", "status": "ok", "seconds": 736.1, "mode": "task"}
+{"ts": 1798618527.5, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.4, "mode": "script"}
+{"ts": 1798618828.2, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.7, "mode": "script"}
+{"ts": 1798619124.9, "kind": "reminder", "ref": "r_e3f9bcc581", "title": "Viết 1 bài web Hi Cô Bé phụ khoa (9h và 15h, 2 bài/ngày)", "status": "ok", "seconds": 1500.6, "mode": "task"}
+{"ts": 1798619128.4, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.6, "mode": "script"}
+{"ts": 1798619428.6, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.4, "mode": "script"}
+{"ts": 1798619729.1, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.6, "mode": "script"}
+{"ts": 1798620030.1, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.3, "mode": "script"}
+{"ts": 1798620330.1, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.0, "mode": "script"}
+{"ts": 1798620629.9, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.3, "mode": "script"}
+{"ts": 1798620930.8, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.0, "mode": "script"}
+{"ts": 1798621231.1, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.1, "mode": "script"}
+{"ts": 1798621531.2, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.0, "mode": "script"}
+{"ts": 1798621831.7, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.2, "mode": "script"}
+{"ts": 1798622131.7, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.9, "mode": "script"}
+{"ts": 1798622430.7, "kind": "reminder", "ref": "r_9512709a58", "title": "Clone TRĨ 1 sang TRĨ 2 và TRĨ 3 (script, 2 tiếng/lượt)", "status": "ok", "seconds": 1.4, "mode": "script"}
+{"ts": 1798622433.6, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 4.4, "mode": "script"}
+{"ts": 1798622732.4, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 2.9, "mode": "script"}
+{"ts": 1798623032.8, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.1, "mode": "script"}
+{"ts": 1798623332.9, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.0, "mode": "script"}
+{"ts": 1798623603.5, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.3, "mode": "script"}
+{"ts": 1798623904.1, "kind": "reminder", "ref": "r_1ab8cea87a", "title": "Theo dõi máy chủ app hồ sơ Bizfly", "status": "ok", "seconds": 3.6, "mode": "script"}

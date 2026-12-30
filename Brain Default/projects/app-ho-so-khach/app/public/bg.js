@@ -27,6 +27,11 @@ for (const fn of ['append', 'prepend', 'replaceChildren']) {
 // khung form: thanh tab (Bàn giao | Đề xuất), vùng bàn giao ($) và vùng đề xuất
 const GOC = document.getElementById('bg');
 const $ = document.createElement('div'), $dx = document.createElement('div'), $km = document.createElement('div'), $quy = document.createElement('div'), $ld = document.createElement('div'), $ct = document.createElement('div'), $kc = document.createElement('div'), $cs = document.createElement('div'), $th = document.createElement('div'), $cv = document.createElement('div'), thanhTab = document.createElement('div');
+// Điện thoại (chủ 30/12): bảng rộng bị cắt chữ -> gắn nhãn cột vào từng ô để CSS xếp thành thẻ từng dòng
+const ganNhan = () => { for (const t of document.querySelectorAll('.bc-tbl table, table.tbl-dt')) {
+  const th = [...t.querySelectorAll('thead th')].map(x => x.textContent.trim());
+  for (const tr of t.querySelectorAll('tbody tr')) [...tr.children].forEach((td, i) => { if (td.dataset.l === undefined) td.dataset.l = td.colSpan > 1 ? '' : th[i] || ''; }); } };
+let ganCho = 0; new MutationObserver(() => { if (!ganCho) ganCho = requestAnimationFrame(() => { ganCho = 0; ganNhan(); }); }).observe(document.body, {childList: true, subtree: true});
 thanhTab.className = 'bg-tab'; new MutationObserver(() => thanhTab.classList.toggle('nhieu', thanhTab.children.length > 3)).observe(thanhTab, {childList: true}); thanhTab.setAttribute('role', 'tablist'); thanhTab.hidden = true; $dx.hidden = true; $km.hidden = true; $quy.hidden = true; $ld.hidden = true; $ct.hidden = true; $kc.hidden = true; $cs.hidden = true; $th.hidden = true; $cv.hidden = true;
 $.append(...GOC.childNodes); GOC.replaceChildren(thanhTab, $, $dx, $km, $quy, $ld, $ct, $kc, $cs, $th, $cv);
 const token = location.pathname.split('/').pop();
@@ -380,7 +385,7 @@ const vnd = n => n.toLocaleString('vi-VN') + ' đ';
 // Tổng bill - Đã thanh toán (có bill) - Còn nợ, theo lần thu mới nhất
 const soNo = d => {
   const tong = soTien(lay(d.nd, 'tong tien'));
-  if (!tong) return {tong: 0, no: 0, tt: d.thu_sau && !d.co_bill ? 0 : soTien(lay(d.nd, 'da thu')) + soTien(lay(d.nd, 'tien coc'))};
+  if (!tong) return {tong: 0, no: 0, tt: d.thu_sau && !d.co_bill ? 0 : soTien(lay(d.nd, 'tien coc'))};
   let no;
   if (d.da_thu_luc) no = 0;
   else if (d.con_no) no = d.thu && lay(d.thu, 'con no') ? soTien(lay(d.thu, 'con no')) : soTien(lay(d.nd, 'con no'));
@@ -558,14 +563,14 @@ async function mo() {
   for (const x of dl.cho_thu || []) { x.nd = await giaiK(x.env_k); x.thu = await giaiK(x.da_thu_k); x.cha = await giaiK(x.cha_env); }
   for (const x of dl.dv_rieng) x.nd = await giaiK(x.env_k);
   // lead: tele xem báo cáo tháng của team, tư vấn xem tổng hợp khách trong ngày (chủ 26/12)
-  if (dl.lead && dl.vai === 'tele') veLd = () => import('./bg-lead.js').then(m => m.moBaoCao({el: $ld, h, api, giaiK, lay, ngayDep, gioVN, hom: dl.ngay})).catch(e => $ld.replaceChildren(h('div', {class: 'loi', text: e.message})));
+  if (dl.lead && dl.vai === 'tele') veLd = () => import('./bg-lead.js?v=1230g').then(m => m.moBaoCao({el: $ld, h, api, giaiK, lay, ngayDep, gioVN, hom: dl.ngay})).catch(e => $ld.replaceChildren(h('div', {class: 'loi', text: e.message})));
   if (dl.ctv && dl.vai === 'tele') veKc = () => import('./bg-ctv.js').then(m => m.khachHomNayCtv({el: $kc, h, api, giaiK, lay, ngayDep, gioVN, hom: dl.ngay})).catch(e => $kc.replaceChildren(h('div', {class: 'loi', text: e.message})));
   if (dl.ctv && dl.vai === 'tele') { let ctMo = false; veCt = () => { if (ctMo) return; ctMo = true; import('./bg-ctv.js').then(m => m.moDoanhThuCtv({el: $ct, h, api, giaiK, lay, khongDau, ngayDep, hom: dl.ngay})).catch(e => { ctMo = false; $ct.replaceChildren(h('div', {class: 'loi', text: e.message})); }); }; }
   if (!dl.ctv && dl.vai === 'tele') { let ctMo = false; veCt = () => { if (ctMo) return; ctMo = true; try { moThangTele({el: $ct, h, api, giaiK, lay, ngayDep, hom: dl.ngay, dm: dl.dv_dm}); } catch (e) { ctMo = false; $ct.replaceChildren(h('div', {class: 'loi', text: e.message})); } }; }
   if (dl.vai === 'dv') { let ctMo = false; veCt = () => { if (ctMo) return; ctMo = true; import('./bg-tv-dt.js').then(m => m.moDoanhThuTv({el: $ct, h, api, giaiK, lay, khongDau, ngayDep, hom: dl.ngay})).catch(e => { ctMo = false; $ct.replaceChildren(h('div', {class: 'loi', text: e.message})); }); }; }
   // lead tư vấn: chỉ khách của NGÀY LỊCH hôm nay; sau 19h tele đã bàn giao lịch ngày mai (ngày làm việc tele) thì không tính vào (chủ 29/12)
   const dlHomNay = () => { const n = dl.ngay_hien; if (!n) return dl; const dung = x => !x.ngay || x.ngay === n; return {...dl, tele: (dl.tele || []).filter(dung), dv_rieng: (dl.dv_rieng || []).filter(dung)}; };
-  if (dl.lead && dl.vai === 'dv') veLd = () => import('./bg-lead.js').then(m => m.khachHomNay({el: $ld, h, dl: dlHomNay(), lay, soNo, soTien, gioVN, ngayDep, ddTom})).catch(e => $ld.replaceChildren(h('div', {class: 'loi', text: e.message})));
+  if (dl.lead && dl.vai === 'dv') veLd = () => import('./bg-lead.js?v=1230g').then(m => m.khachHomNay({el: $ld, h, dl: dlHomNay(), lay, soNo, soTien, gioVN, ngayDep, ddTom})).catch(e => $ld.replaceChildren(h('div', {class: 'loi', text: e.message})));
   // lead: ai trong bộ phận còn thiếu mục bàn giao (hôm nay + hôm qua còn hạn), để đốc thúc (chủ 28/12)
   if (dl.lead) veTh = async () => {
     $th.replaceChildren(h('div', {class: 'the'}, h('p', {class: 'm', text: 'Đang tải...'})));
@@ -730,10 +735,16 @@ async function mo() {
   // chủ 27/12: tư vấn chốt mà chưa thu tiền (thanh toán sau, chưa có bill) thì ghi chú ngay trên danh sách khách, kèm số tiền cần thu và tư vấn nào chốt
   const chuaThu = x => [x.dv, x.dv2].filter(d => d && d.thu_sau && !d.da_thu_luc && (!d.co_bill || d.con_no)).map(d => noteThu(d, 'Thu xong điều dưỡng mới tiếp nhận được.'));
   const dvTom = (d, v) => d ? `Vòng ${v}: ${d.nguoi} ${gioVN(d.luc)}` : '';
-  // chủ 30/12: tele thấy khách KHÔNG CHỐT kèm lý do tư vấn ghi + nghe ghi âm tư vấn (không kèm chấm điểm)
+  // chủ 30/12: tele thấy khách KHÔNG CHỐT kèm lý do tư vấn ghi. Chủ 30/12 trưa: bỏ nghe ghi âm (tele không nghe, mỗi file ~9MB)
+const veTvCham = (h, ds) => (ds || []).length ? h('div', {style: 'margin-top:6px'}, ...ds.map(c => c.tt !== 'xong'
+    ? h('div', {class: 'm', text: c.tt === 'loi' ? 'Không chấm được ghi âm tư vấn này.' : '⏳ Đang tóm tắt ghi âm tư vấn, vài phút nữa xem lại.'})
+    : h('div', {style: 'margin:4px 0'}, h('b', {text: '📝 Tóm tắt buổi tư vấn' + (c.nguoi ? ' (' + c.nguoi + ')' : '')}),
+      c.tom_tat ? h('div', {text: c.tom_tat}) : null, c.nhu_cau ? h('div', {text: 'Nhu cầu, băn khoăn: ' + c.nhu_cau}) : null,
+      c.ket_qua ? h('div', {text: 'Vì sao chưa chốt: ' + c.ket_qua}) : null,
+      c.keo_lai?.length ? h('div', {text: 'Gợi ý gọi kéo lại: ' + c.keo_lai.join('; ')}) : null))) : null;
   const theFail = x => {
     const f = [x.dv2, x.dv].find(d => d?.nd && /^khong chot/.test(khongDau(lay(d.nd, 'ket qua') || '')));
-    if (!f && !x.ga_n) return null;
+    if (!f && !x.tv_cham) return null;
     const vung = h('div');
     const nghe = async e => {
       e.stopPropagation(); const n = e.currentTarget; n.disabled = true; n.textContent = 'Đang tải ghi âm...';
@@ -745,7 +756,7 @@ async function mo() {
     return h('div', {class: 'loi', style: 'margin-top:6px', onclick: e => e.stopPropagation()},
       h('b', {text: `❌ Không chốt${f ? ' (tư vấn ' + f.nguoi + ')' : ''}`}),
       f ? h('div', {style: 'white-space:pre-line', text: 'Lý do: ' + (lay(f.nd, 'ly do') || '(tư vấn chưa ghi)')}) : null,
-      x.ga_n ? h('button', {type: 'button', class: 'btn phu', style: 'margin-top:6px', text: '🎧 Nghe ghi âm tư vấn', onclick: nghe}) : null, vung);
+      veTvCham(h, x.tv_cham), vung);
   };
   let cha = null; // khách tele đã chọn (tư vấn)
   let nhap = null; // bản nháp đang điền dở (nhap.js)
@@ -1486,11 +1497,13 @@ async function mo() {
       if (tep.length > 8) throw new Error('Tối đa 8 tệp mỗi lần gửi');
       // chủ 30/12: khách KHÔNG CHỐT: gửi thêm bản ghi âm tư vấn mã bằng khoá bàn giao để tele của khách + lead tele nghe, biết vì sao fail mà kéo lại
       const gaK = [];
+      // chủ 30/12 trưa: không gửi bản ghi âm cho tele nữa; ghi âm khách KHÔNG CHỐT gửi máy chủ chấm, tele chỉ đọc bản rút gọn
+      const gaCham = [];
       if (laDv && oKq && !oKq.khoi.hidden && /^khong chot/.test(khongDau(giaTri(oKq) || '')))
-        for (const f of [...(ghiAm ? ghiAm.tep() : []), ...[...oTep.files].filter(f => /^audio\//.test(f.type) || /\.(m4a|mp3|aac|wav|ogg|oga|opus|webm|amr|3gp)$/i.test(f.name))].slice(0, 4))
-          gaK.push(await maHoaK({src: await tepThanhSrc(f), ten: f.name}));
+        for (const f of [...(ghiAm ? ghiAm.tep() : []), ...[...oTep.files].filter(f => /^audio\//.test(f.type) || /\.(m4a|mp3|aac|wav|ogg|oga|opus|webm|amr|3gp)$/i.test(f.name))].slice(0, 3))
+          gaCham.push({src: await tepThanhSrc(f), ten: f.name});
       const soGoi = String(nd.sdt || lay(nd, 'sdt', 'dien thoai') || '').replace(/[^\d+]/g, '');
-      const r = await api('POST', '', {nguoi, ma_kh: ma, ht_bao: oDaThuTich.checked ? ctThu.moTa() : '', ht_no: coNo() && oThuNoTich.checked ? ctNo.moTa() : '', ...(pubGoi && soGoi.length >= 9 ? {sdt_goi: await C.niemPhong({sdt: soGoi}, pubGoi)} : {}), cha_id: chonDuoc && cha ? cha.id : null, ...(suaX ? {sua_id: suaX.id, sua_muc: suaMuc} : {}), ...(laLt && !suaX && oKhongGt.checked && !oCccd.files.length ? {khong_gt: true} : {}), ...(laLt && suaX && oCccd.files.length ? {co_gt: true} : {}), ...(gtK.length ? {gt_k: gtK} : {}), ...(gaK.length ? {ga_k: gaK} : {}), ...(laLt ? {tu_van: giaTri(timO('tu van') || {el: {}}), loai_phi: giaTri(timO('loai phi') || {el: {}})} : {}), vong, tien_bao: laLt ? soTien(lay(nd, 'so tien thu')) : laDv ? soTien(lay(nd, 'da thu')) + soTien(lay(nd, 'tien coc')) : 0, so_am: [...(ghiAm ? ghiAm.tep() : []), ...oTep.files].filter(f => laGhiAm(f) || /^audio\//.test(f.type || '')).length, tong_bao: laDv ? soTien(lay(nd, 'tong tien')) : 0, co_tien: coTien(), con_no: conNo(), thu_du: (() => { const t = soTien(lay(nd, 'tong tien')); return t > 0 && !conNo() && !thuSauHet() && soTien(lay(nd, 'da thu')) + soTien(lay(nd, 'tien coc')) >= t; })(), co_coc: laDv && ((oKq && !oKq.khoi.hidden && giaTri(oKq) === 'Cọc') || (oCoc && !oCoc.khoi.hidden && /[1-9]/.test(String(giaTri(oCoc) || '')))), hen_thu: oHenThu && !oHenThu.khoi.hidden && giaTri(oHenThu) || null, bill, bill_kt: billKt, ...(dl.vai === 'tele' || dl.vai === 'cskh' ? {bao: {ten: lay(nd, 'ho ten', 'ten khach'), dv: lay(nd, 'dich vu'), gio: lay(nd, 'gio hen', 'gio den'), ngay: lay(nd, 'ngay hen', 'ngay den'), xe: lay(nd, 'tien xe')}} : laLt || laDv ? {bao: {ten: lay(nd, 'ho ten', 'ten khach') || tenKhGoc, ...(coVt ? {vt: oVt.value.trim()} : {}), ...(laDv ? {them_dv: themDv, dv: lay(nd, 'dich vu chot'), kq: lay(nd, 'ket qua'), ly: lay(nd, 'ly do')} : {})}} : {}), ...(laDv && (lay(nd, 'dich vu chot') || lay(nd, 'ket qua')) ? {dv_k: await maHoaK({dich_vu: lay(nd, 'dich vu chot'), ket_qua: lay(nd, 'ket qua'), ly_do: lay(nd, 'ly do')})} : {}), ...(laDv ? {chia: (chiaDs ? chiaDs.lay() : []).map(c => ({nguoi: c.ten, tien: c.tien}))} : {}), tien: laLt || laDv ? tienPhieu({buoc: laLt ? 'le_tan' : 'dv', nd, co_bill: bill.length > 0 || !!suaX?.co_bill}) : null, env: await C.niemPhong(nd, pub), env_k: await maHoaK({...nd, tep: (suaX?.nd?.tep || 0) + tep.length}), tep});
+      const r = await api('POST', '', {nguoi, ma_kh: ma, ht_bao: oDaThuTich.checked ? ctThu.moTa() : '', ht_no: coNo() && oThuNoTich.checked ? ctNo.moTa() : '', ...(pubGoi && soGoi.length >= 9 ? {sdt_goi: await C.niemPhong({sdt: soGoi}, pubGoi)} : {}), cha_id: chonDuoc && cha ? cha.id : null, ...(suaX ? {sua_id: suaX.id, sua_muc: suaMuc} : {}), ...(laLt && !suaX && oKhongGt.checked && !oCccd.files.length ? {khong_gt: true} : {}), ...(laLt && suaX && oCccd.files.length ? {co_gt: true} : {}), ...(gtK.length ? {gt_k: gtK} : {}), ...(gaCham.length ? {ga_cham: gaCham} : {}), ...(laLt ? {tu_van: giaTri(timO('tu van') || {el: {}}), loai_phi: giaTri(timO('loai phi') || {el: {}})} : {}), vong, tien_bao: laLt ? soTien(lay(nd, 'so tien thu')) : laDv ? soTien(lay(nd, 'da thu')) + soTien(lay(nd, 'tien coc')) : 0, so_am: [...(ghiAm ? ghiAm.tep() : []), ...oTep.files].filter(f => laGhiAm(f) || /^audio\//.test(f.type || '')).length, tong_bao: laDv ? soTien(lay(nd, 'tong tien')) : 0, co_tien: coTien(), con_no: conNo(), thu_du: (() => { const t = soTien(lay(nd, 'tong tien')); return t > 0 && !conNo() && !thuSauHet() && soTien(lay(nd, 'da thu')) + soTien(lay(nd, 'tien coc')) >= t; })(), co_coc: laDv && ((oKq && !oKq.khoi.hidden && giaTri(oKq) === 'Cọc') || (oCoc && !oCoc.khoi.hidden && /[1-9]/.test(String(giaTri(oCoc) || '')))), hen_thu: oHenThu && !oHenThu.khoi.hidden && giaTri(oHenThu) || null, bill, bill_kt: billKt, ...(dl.vai === 'tele' || dl.vai === 'cskh' ? {bao: {ten: lay(nd, 'ho ten', 'ten khach'), dv: lay(nd, 'dich vu'), gio: lay(nd, 'gio hen', 'gio den'), ngay: lay(nd, 'ngay hen', 'ngay den'), xe: lay(nd, 'tien xe')}} : laLt || laDv ? {bao: {ten: lay(nd, 'ho ten', 'ten khach') || tenKhGoc, ...(coVt ? {vt: oVt.value.trim()} : {}), ...(laDv ? {them_dv: themDv, dv: lay(nd, 'dich vu chot'), kq: lay(nd, 'ket qua'), ly: lay(nd, 'ly do')} : {})}} : {}), ...(laDv && (lay(nd, 'dich vu chot') || lay(nd, 'ket qua')) ? {dv_k: await maHoaK({dich_vu: lay(nd, 'dich vu chot'), ket_qua: lay(nd, 'ket qua'), ly_do: lay(nd, 'ly do')})} : {}), ...(laDv ? {chia: (chiaDs ? chiaDs.lay() : []).map(c => ({nguoi: c.ten, tien: c.tien}))} : {}), tien: laLt || laDv ? tienPhieu({buoc: laLt ? 'le_tan' : 'dv', nd, co_bill: bill.length > 0 || !!suaX?.co_bill}) : null, env: await C.niemPhong(nd, pub), env_k: await maHoaK({...nd, tep: (suaX?.nd?.tep || 0) + tep.length}), tep});
       if (suaX) { sessionStorage.setItem('bg_bao', `Đã gửi bản sửa phiếu ${ma} lúc ${gioVN(Date.now())}. Bản cũ vẫn được giữ.`); location.reload(); return; }
       // ảnh phiếu khách ký: gắn vào lần đến (phần tele/lễ tân gốc, khách mới thì chính phiếu vừa gửi)
       let loiKy = '';

@@ -200,7 +200,7 @@ export function moCongViec({el, h, api, dl}) {
     veThan();
     return h('div', {class: 'the', style: 'padding:12px 14px'},
       h('div', {style: 'font-weight:700;font-size:16px', text: laLead ? '📋 Bảng theo dõi công việc' : '📋 Danh sách việc của bạn'}), nutLoc,
-      h('div', {style: 'overflow-x:auto;-webkit-overflow-scrolling:touch'}, h('table', {style: 'width:100%;border-collapse:collapse;font-size:14.5px;min-width:900px'},
+      h('div', {style: 'overflow-x:auto;-webkit-overflow-scrolling:touch'}, h('table', {class: 'tbl-dt', style: 'width:100%;border-collapse:collapse;font-size:14.5px;min-width:900px'},
         h('thead', {}, h('tr', {}, ...cot.map(t => h('th', {style: 'text-align:left;padding:8px 10px;background:#eef4fb;color:#24476b;font-size:13px;white-space:nowrap;border-bottom:2px solid #cfdcec', text: t})))), than)),
       h('div', {class: 'm', style: 'font-size:12.5px;margin-top:6px', text: 'Bấm vào một dòng để mở chi tiết, lịch sử và nút xử lý bên dưới.'}));
   }

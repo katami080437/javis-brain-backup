@@ -262,3 +262,22 @@ html.nhung main#bg{padding-top:0;margin-top:0}
 
 /* chủ 29/12: nhiều tab trên điện thoại: icon trên, chữ dưới, không đè nhau */
 @media (max-width:520px){.bg-tab.nhieu button{flex-direction:column;justify-content:center;gap:4px;padding:8px 4px;text-align:center}.bg-tab.nhieu .tx{align-items:center;width:100%}.bg-tab.nhieu b{font-size:12.5px;line-height:1.2;overflow-wrap:anywhere}}
+
+/* Điện thoại (chủ 30/12): bảng xếp thành thẻ, mỗi ô 1 dòng "nhãn: giá trị", không còn bị cắt chữ hay phải vuốt ngang */
+.phan-con{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:560px){
+.phan-con{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.phan-con .btn{padding:9px 4px;font-size:13.5px;line-height:1.25;white-space:normal;min-height:44px;margin:0}
+.bc-tbl{overflow:visible;max-height:none}
+.bc-tbl table,table.tbl-dt{white-space:normal!important;min-width:0!important;width:100%!important;font-size:14px;border-collapse:separate!important}
+.bc-tbl thead,table.tbl-dt thead{display:none}
+.bc-tbl tbody,table.tbl-dt tbody{display:block}
+.bc-tbl tr,table.tbl-dt tr{display:block;border:1px solid #dfe6ee;border-radius:12px;margin:0 0 8px;padding:6px 12px;background:#fff}
+.bc-tbl tr.bc-tong{background:#eef4fb;font-weight:700}
+.bc-tbl td,table.tbl-dt td{display:flex!important;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0!important;border:0!important;border-bottom:1px dashed #edf1f5!important;text-align:right!important;overflow-wrap:anywhere;width:auto!important;white-space:normal!important}
+.bc-tbl td:last-child,table.tbl-dt td:last-child{border-bottom:0!important}
+.bc-tbl td::before,table.tbl-dt td::before{content:attr(data-l);color:#64748b;font-size:12.5px;font-weight:600;text-align:left;flex:0 0 38%;max-width:38%}
+.bc-tbl td[data-l=""]::before,table.tbl-dt td[data-l=""]::before{display:none}
+.bc-tbl td[data-l=""],table.tbl-dt td[data-l=""]{justify-content:flex-start;text-align:left!important}
+.bc-tbl td:empty,table.tbl-dt td:empty{display:none!important}
+.bc-tbl td>*,table.tbl-dt td>*{max-width:100%}
+}

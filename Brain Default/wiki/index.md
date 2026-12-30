@@ -92,3 +92,7 @@ Tên, nhóm, mặt hàng, liên hệ, SĐT, email, mã số thuế, địa chỉ
 - [[Nhắc bù tệp thiếu theo bốn bậc]] - Khi khách thiếu tệp đính kèm (ảnh giấy tờ ký, CCCD, bill, ghi âm), bot nhắc bù t
 - [[Hỏi đáp xác nhận quy tắc lương bằng bảng điền]] - Khi cần chốt một quy tắc nhiều ngoại lệ (lương, thưởng), đưa cho người phụ trách
 - [[Hoa hồng bậc thang theo % đạt KPI]] - Hoa hồng tính theo bậc thang trên tỉ lệ đạt KPI cá nhân, mỗi bậc một mức % trên
+- [[Phiếu hoàn tiền chung: một phiếu mỗi khách]] - Mỗi khách chỉ có một phiếu đề nghị hoàn đang mở; người sau thêm ghi chú hoặc sửa
+- [[Ứng vật tư điều dưỡng theo lượt ca]] - Quy trình chủ mô tả cho vật tư tiêu hao dùng trong ca phẫu:
+
+- Đầu ca hoặc đầu n

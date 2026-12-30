@@ -1,5 +1,17 @@
 # Nhật ký rà nhắc thiếu hồ sơ
 
+## 2026-12-30 11:00
+
+Rà 4 dòng, duyệt 3, bỏ 1.
+
+**KH46302 - "Hp hoang trĩ" (Nguyễn Hoàng - điều dưỡng, 29/12/2026)**
+- 3 mục duyệt: ảnh Hồ sơ bệnh án trước phẫu, ảnh Biên bản xác nhận sử dụng dịch vụ, ảnh Ảnh sau phẫu
+- Kết luận: DUYỆT CẢ 3 - goc 118, không có muc tai_kham, Nguyễn Hoàng (dd) chưa có bg_ky entry nào, chỉ nộp phiếu san_pham. Thật sự thiếu ảnh phẫu thuật.
+
+**KH46548 - NGUYỄN THỊ THANH HUYỀN (Lượng TV- Trần - tư vấn, 29/12/2026)**
+- Mục bỏ: ghi âm tư vấn vòng 1
+- Kết luận: KHÔNG DUYỆT - goc 120 Lượng vòng 1 so_am=0, nhưng goc 121 cùng ngày Lượng vòng 1 so_am=1. Lượng có 2 bệnh nhân, 1 ghi âm nộp vào goc 121 (Trần Hồng Nhung) - khớp pattern tích nhầm. Không nhắc theo quy tắc.
+
 ## 2026-12-29 17:00
 
 Rà 0 dòng, duyệt 0, bỏ 0 - xem-nhac trả mảng rỗng, không có hồ sơ chờ duyệt.

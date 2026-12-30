@@ -1313,5 +1313,27 @@
     "lam_sang": false,
     "rong": 570,
     "cao": 475
+  },
+  "vac-xin-hpv-ong-tiem-san": {
+    "title": "File:2018.11.20 Meningococcal and HPV Vaccines, Washington, DC USA 4275 (32113493668).jpg",
+    "tac_gia": "Ted Eytan",
+    "giay_phep": "CC BY-SA 2.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/2.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:2018.11.20_Meningococcal_and_HPV_Vaccines,_Washington,_DC_USA_4275_(32113493668).jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 960
+  },
+  "ung-thu-co-tu-cung-anh-tiem-vac-xin-anh": {
+    "title": "File:Cervical-cancer-england-cohorts.png",
+    "tac_gia": "owid",
+    "giay_phep": "CC BY 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Cervical-cancer-england-cohorts.png",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 848
   }
 }

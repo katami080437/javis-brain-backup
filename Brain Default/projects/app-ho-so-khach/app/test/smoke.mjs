@@ -1164,15 +1164,13 @@ try {
       t('vòng 2 trùng bị báo lỗi ghi rõ vòng', v2t.code === 409 && /Linh/.test(v2t.j.loi) && /vòng 2/.test(v2t.j.loi));
       const fdv = (await nv.get('/api/bg/' + ldv.token)).j.tele[0];
       t('danh sách thấy cả vòng 1 và vòng 2', fdv.dv?.nguoi === 'Lan' && fdv.dv2?.nguoi === 'Linh');
-      { // chủ 30/12: ghi âm tư vấn khách không chốt cho tele nghe
+      { // chủ 30/12 trưa: dừng gắn ghi âm tư vấn cho tele, máy chủ bỏ qua ga_k
         const g3 = await nv.post('/api/bg/' + ldv.token, {nguoi: 'Lan', ma_kh: 'KH77001', cha_id: fd.tele[0].id, sua_id: fdv.dv.id, sua_muc: ['Kết quả'], env: await C.niemPhong(ndD, {chu: pubs.chu}), env_k: await maK(ndD), ga_k: [await maK({src: 'data:audio/webm;base64,QUJD', ten: 'ga.webm'})]});
         const gaTele = (await nv.get('/api/bg/' + lt2.token)).j.tele.find(x => x.id === fd.tele[0].id);
         const nghe = await nv.post(`/api/bg/${lt2.token}/ga-fail`, {goc_id: fd.tele[0].id});
-        console.log('DBG', g3.code, JSON.stringify(g3.j).slice(0, 150), gaTele?.ga_n, nghe.code, JSON.stringify(nghe.j).slice(0, 150));
-        t('tele thấy và nghe được ghi âm tư vấn khách fail', g3.j?.ok && gaTele?.ga_n >= 1 && nghe.j?.ds?.length >= 1 && (await giaiK(nghe.j.ds[0].env)).ten === 'ga.webm', g3.code + JSON.stringify(g3.j).slice(0, 150) + ' n=' + gaTele?.ga_n + ' ' + nghe.code + JSON.stringify(nghe.j).slice(0, 100));
+        t('máy chủ không lưu ghi âm gửi kèm cho tele nữa', g3.j?.ok && !gaTele?.ga_n && (nghe.j?.ds || []).length === 0, g3.code + ' n=' + gaTele?.ga_n);
         t('tư vấn không lấy được ghi âm qua đường của tele', (await nv.post(`/api/bg/${ldv.token}/ga-fail`, {goc_id: fd.tele[0].id})).code === 403);
-        const lich = (await nv.get(`/api/bg/${lt2.token}/lich-team`)).j;
-        t('lịch team báo khách có ghi âm', lich.ds.some(x => x.id === fd.tele[0].id && x.ga_n >= 1)); }
+      }
       const ts = await nv.post('/api/bg/' + ldv.token, {nguoi: 'Lan', ma_kh: 'KH77060', thu_sau: 1, env: await C.niemPhong(ndD, {chu: pubs.chu}), env_k: await maK(ndD)});
       const ctl = (await nv.get('/api/bg/' + ldv.token)).j.cho_thu;
       t('khách thu sau vào danh sách chờ thu', ts.j?.ok && ctl.length === 1 && ctl[0].id === ts.j.id);
@@ -1511,6 +1509,11 @@ try {
           t('quản lý không tạo được link CEO', (await lt.post('/api/bg-ql/link', {ten: 'CEO Minh', vai: 'ceo'})).code === 403);
           const ceo = (await chu2.post('/api/bg-ql/link', {ten: 'CEO Minh', vai: 'ceo'})).j;
           t('chủ tạo link CEO', !!ceo?.token);
+          if (process.env.XEM_DT) { const tk = {tele_lead: lt2.token, dv: ldv.token};
+            await chu2.post('/api/bg-ql/link/lead', {token: lt2.token, lead: 1, team: 'Thơm'});
+            for (const v of ['le_tan', 'dd', 'ketoan', 'hcns', 'kho']) tk[v] = (await chu2.post('/api/bg-ql/link', {ten: 'Thử ' + v, vai: v})).j?.token;
+            fs.writeFileSync(process.env.XEM_DT, JSON.stringify({base: BASE, frag: kk.kid + '.' + kB64, tk}));
+            while (!fs.existsSync(process.env.XEM_DT + '.dung')) await new Promise(r => setTimeout(r, 1000)); }
           t('link CEO chưa gắn Telegram thì không mở được', (await phien().get('/api/bg/' + ceo.token)).code === 401);
           t('CEO xin vào qua bot', (await ng.post('/api/tg/xin', {init: tgInit(504), ten: 'CEO Minh', vai: 'ceo', pub: pubJ})).j?.ok);
           const c4 = (await chu2.get('/api/bg-ql')).j.tg_cho.find(x => x.tg_id === '504');

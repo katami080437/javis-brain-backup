@@ -316,3 +316,13 @@ Nhật ký thời gian (append-only). Mỗi entry: `## [YYYY-MM-DD] loại | ti�
 
 Đã tạo:
 - [[Hoa hồng bậc thang theo % đạt KPI]]
+
+## [2026-12-30] ingest | tự học từ chat
+
+Đã tạo:
+- [[Phiếu hoàn tiền chung: một phiếu mỗi khách]]
+
+## [2026-12-30] ingest | tự học từ chat
+
+Đã tạo:
+- [[Ứng vật tư điều dưỡng theo lượt ca]]

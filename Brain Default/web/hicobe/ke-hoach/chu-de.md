@@ -60,7 +60,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, CDC
 - [x] Khám phụ khoa định kỳ: bao lâu một lần, khám những gì -> kham-phu-khoa-dinh-ky-bao-lau-mot-lan-kham-nhung-gi
 - [x] Khám phụ khoa lần đầu: cần chuẩn bị gì -> kham-phu-khoa-lan-dau-can-chuan-bi-gi
 - [x] Tầm soát ung thư cổ tử cung: Pap và HPV -> tam-soat-ung-thu-co-tu-cung-pap-va-hpv
-- [ ] Vắc xin HPV: ai nên tiêm
+- [x] Vắc xin HPV: ai nên tiêm -> vac-xin-hpv-ai-nen-tiem
 
 ## Trẻ hoá vùng kín (tre-hoa-vung-kin)
 - [x] Tân trang tiểu Eva là gì, các phương pháp hiện nay

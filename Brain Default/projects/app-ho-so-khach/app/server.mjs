@@ -2493,7 +2493,9 @@ function kiemEnvGaK(e, kid) {
   if (e.kid !== kid) throw new Loi(409, 'Link đã đổi khoá. Xin quản lý link mới rồi gửi lại.');
   return JSON.stringify({kid: e.kid, iv: e.iv, ct: e.ct});
 }
-const gaSo = id => { const n = q1('SELECT COUNT(*) n FROM bg_ga_k WHERE goc_id=?', id)?.n || 0; return n ? {ga_n: n} : {}; };
+// chủ 30/12 trưa: tele xem BẢN RÚT GỌN chấm ghi âm tư vấn khách không chốt (không điểm, không lỗi của tư vấn)
+const tvChamRg = r => { let t = {}; try { t = JSON.parse(giaiMay(r.tom_may)); } catch {} return {tt: r.trang_thai, luc: r.luc, nguoi: t.nguoi_gui || '', tom_tat: t.tom_tat || '', nhu_cau: t.nhu_cau_khach || '', ket_qua: t.ket_qua || '', keo_lai: t.keo_lai || []}; };
+const gaSo = id => { const ds = q('SELECT trang_thai,luc,tom_may FROM cham WHERE goc_id=? ORDER BY luc', id); return ds.length ? {tv_cham: ds.map(tvChamRg)} : {}; };
 function kiemEnvK(e, kid) {
   if (!e || typeof e !== 'object' || typeof e.iv !== 'string' || typeof e.ct !== 'string' || e.iv.length > 40 || e.ct.length > 200000) throw new Loi(400, 'Gói mã hoá không hợp lệ');
   if (e.kid !== kid) throw new Loi(409, 'Link đã đổi khoá. Xin quản lý link mới rồi gửi lại.');
@@ -2987,13 +2989,15 @@ R('POST', '/api/bg/:token', async ({req, params, body}) => {
   const mp = maPhieu(), luc = now();
   const tong = {loai: 'ban_giao', ngay, buoc: laTeleVai(l.vai) ? 'tele' : l.vai, ...(l.vai === 'cskh' ? {cskh: 1} : {}), nguoi_gui: nguoi, ...(l.vai === 'le_tan' && bill.length ? {co_bill: 1} : {}), ...(l.vai === 'dv' || ddBan ? {vong} : {}), ...(muc ? {muc} : {}), ...(coThu && coTien ? {thu_sau: 1, co_bill: bill.length ? 1 : 0, con_no: conNo ? 1 : 0} : {})};
   const gtK = l.vai === 'le_tan' && Array.isArray(body.gt_k) ? body.gt_k.slice(0, 8).map(e => kiemEnvAnhK(e, k.kid)) : [];
-  const gaK = l.vai === 'dv' && Array.isArray(body.ga_k) ? body.ga_k.slice(0, 4).map(e => kiemEnvGaK(e, k.kid)) : [];
+  const gaK = []; // chủ 30/12 trưa: dừng nhận bản ghi âm gửi kèm cho tele
+  const gaCham = l.vai === 'dv' && /không chốt|khong chot/i.test(String(baoCua(body.bao).kq || '')) && Array.isArray(body.ga_cham) ? body.ga_cham.slice(0, 3) : [];
   if (sua) {
     const kq = bgSuaPhieu(req, {l, k, sua, tong, env, env_k, tepEnv, bill, body, nguoi, ma, coTien, conNo, henThu, xongThu, sp, mp, luc, khongChot, thuDu});
     // chủ 28/12: lễ tân bổ sung ảnh CCCD sau (khách không mang lúc đến) thì gỡ mục thiếu
     if (l.vai === 'le_tan' && body.co_gt === true && tepEnv.length) run('UPDATE bg_phieu SET thieu_gt=0 WHERE id=?', sua.id);
     for (const e of gtK) run('INSERT INTO bg_gt_k(phieu_id,goc_id,kid,env,luc) VALUES(?,?,?,?,?)', sua.id, sua.cha_id || sua.id, k.kid, e, luc);
     for (const e of gaK) run('INSERT INTO bg_ga_k(phieu_id,goc_id,kid,env,luc) VALUES(?,?,?,?,?)', sua.id, sua.cha_id || sua.id, k.kid, e, luc);
+    gaChamForm(gaCham, {gocId: sua.cha_id || sua.id, phieuId: sua.id, ma, nguoi});
     ktDaSuaLech(req, sua.id, ma, baoCua(body.bao).ten, nguoi).catch(e => console.log('[bg] báo kế toán soát lại', e.message));
     if (sua.buoc === 'dv') try { const kqS = tenBao(baoCua(body.bao).kq); baoLegacy(sua.id, sua.cha_id || sua.id, ma, baoCua(body.bao).ten, {kq: kqS ? kqLegacy(kqS) : undefined, tong: Number(body.tong_bao) > 0 ? body.tong_bao : undefined, ly: str(baoCua(body.bao).ly, 300)?.trim(), nguoi}); } catch (e) { console.log('[bg] Legacy', e.message); }
     return kq;
@@ -3022,6 +3026,7 @@ R('POST', '/api/bg/:token', async ({req, params, body}) => {
     run('UPDATE bg_link SET luot=luot+1, gui_cuoi=? WHERE token=?', luc, l.token);
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
+  gaChamForm(gaCham, {gocId: cha ? cha.id : id, phieuId: id, ma, nguoi});
   // điều dưỡng (chủ chốt 24/12): phiếu công = khách đã làm dịch vụ xong; bán sản phẩm = hoàn tất thủ tục, chuyển lễ tân. Bán dịch vụ / tái khám không báo.
   // kết quả bán của điều dưỡng (chủ chốt 25/12): chốt hay không đều báo nhóm BMCM, chỉ mã - tên - kết quả
   if (l.vai === 'dd' && muc === 'san_pham') bgBaoBmcm(tinNgan(khongChot ? (kqBan === 'Hẹn lại' ? '🩺' : '❌') : '✅', ma, baoCua(body.bao).ten, khongChot ? (kqBan === 'Khách về, không tư vấn' ? `Điều dưỡng ${tenBao(nguoi)} ghi khách về luôn, không tư vấn sản phẩm.` : `Điều dưỡng ${tenBao(nguoi)} đã tư vấn sản phẩm, kết quả: ${kqBan}.${vtCau}`) : `Điều dưỡng ${tenBao(nguoi)} đã bán sản phẩm, khách hoàn tất thủ tục, mời lễ tân tiếp nhận khách${vt}.`));
@@ -4555,9 +4560,9 @@ R('GET', '/api/bg/:token/lich-team', ({req, params}) => {
     }
   }
   const tomGa = tomGhiAm(goc.map(x => x.ma_tra));
-  const gaN = new Map(); for (let i = 0; i < ids.length; i += 500) { const lo = ids.slice(i, i + 500); for (const r of q(`SELECT goc_id,COUNT(*) n FROM bg_ga_k WHERE goc_id IN (${lo.map(() => '?').join(',')}) GROUP BY goc_id`, ...lo)) gaN.set(r.goc_id, r.n); }
+  const gaN = new Map(); for (let i = 0; i < ids.length; i += 500) { const lo = ids.slice(i, i + 500); for (const r of q(`SELECT goc_id,trang_thai,luc,tom_may FROM cham WHERE goc_id IN (${lo.map(() => '?').join(',')}) ORDER BY luc`, ...lo)) { if (!gaN.has(r.goc_id)) gaN.set(r.goc_id, []); gaN.get(r.goc_id).push(tvChamRg(r)); } }
   return {kid: k.kid, ngay: ngayTele(), team: l.team, so_tele: new Set(links.map(x => x.tele)).size, ds: goc.map(x => ({id: x.id, luc: x.luc, ngay: x.ngay, tele: tenCua.get(x.token), env_k: envKid(x.env_k, k.kid), ...(tomGa.has(x.ma_tra) ? {ga: tomGa.get(x.ma_tra)} : {}),
-    lt: con.get(x.id)?.le_tan || null, dv: con.get(x.id)?.dv || null, ...(gaN.get(x.id) ? {ga_n: gaN.get(x.id)} : {}), ...(x.ngay === ngTien ? {con: tienCon.get(x.id) || []} : {})}))};
+    lt: con.get(x.id)?.le_tan || null, dv: con.get(x.id)?.dv || null, ...(gaN.get(x.id) ? {tv_cham: gaN.get(x.id)} : {}), ...(x.ngay === ngTien ? {con: tienCon.get(x.id) || []} : {})}))};
 });
 // chủ 28/12: lễ tân tích nhận khách, làm XONG thủ tục (gửi phiếu lễ tân) thì điều dưỡng mới được tích / gửi phiếu. Tái khám không chặn.
 const ddChuaQuaLt = id => !!q1("SELECT 1 FROM bg_phieu WHERE id=? AND buoc='tele'", id) && !q1("SELECT 1 FROM bg_phieu WHERE (buoc='le_tan' OR buoc='dv') AND cha_id=?", id);
@@ -7159,6 +7164,29 @@ R('POST', '/api/chu/gemini', async ({req, body}) => {
   gemGhi(g); audit(req, null, 'luu_gemini', key ? 'đổi key' : 'sửa quy định');
   return {ok: true, model: g.model};
 });
+// chủ 30/12 trưa: ghi âm tư vấn khách KHÔNG CHỐT gửi qua form -> chấm Gemini, tele chỉ xem bản rút gọn. Tệp lưu tạm, chấm xong xoá
+try { db.exec('ALTER TABLE cham ADD COLUMN goc_id INTEGER'); } catch {}
+db.exec('CREATE INDEX IF NOT EXISTS cham_goc ON cham(goc_id)');
+const CHAM_TAM = path.join(DATA_DIR, 'cham-tam');
+const xoaTam = fid => { if (String(fid || '').startsWith('tam:')) try { fs.unlinkSync(path.join(CHAM_TAM, String(fid).slice(4).replace(/[^\w-]/g, ''))); } catch {} };
+function gaChamForm(ds, {gocId, phieuId, ma, nguoi}) {
+  if (!ds?.length) return;
+  (async () => {
+    const g = gemDoc(); if (!g?.key || g.bat === false) return;
+    fs.mkdirSync(CHAM_TAM, {recursive: true, mode: 0o700});
+    for (const e of ds) {
+      const m = /^data:([\w.+\/-]+)(?:;[^,]*)?;base64,(.+)$/s.exec(String(e?.src || ''));
+      if (!m || !/^(audio|video)\//.test(m[1]) || m[2].length > 40e6) continue;
+      const id = crypto.randomUUID(), buf = Buffer.from(m[2], 'base64');
+      fs.writeFileSync(path.join(CHAM_TAM, id), buf, {mode: 0o600});
+      const ctx = {ma_kh: [ma], nguon: 'Form tư vấn (khách không chốt)', nguoi_gui_tg: nguoi, luc_tg: new Date().toISOString(), ten: String(e.ten || '').slice(0, 120) || null, chu_thich: ''};
+      run('INSERT INTO cham(ma_tep,luc,trang_thai,file_id,mime,size,ngu_canh,ma_kh_tra,tom_may,goc_id) VALUES(?,?,?,?,?,?,?,?,?,?)',
+        'fv-' + phieuId + '-' + id.slice(0, 8), now(), 'cho', 'tam:' + id, m[1], buf.length, JSON.stringify(await C.niemPhong(ctx, await pubChu())), hmac('ma:' + chuanMa(ma)),
+        maHoaMay(JSON.stringify({ma_kh: chuanMa(ma), nguoi_gui: nguoi, luc: ctx.luc_tg, nguon: ctx.nguon, fail: 1})), gocId);
+    }
+    chayCham();
+  })().catch(e => console.log('[cham-fail]', e.message));
+}
 // Xếp 1 tệp ghi âm vào hàng chấm (bot gọi sau khi cất). ngu_canh niêm phong: mã KH, nguồn, người gửi
 async function xepCham(tep, maTep, ctx, pubs) {
   const g = gemDoc(); if (!g?.key || g.bat === false) return;
@@ -7187,7 +7215,7 @@ const CHAM_SCHEMA = {type: 'OBJECT', properties: {
   diem: {type: 'INTEGER', description: '0-10'},
   loi: {type: 'ARRAY', items: {type: 'OBJECT', properties: {quy_dinh: {type: 'STRING'}, muc_do: {type: 'STRING', enum: ['nhe', 'nang']},
     thoi_diem: {type: 'STRING', description: 'mm:ss'}, trich_dan: {type: 'STRING'}, giai_thich: {type: 'STRING'}}, required: ['quy_dinh', 'muc_do', 'giai_thich']}},
-  diem_tot: {type: 'ARRAY', items: {type: 'STRING'}}, goi_y: {type: 'ARRAY', items: {type: 'STRING'}}, bac_si: BAC_SI_SCHEMA},
+  diem_tot: {type: 'ARRAY', items: {type: 'STRING'}}, goi_y: {type: 'ARRAY', items: {type: 'STRING'}}, keo_lai: {type: 'ARRAY', items: {type: 'STRING'}, description: 'Chỉ khi được yêu cầu: gợi ý cho telesale gọi kéo khách lại'}, bac_si: BAC_SI_SCHEMA},
   required: ['loai', 'tom_tat', 'diem', 'loi']};
 const BS_SCHEMA = {type: 'OBJECT', properties: {bac_si: BAC_SI_SCHEMA}, required: ['bac_si']};
 const NHAC_BS = `Liệt kê MỌI bác sĩ được nhắc tên trong ghi âm (vd "bác sĩ Văn", "bs Hùng"), mỗi lần nhắc với vai trò khác nhau là 1 mục: ten (chỉ tên gọi, vd "Văn"), vai_tro: "mo" nếu nói bác sĩ đó mổ/phẫu thuật/cắt, "lam" nếu nói bác sĩ đó làm/thực hiện thủ thuật/điều trị (không phải mổ), "tu_van" nếu tư vấn/khám, "khac" nếu chỉ nhắc tên. Kèm thoi_diem mm:ss và trich_dan nguyên văn ngắn. Không nghe rõ tên thì không ghi. Không có bác sĩ nào thì trả mảng rỗng.`;
@@ -7317,8 +7345,10 @@ R('GET', '/api/chu/ghi-am-td/:ma_tep', async ({req, params, res}) => {
   return {b64: buf.toString('base64'), mime: 'audio/wav'};
 });
 async function chamMot(row, g, chiBs = false) {
-  let buf = TD_LINK.test(row.file_id || '') ? await layTepTd(row.file_id) : await layTepTg(row.file_id), file = null;
-  const goiY = TD_LINK.test(row.file_id || '') ? 'Đây là cuộc gọi điện thoại qua tổng đài giữa nhân viên telesale/CSKH và khách: loai = "tele", áp QUY ĐỊNH TELE.\n' : '';
+  const tam = String(row.file_id || '').startsWith('tam:');
+  let buf = tam ? fs.readFileSync(path.join(CHAM_TAM, row.file_id.slice(4).replace(/[^\w-]/g, ''))) : TD_LINK.test(row.file_id || '') ? await layTepTd(row.file_id) : await layTepTg(row.file_id), file = null;
+  const goiY = tam ? 'Đây là ghi âm buổi tư vấn trực tiếp tại phòng khám, khách KHÔNG CHỐT: loai = "tu_van", áp QUY ĐỊNH TƯ VẤN. Điền thêm keo_lai: 2-3 gợi ý ngắn để telesale gọi lại kéo khách quay lại (dựa vào băn khoăn thật của khách).\n'
+    : TD_LINK.test(row.file_id || '') ? 'Đây là cuộc gọi điện thoại qua tổng đài giữa nhân viên telesale/CSKH và khách: loai = "tele", áp QUY ĐỊNH TELE.\n' : '';
   const mime = MIME_GEM[row.mime] || row.mime || 'audio/ogg';
   try {
     const bd = await gemFetch('/upload/v1beta/files', {method: 'POST', headers: {'X-Goog-Upload-Protocol': 'resumable', 'X-Goog-Upload-Command': 'start',
@@ -7356,9 +7386,11 @@ async function chayCham() {
         if (row.tom_may) try { const t = JSON.parse(giaiMay(row.tom_may)); run('UPDATE cham SET tom_may=? WHERE ma_tep=?', maHoaMay(JSON.stringify({...t, nhan_vien: t.nhan_vien || kq.nhan_vien || null,
           diem: kq.diem, tom_tat: kq.tom_tat || '', nhu_cau_khach: kq.nhu_cau_khach || '', ket_qua: kq.ket_qua || '', goi_y: (kq.goi_y || []).slice(0, 3), loi_nang: (kq.loi || []).filter(x => x.muc_do === 'nang').length, so_loi: (kq.loi || []).length,
           loai: kq.loai || null, ds_loi: (kq.loi || []).slice(0, 20).map(x => ({quy_dinh: String(x.quy_dinh || '').slice(0, 200), muc_do: x.muc_do, thoi_diem: x.thoi_diem || '', giai_thich: String(x.giai_thich || '').slice(0, 400)})),
-          diem_tot: (kq.diem_tot || []).slice(0, 8)})), row.ma_tep); } catch (e) { console.log('[cham] tom_may', e.message); }
+          diem_tot: (kq.diem_tot || []).slice(0, 8), ...(kq.keo_lai?.length ? {keo_lai: kq.keo_lai.slice(0, 3).map(x => String(x).slice(0, 300))} : {})})), row.ma_tep); } catch (e) { console.log('[cham] tom_may', e.message); }
+        xoaTam(row.file_id);
       } catch (e) {
-        const het = row.lan + 1 >= 3 || /Telegram|không lấy được|file is too big|not found|không hợp lệ/i.test(e.message);
+        const het = row.lan + 1 >= 3 || /Telegram|không lấy được|file is too big|not found|không hợp lệ|ENOENT/i.test(e.message);
+        if (het) xoaTam(row.file_id);
         run('UPDATE cham SET trang_thai=?, loi=? WHERE ma_tep=?', het ? 'loi' : 'cho', String(e.message).slice(0, 300), row.ma_tep);
         console.log('[cham] lỗi', row.ma_tep, e.message);
         if (!het) await new Promise(r => setTimeout(r, 60e3));
@@ -7387,7 +7419,7 @@ async function chayDoBs() {
 R('POST', '/api/chu/cham/do-bs', ({req, body}) => {
   CHU(req);
   const tu = Number(body.tu) || 0;
-  const n = run("UPDATE cham SET bs_tt='cho' WHERE trang_thai='xong' AND luc>=? AND (bs_tt IS NULL OR bs_tt='loi')", tu).changes;
+  const n = run("UPDATE cham SET bs_tt='cho' WHERE trang_thai='xong' AND luc>=? AND (bs_tt IS NULL OR bs_tt='loi') AND COALESCE(file_id,'') NOT LIKE 'tam:%'", tu).changes;
   chayDoBs(); return {n};
 });
 R('GET', '/api/cham', ({req, url}) => {
