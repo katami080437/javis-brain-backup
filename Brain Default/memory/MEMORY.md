@@ -435,7 +435,6 @@
 - [Kế toán cần tab danh sách công nợ](facts/ke-toan-co-tab-cong-no.md) - Chủ muốn tài khoản kế toán có tab liệt kê khách còn phải thu
 - [Tách món Thụt thành Thụt nhỏ và Thụt to](facts/tach-thut-nho-thut-to.md) - Món Thụt cũ đổi thành Thụt nhỏ giữ tồn 186; Thụt to là món mới tồn 0
 - [Chấm công bằng máy vân tay, bảng công xuất ra còn sửa được](facts/cham-cong-van-tay-hien-tai.md) - Phòng khám chấm công vân tay, máy chưa có dây mạng; cuối tháng xuất bảng và nhân sự sửa được bảng
-- [Chọn máy chấm công sau, làm xong app HCNS trước](facts/chon-may-cham-cong-sau.md) - Chủ chưa mua máy chấm công, làm HCNS trước, nghiêng về máy khuôn mặt thay QR
 - [File HRM Đại Nam: 60 hồ sơ nhân sự](facts/hrm-dai-nam-so-ho-so-nhan-su.md) - File HRM có 60 hồ sơ: 39 đang làm, 7 thử việc, 14 đã nghỉ; bộ phận Medical, B2C, BO, BOD, Marketing
 - [Chủ muốn Javis kết nối thẳng Lark để xử lý hồ sơ nhân sự, không nhập zip tay](facts/lark-ket-noi-de-lam-ho-so-nhan-su.md) - Sau lỗi xếp file của Bùi Diệu Linh, chủ gợi ý kết nối Lark để làm chuẩn (chưa chốt)
 - [Excel HRM xuất từ Lark không kèm ảnh scan hợp đồng](facts/lark-xuat-excel-hrm-khong-kem-anh-scan.md) - Cột Biên bản hợp đồng chỉ ghi tên file; ảnh phải tải riêng bằng zip từ Lark
@@ -457,7 +456,6 @@
 - [Thêm nút Nhà cung cấp và Bảo hành vào Hồ sơ khách](facts/nha-cung-cap-bao-hanh-tren-ho-so-khach.md) - Thêm hai nút điều hướng mới lên thanh trên cùng của Hồ sơ khách
 - [Ghi âm: tên lấy theo ghi chú, bot chỉ ghép khi có mã KH](facts/ghi-am-ghep-theo-ghi-chu-khong-doan.md) - Bot chỉ ghép ghi âm vào khách khi ghi chú có mã KH; tên ghi âm lấy từ dòng đầu ghi chú gửi kèm, không đoán theo tên hay SĐT
 - [Quỹ 5 triệu của lễ tân có tab riêng trên form](facts/le-tan-quy-5tr-tab-rieng-tren-form.md) - Quỹ 5 triệu lễ tân là tab riêng 'Quỹ 5 triệu' trên form lễ tân, đặt giữa tab Kho mini và tab Đề xuất
-- [Kho có 10 tủ, mỗi món vật tư nằm trong một tủ](facts/kho-10-tu-cat-vat-tu.md) - Chủ có 10 tủ đựng vật tư; app ghi món nào ở tủ số mấy (cột Tủ, chọn 1-10)
 - [Hướng dẫn nhân sự: gom một tab trong app và một PDF tổng](facts/huong-dan-nhan-su-mot-tab-va-pdf.md) - Hướng dẫn cho nhân sự phải phủ mọi form và tài khoản, gom trong một tab app và có bản PDF để giao
 - [App hồ sơ đọc chi phí ads bằng system user chỉ xem](facts/app-ho-so-doc-chi-phi-ads-system-user.md) - Tab Báo cáo app hồ sơ dùng mã Meta chỉ đọc ads_read của system user hoso-baocao (chủ đang tạo, 26/12/2026)
 - [Báo gì về khách cũng kèm mã và tên khách](facts/bao-cao-ve-khach-kem-ma-va-ten.md) - Chủ dặn mọi báo cáo và tin bot liên quan khách đều ghi mã KH và tên khách.
@@ -625,3 +623,6 @@
 - [Vòng 1 cũng tính hoa hồng xét nghiệm, tách khỏi doanh số KPI](facts/hoa-hong-xet-nghiem-vong-1-tinh-rieng.md) - XN vòng 1 có hoa hồng riêng: 1% đạt KPI, 0,5% chưa đạt; nguồn tiền XN chưa chốt
 - [Hoa hồng tele: tỉ lệ chuyển đổi 18% là điều kiện kép từ 100% KPI](facts/hoa-hong-tele-dieu-kien-chuyen-doi-100-kpi.md) - Đạt 50-99% KPI nhân 1,6%; từ 100% KPI nhân 2% chỉ khi chuyển đổi từ 18%
 - [Bảng lương bám theo danh sách nhân sự, bỏ người thừa](facts/bang-luong-theo-danh-sach-nhan-su.md) - Bảng lương lấy theo danh sách nhân sự; khối tên chưa nhận ra đã bỏ
+- [Tele ngoài giờ ở nhà + mức trực](facts/tele-ngoai-gio-o-nha-va-muc-truc.md) - Ca1 17-19h 20k (40k nếu nghỉ ca ngày), Ca2 19-20h30 30k, Ca3 20h30-22h 30k; số CRM 10 phút không gọi thì loại cả ca, bot báo nhóm trực page
+- [Chủ đặt lịch thợ lắp máy chấm công ngày 31/12/2026](facts/may-cham-cong-lap-31-12-2026.md) - Thợ lắp máy chấm công ngày 31/12/2026, app chưa nhận dữ liệu từ máy
+- [Thông tư 13/2025 yêu cầu hồ sơ bệnh án điện tử, hạn 31/12/2026](facts/tt13-benh-an-dien-tu-han-31-12-2026.md) - Chủ nêu cơ sở khám chữa bệnh có điều trị ngoại trú phải có hồ sơ bệnh án điện tử theo TT 13/2025, chậm nhất 31/12/2026

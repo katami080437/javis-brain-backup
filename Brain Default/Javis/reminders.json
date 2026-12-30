@@ -555,7 +555,7 @@
       "id": "r_1ab8cea87a",
       "text": "Theo dõi web, app, bot Telegram, ổ đĩa và sao lưu của máy chủ app hồ sơ Bizfly; chỉ báo khi lỗi 2 lần liên tiếp hoặc hồi phục.",
       "mode": "script",
-      "due_at": 1798645800.0,
+      "due_at": 1798667400.0,
       "chat_id": "web:b543ed5485cd42008d11c9cdb0bcdb13",
       "repeat_min": 0,
       "cron": "*/5 * * * *",
@@ -568,12 +568,12 @@
       "call": false,
       "created_by": "javis_schedule",
       "created_at": 1798479774.2775152,
-      "fired_at": 1798645504.5048802,
+      "fired_at": 1798667115.3483686,
       "result": "[SILENT]\n",
       "error": "",
       "origin_chat": "web:b543ed5485cd42008d11c9cdb0bcdb13",
-      "last_slot": 1798645500.0
+      "last_slot": 1798667100.0
     }
   ],
-  "updated": 1798645504.50586
+  "updated": 1798667115.3492305
 }

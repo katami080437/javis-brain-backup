@@ -1,4 +1,5 @@
 ---
+superseded_by: may-cham-cong-lap-31-12-2026
 type: decision
 provenance: user
 origin: javis-learned
@@ -11,3 +12,7 @@ Chủ cũng nói nếu chấm bằng QR thì thà đổi sang máy chấm gươn
 
 **Vì sao:** chủ muốn hoàn thiện HCNS trước; máy hiện tại chưa có mạng nên chưa có phương án chốt.
 **Áp dụng:** chưa đề xuất mua máy cụ thể hay dựng chấm công QR khi chủ chưa quay lại chọn; ưu tiên hoàn thiện HCNS.
+
+
+## Lịch sử
+- [2026-12-30] Bị thay thế bởi [[may-cham-cong-lap-31-12-2026]] (user đổi thông tin).
