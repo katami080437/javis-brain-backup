@@ -96,3 +96,4 @@ Tên, nhóm, mặt hàng, liên hệ, SĐT, email, mã số thuế, địa chỉ
 - [[Ứng vật tư điều dưỡng theo lượt ca]] - Quy trình chủ mô tả cho vật tư tiêu hao dùng trong ca phẫu:
 
 - Đầu ca hoặc đầu n
+- [[Xác nhận hai bước cho nút duyệt trên Telegram]] - Nút duyệt gửi thật trên Telegram cần hai lần bấm để tránh bấm nhầm khi lướt [[co

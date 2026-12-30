@@ -605,3 +605,23 @@
 - [CSKH: mỗi lần chăm sóc có log, lịch hẹn nhắc qua tab và Telegram riêng](facts/cskh-cham-soc-co-log-va-nhac-telegram.md) - Form CSKH cần lọc khách theo ngày, lưu lịch sử chăm sóc có tệp kèm, và nhắc lịch qua tab Nhắc cùng Telegram riêng.
 - [Xuất kho: không cho bấm lặp hai lần liên tiếp](facts/xuat-kho-khong-cho-bam-lap-hai-lan.md) - Phiếu xuất dùng y hệt vừa ghi không được ghi thêm lần nữa khi bấm đúp.
 - [Bốn nhóm Telegram mới đưa vào list HCNS để nhận thông báo](facts/bon-nhom-telegram-moi-vao-list-hcns.md) - Chủ chọn cho cả 4 nhóm mới (Phòng Chuyên Môn, HCNS - MKT, ĐN- Phòng HCNS, Team Tư Vấn) vào list HCNS để bot gửi thông báo vào nhóm
+- [Thưởng nóng vòng 2: khách trả ở ngày khác nhau là bill riêng](facts/thuong-nong-vong-2-tach-theo-ngay.md) - Thưởng nóng vòng 2 tính mỗi ngày chốt là một bill, không gộp.
+- [Chỉ CEO được duyệt thông báo HCNS, Hin không được duyệt](facts/duyet-thong-bao-hcns-nguoi-duyet.md) - Người duyệt bản nháp thông báo HCNS là CEO đã gắn Telegram; Hin bị loại.
+- [Thông báo sếp duyệt: duyệt xong tự gửi từ hàng chờ](facts/thong-bao-sep-duyet-tu-gui-sau-duyet.md) - Khi CEO duyệt, bot tự gửi chính thức từ hàng chờ, HCNS không phải bấm lại.
+- [Nhóm Telegram Làm Việc HCNS dùng để sếp đọc bản nháp](facts/nhom-lam-viec-hcns-duyet.md) - Bot đã vào nhóm Làm Việc HCNS, nhận bản nháp chờ duyệt.
+- [CEO không nằm trong danh sách giao việc của HCNS](facts/ceo-khong-trong-giao-viec-hcns.md) - Mục Công việc của HCNS không có CEO làm người nhận.
+- [Nút duyệt thông báo phải bấm xác nhận lần hai](facts/nut-duyet-thong-bao-bam-hai-lan.md) - Tránh bấm nhầm khi lướt: bấm lần đầu chưa gửi gì.
+- [Ô tiền không tự nhảy dấu chấm khi đang gõ](facts/o-tien-khong-tu-nhay-cham.md) - Gõ 15tr phải ra 15.000.000, không được ra 1.500đ.
+- [Thưởng nóng hiện đủ mọi bill kèm ngày chốt](facts/bill-hien-day-du-kem-ngay-chot.md) - Chủ muốn thấy mọi bill, có ngày chốt để tự đối chiếu.
+- [Tab Nháp thử trong bảng từng nhân sự để thử công thức](facts/bang-nhap-thu-tren-nhan-su.md) - Thử công thức lương và hoa hồng ngay trên hồ sơ nhân sự.
+- [Tủ kho được đánh số lẻ (2.1, 2.2...)](facts/kho-tu-co-so-le.md) - Chủ yêu cầu tủ trong kho đánh được số lẻ dưới tủ 2, mở rộng quy định 10 tủ cũ.
+- [Thưởng nóng vòng 1 tư vấn theo bill](facts/thuong-nong-vong-1-tu-van.md) - Thưởng nóng vòng 1 của tư vấn tính theo từng bill: từ 35tr 100k, 50tr 250k, 70tr 400k, 100tr 700k (mốc cần xác minh)
+- [Bill còn nợ chờ trả đủ mới được thưởng nóng](facts/thuong-nong-con-no-cho-tra-du.md) - Chủ chọn bill tư vấn còn nợ chưa được thưởng nóng, đợi trả đủ mới cộng
+- [Ngoài giờ làm tròn theo block 30 phút](facts/ngoai-gio-lam-tron-30-phut.md) - Công ngoài giờ tính theo block 30 phút, phần lẻ dưới 30 phút bỏ đi (cách hiểu, chưa chốt)
+- [Hệ camera phòng khám và tình trạng nối AI](facts/he-thong-camera-phong-kham.md) - 31 camera Hikvision IP lắp 8/2025 theo phiếu xuất kho; chưa có IP đầu ghi nên chưa đọc được hình
+- [Sơ đồ mạng cơ sở: modem Viettel qua cân bằng tải](facts/so-do-mang-co-so-can-bang-tai.md) - Modem Viettel → cân bằng tải (bill 1.950.000đ, 2 WAN, 100 user) → dây LAN các tầng và WiFi 5 mesh Ruijie 2 cục/tầng
+- [Danh sách bill tư vấn: hiện đủ, thu gọn, bấm mới xổ](facts/danh-sach-bill-thu-gon-bam-de-xo.md) - Chủ muốn xem đủ bill nhưng danh sách gọn, bấm để xổ ra
+- [Có bill nhập thì doanh số tư vấn lấy tổng bill sau trừ cost](facts/ds-tu-van-theo-tong-bill-bo-o-nhap-tay.md) - Khi có bill, bỏ ô doanh số nhập tay; ô đó chỉ dùng khi không có bill
+- [Vòng 1 cũng tính hoa hồng xét nghiệm, tách khỏi doanh số KPI](facts/hoa-hong-xet-nghiem-vong-1-tinh-rieng.md) - XN vòng 1 có hoa hồng riêng: 1% đạt KPI, 0,5% chưa đạt; nguồn tiền XN chưa chốt
+- [Hoa hồng tele: tỉ lệ chuyển đổi 18% là điều kiện kép từ 100% KPI](facts/hoa-hong-tele-dieu-kien-chuyen-doi-100-kpi.md) - Đạt 50-99% KPI nhân 1,6%; từ 100% KPI nhân 2% chỉ khi chuyển đổi từ 18%
+- [Bảng lương bám theo danh sách nhân sự, bỏ người thừa](facts/bang-luong-theo-danh-sach-nhan-su.md) - Bảng lương lấy theo danh sách nhân sự; khối tên chưa nhận ra đã bỏ

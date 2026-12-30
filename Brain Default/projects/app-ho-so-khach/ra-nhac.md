@@ -1,5 +1,13 @@
 # Nhật ký rà nhắc thiếu hồ sơ
 
+## 2026-12-30 17:00
+
+Rà 1 dòng, duyệt 1, bỏ 0.
+
+**KH46548 - NGUYỄN THỊ THANH HUYỀN (Lượng TV- Trần - tư vấn, 29/12/2026)**
+- Mục duyệt: ghi âm tư vấn vòng 1
+- Kết luận: DUYỆT - đảo lại quyết định 11:00. Phiếu 146 (goc 120, KH46548) có so_am=0 và coAmTg=false. Phiếu 136 (goc 121, KH47952) là khách KHÁC của Lượng có so_am=1 riêng - 2 bệnh nhân, 2 phiếu tách biệt, không phải tích nhầm rõ ràng. KH46548 chốt 32tr, cần ghi âm. Lần 2 xuất hiện sau 24 giờ, không có recording nào nộp bổ sung.
+
 ## 2026-12-30 11:00
 
 Rà 4 dòng, duyệt 3, bỏ 1.

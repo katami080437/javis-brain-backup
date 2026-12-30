@@ -3,32 +3,32 @@
  "skills": {
   "html-to-webcake": {
    "learned": [],
-   "shown": 125,
+   "shown": 128,
    "used": 0
   },
   "javis-builder": {
    "learned": [],
-   "shown": 128,
+   "shown": 131,
    "used": 0
   },
   "notes": {
    "learned": [],
-   "shown": 137,
+   "shown": 139,
    "used": 0
   },
   "security-audit": {
    "learned": [],
-   "shown": 246,
+   "shown": 252,
    "used": 0
   },
   "query-wiki": {
    "learned": [],
-   "shown": 77,
+   "shown": 79,
    "used": 0
   },
   "lint-wiki": {
    "learned": [],
-   "shown": 323,
+   "shown": 335,
    "used": 0
   },
   "ingest-source": {

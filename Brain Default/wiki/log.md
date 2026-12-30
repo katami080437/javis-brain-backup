@@ -326,3 +326,8 @@ Nhật ký thời gian (append-only). Mỗi entry: `## [YYYY-MM-DD] loại | ti�
 
 Đã tạo:
 - [[Ứng vật tư điều dưỡng theo lượt ca]]
+
+## [2026-12-30] ingest | tự học từ chat
+
+Đã tạo:
+- [[Xác nhận hai bước cho nút duyệt trên Telegram]]
