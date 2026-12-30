@@ -1,6 +1,7 @@
 // Tab "Doanh thu của tôi" cho tư vấn (chủ 27/12/2026): xem lại doanh thu mình chốt theo ngày hoặc theo tháng.
 // Chỉ hiện mã khách, dịch vụ chốt và tiền. Không tên khách, không SĐT. Máy chủ gửi phiếu tư vấn (mã hoá) của chính link này, máy tư vấn giải mã.
 // Doanh thu = Tiền dịch vụ + Tiền xét nghiệm + Phụ phí của phiếu tư vấn (theo ngày gửi phiếu, sang ngày lúc 0h).
+import {chiaCua, chiaTien} from './chia-ds.js';
 const vnd = n => (Number(n) || 0).toLocaleString('vi-VN') + ' đ';
 const soT = v => Number(String(v || '').replace(/\D/g, '')) || 0;
 
@@ -28,13 +29,21 @@ export function moDoanhThuTv({el, h, api, giaiK, lay, khongDau, ngayDep, hom}) {
         if (!tong) continue;
         let ma = nd.ma_kh;
         if (!ma && d.cha_env) ma = (await giaiK(d.cha_env))?.ma_kh;
-        dong.push({tv: (d.buoc === 'le_tan' ? 'Lễ tân ' : d.buoc === 'dd' ? 'Điều dưỡng ' : 'TV ') + (d.tv || ''), bp: d.buoc || 'dv', lt: ltT, ma: String(ma || '?').toUpperCase(), chot: lt ? loaiPhi : lay(nd, 'dich vu chot', 'dich vu ban') || '-', ngay: d.ngay, luc: d.luc, stt: d.stt, dv, xn, pp, tong, no: d.con_no});
+        const goc = {bp: d.buoc || 'dv', ma: String(ma || '?').toUpperCase(), chot: lt ? loaiPhi : lay(nd, 'dich vu chot', 'dich vu ban') || '-', ngay: d.ngay, luc: d.luc, stt: d.stt, no: d.con_no};
+        // chia doanh số (chủ 30/12): tiền chia lấy từ Tiền dịch vụ; người giữ form còn phần lại, người hỗ trợ được phần chia
+        const chia = d.buoc === 'le_tan' || d.buoc === 'dd' ? [] : (Array.isArray(d.chia) ? d.chia : chiaCua(nd));
+        const tvTen = d.tv || '', phan = chia.length ? chiaTien(tvTen, chia, dv) : [[tvTen, dv]];
+        if (d.ho_tro) { const t = (phan.slice(1).find(([n]) => n === d.ho_tro) || [, 0])[1]; if (t) dong.push({...goc, tv: 'TV ' + d.ho_tro, lt: 0, dv: t, xn: 0, pp: 0, tong: t, ht: tvTen || 'tư vấn khác'}); continue; }
+        const [, dvMinh] = phan[0], daChia = phan.slice(1);
+        dong.push({...goc, tv: (d.buoc === 'le_tan' ? 'Lễ tân ' : d.buoc === 'dd' ? 'Điều dưỡng ' : 'TV ') + tvTen, lt: ltT, dv: dvMinh, xn, pp, tong: tong - (dv - dvMinh), chia: daChia});
+        if (r.lead) for (const [n, t] of daChia) dong.push({...goc, tv: 'TV ' + n, lt: 0, dv: t, xn: 0, pp: 0, tong: t, ht: tvTen || 'tư vấn khác'});
       }
       dong.sort((a, b) => b.luc - a.luc);
       const cong = (a, k) => a.reduce((s, x) => s + x[k], 0);
       const the = ds => ds.map(d => h('div', {class: 'pg-dong'},
         h('b', {text: `${d.ma} · ${d.chot}${r.lead ? ' · ' + d.tv : ''}`}),
         h('div', {class: 'm', text: `${ngayDep(d.ngay).slice(0, 5)}${d.bp === 'le_tan' ? ' · tiền đầu vào lễ tân' : ' · vòng ' + (d.stt || 1)}${d.xn || d.pp ? ` · dịch vụ ${vnd(d.dv)}${d.xn ? ', xét nghiệm ' + vnd(d.xn) : ''}${d.pp ? ', phụ phí ' + vnd(d.pp) : ''}` : ''}`}),
+        d.ht ? h('div', {class: 'm', text: `Hỗ trợ ${d.ht} (chia doanh số)`}) : d.chia?.length ? h('div', {class: 'm', text: 'Đã chia: ' + d.chia.map(([n, t]) => `${n} ${vnd(t)}`).join(', ')}) : null,
         h('div', {}, h('b', {text: vnd(d.tong)}), d.no ? h('span', {class: 'loi', text: ' · khách còn nợ'}) : null)));
       const ngays = [...new Set(dong.map(d => d.ngay))];
       const tvs = r.lead ? [...new Set(dong.map(d => d.tv))].map(t => ({t, ds: dong.filter(d => d.tv === t)})).sort((a, b) => cong(b.ds, 'tong') - cong(a.ds, 'tong')) : [];
@@ -55,7 +64,7 @@ export function moDoanhThuTv({el, h, api, giaiK, lay, khongDau, ngayDep, hom}) {
           : thang ? h('div', {}, ...ngays.map(n => { const ds = dong.filter(d => d.ngay === n);
             return h('div', {class: 'the'}, h('h2', {text: `${ngayDep(n)} · ${vnd(cong(ds, 'tong'))}`}), ...the(ds)); }))
           : h('div', {class: 'the'}, ...the(dong)),
-        h('p', {class: 'm', text: r.lead ? 'Doanh thu = tiền lễ tân thu đầu vào + Tiền dịch vụ, xét nghiệm, phụ phí của tất cả tư vấn và điều dưỡng bán dịch vụ. Không tính tiền bán sản phẩm. Chỉ hiện mã khách và dịch vụ.' : 'Doanh thu = Tiền dịch vụ + Tiền xét nghiệm + Phụ phí trên phiếu tư vấn bạn gửi. Chỉ hiện mã khách và dịch vụ chốt.'}));
+        h('p', {class: 'm', text: r.lead ? 'Doanh thu = tiền lễ tân thu đầu vào + Tiền dịch vụ, xét nghiệm, phụ phí của tất cả tư vấn và điều dưỡng bán dịch vụ. Không tính tiền bán sản phẩm. Chỉ hiện mã khách và dịch vụ.' : 'Doanh thu = Tiền dịch vụ + Tiền xét nghiệm + Phụ phí trên phiếu tư vấn bạn gửi, trừ phần đã chia cho tư vấn hỗ trợ, cộng phần bạn được chia khi hỗ trợ người khác. Chỉ hiện mã khách và dịch vụ chốt.'}));
     } catch (e) { kq.replaceChildren(h('div', {class: 'loi', text: e.message})); }
   };
   for (const x of [oKieu, oNgay, oThang]) x.addEventListener('change', tai);

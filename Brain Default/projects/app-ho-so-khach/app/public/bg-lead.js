@@ -2,6 +2,7 @@
 //  - lead tele: báo cáo tháng của team (KPI trừ dần, từng telesale), số lấy từ máy chủ
 //  - lead tư vấn: tổng hợp khách trong ngày, giải mã ngay trên máy từ danh sách form đã tải (không có SĐT)
 import {chiaTien, vndT} from './tien-tele.js';
+import {chiaCua, chiaTien as chiaDs} from './chia-ds.js';
 const tien = n => Number(n || 0).toLocaleString('vi-VN');
 const tienGon = n => n === null || n === undefined ? '-' : Math.abs(n) >= 1e9 ? (n / 1e9).toLocaleString('vi-VN', {maximumFractionDigits: 2}) + ' tỷ'
   : Math.abs(n) >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', {maximumFractionDigits: 1}) + ' tr' : Math.abs(n) >= 1e3 ? Math.round(n / 1e3).toLocaleString('vi-VN') + 'k' : tien(Math.round(n)) + ' đ';
@@ -145,7 +146,9 @@ export function khachHomNay({el, h, dl, lay, soNo, soTien, gioVN, ngayDep, ddTom
   const tv = {};
   for (const x of [...dl.tele.flatMap(t => [t.dv, t.dv2]), ...(dl.dv_rieng || []).filter(x => !boQua.has(x))]) if (x?.nd) {
     const o = tv[x.nguoi] ||= {ten: x.nguoi, khach: 0, chot: 0, thu: 0, bill: 0};
-    o.khach++; if (/chot lam|coc/i.test(String(lay(x.nd, 'ket qua')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())) o.chot++; { const t = soNo(x); o.thu += t.tt; o.bill += t.tong; }
+    o.khach++; if (/chot lam|coc/i.test(String(lay(x.nd, 'ket qua')).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())) o.chot++; { const t = soNo(x); o.thu += t.tt;
+      // chia doanh số (chủ 30/12): bill của phiếu chia cho tư vấn hỗ trợ, người giữ form còn phần lại
+      for (const [ai, b] of chiaDs(x.nguoi, chiaCua(x.nd), t.tong)) (tv[ai] ||= {ten: ai, khach: 0, chot: 0, thu: 0, bill: 0}).bill += b; }
   }
   // chủ 29/12: lead tư vấn xem TOÀN BỘ phiếu bàn giao của tele trong ngày (lịch hẹn + triệu chứng, ghi chú, tiền xe, nguồn...), bấm từng khách để mở
   const teleDs = dl.tele.filter(x => x.buoc === 'tele' && x.nd).sort((a, b) => String(lay(a.nd, 'gio hen')).localeCompare(String(lay(b.nd, 'gio hen'))));
@@ -191,6 +194,21 @@ export function khachHomNay({el, h, dl, lay, soNo, soTien, gioVN, ngayDep, ddTom
 // Dữ liệu như lịch hẹn team (phiếu tele mã hoá 60 ngày, máy lead giải mã). Không có SĐT; có tiền từng khách (chủ 27/12).
 function banGiaoTeam({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
   const oNgay = h('input', {type: 'date', value: hom, max: hom});
+  // chủ 30/12: kết quả tư vấn (chốt / cọc / không chốt + lý do) để lọc khách fail
+  const ketQuaTv = dv => {
+    const kq = dv.map(n => ({n, k: khongDauL(lay(n, 'ket qua'))}));
+    const chot = kq.find(x => /^(chot|coc)/.test(x.k)), fail = kq.filter(x => /^khong chot/.test(x.k)).pop();
+    return chot ? {kq: /^coc/.test(chot.k) ? 'coc' : 'chot'} : fail ? {kq: 'fail', lyDo: lay(fail.n, 'ly do') || '', tvFail: fail.n?.nguoi_gui || ''} : {};
+  };
+  const oLoc = h('select', {}, [['', 'Tất cả khách'], ['fail', 'Khách không chốt (fail)'], ['chot', 'Chốt / cọc'], ['chua_tv', 'Đã tới, chưa có kết quả'], ['chua', 'Chưa tới']].map(([v, t]) => h('option', {value: v, text: t})));
+  oLoc.addEventListener('change', () => ve());
+  const nghe = x => async e => {
+    const n = e.currentTarget, vung = n.nextElementSibling; n.disabled = true; n.textContent = 'Đang tải ghi âm...';
+    try { const r = await api('POST', '/ga-fail', {goc_id: x.id}), ds = [];
+      for (const g of r.ds || []) { const o = await giaiK(g.env).catch(() => null); if (o?.src) ds.push(h('div', {style: 'margin:6px 0'}, h('div', {class: 'm', text: `Tư vấn ${g.nguoi || ''} · ${gioVN(g.luc)} · ${o.ten || ''}`}), h('audio', {controls: true, preload: 'metadata', src: o.src, style: 'width:100%'}))); }
+      vung.replaceChildren(...(ds.length ? ds : [h('p', {class: 'm', text: 'Chưa có ghi âm nào.'})])); n.remove();
+    } catch (er) { n.disabled = false; n.textContent = '🎧 Nghe ghi âm tư vấn'; alert(er.message); }
+  };
   const kq = h('div', {}, h('p', {class: 'm', text: 'Đang tải và giải mã...'}));
   let goc = null, info = null;
   // tiền từng khách (chủ 27/12): tải theo ngày gửi, máy lead giải mã phiếu lễ tân / tư vấn / điều dưỡng bán thêm rồi chia như form tele
@@ -206,7 +224,8 @@ function banGiaoTeam({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
         for (const c of x.con || []) { const cn = await giaiK(c.env_k); if (cn) (c.buoc === 'le_tan' ? lt : c.buoc === 'dv' ? dv : dd).push(cn); }
         const tTele = lay(nd, 'ho ten', 'ten khach'), tCccd = lt.map(n => lay(n, 'ho ten')).find(Boolean) || ''; // chủ 29/12: tên theo CCCD trước, tên tele ghi kèm
         goc.push({ma: String(nd.ma_kh || '?').toUpperCase(), ten: tCccd ? (tTele && tTele.toLowerCase() !== tCccd.toLowerCase() ? `${tCccd} (tele ghi: ${tTele})` : tCccd) : tTele, dv: lay(nd, 'dich vu'), ngayHen: String(lay(nd, 'ngay hen') || '').trim(),
-          gioHen: String(lay(nd, 'gio hen') || '').trim(), ngay: x.ngay, luc: x.luc, tele: x.tele, lt: x.lt, tv: x.dv, t: chiaTien(lt, dv, dd)});
+          gioHen: String(lay(nd, 'gio hen') || '').trim(), ngay: x.ngay, luc: x.luc, tele: x.tele, lt: x.lt, tv: x.dv, t: chiaTien(lt, dv, dd), id: x.id, ga_n: x.ga_n || 0,
+          ...ketQuaTv(dv)});
       }
       ve();
     } catch (e) { kq.replaceChildren(h('div', {class: 'loi', text: e.message})); }
@@ -215,21 +234,28 @@ function banGiaoTeam({el, h, api, giaiK, lay, ngayDep, gioVN, hom}) {
     if (!goc) return;
     const ngay = oNgay.value || hom, ds = goc.filter(x => x.ngay === ngay).sort((a, b) => a.luc - b.luc);
     if (!ds.length) return kq.replaceChildren(h('div', {class: 'the'}, h('p', {class: 'm', text: `Ngày ${ngayDep(ngay)} team ${info.team} chưa có ai gửi bàn giao (team có ${info.so_tele} tele có link form).`})));
-    const tt = x => x.tv ? ['Đã tư vấn', 'dg dg-xanh'] : x.lt ? ['Đã tới lễ tân' + (x.lt.luc ? ' ' + gioVN(x.lt.luc) : ''), 'dg dg-xanh'] : ['Chưa tới', 'dg dg-xam'];
+    const tt = x => x.kq === 'fail' ? ['Không chốt', 'dg dg-do'] : x.kq === 'chot' ? ['Chốt', 'dg dg-xanh'] : x.kq === 'coc' ? ['Cọc', 'dg dg-vang'] : x.tv ? ['Đã tư vấn', 'dg dg-xanh'] : x.lt ? ['Đã tới lễ tân' + (x.lt.luc ? ' ' + gioVN(x.lt.luc) : ''), 'dg dg-xanh'] : ['Chưa tới', 'dg dg-xam'];
     const cua = t => ds.filter(x => (x.tele || '(chưa rõ)') === t), cong = (a, k) => a.reduce((s, x) => s + (x.t?.[k] || 0), 0);
     const teles = [...new Set(ds.map(x => x.tele || '(chưa rõ)'))].map(t => ({t, n: cua(t).length, den: cua(t).filter(x => x.lt || x.tv).length,
       dv: cong(cua(t), 'tienDv'), pp: cong(cua(t), 'phuPhi'), tong: cong(cua(t), 'tong')})).sort((a, b) => b.tong - a.tong || b.n - a.n);
     const tienO = n => n ? vndT(n) : '-';
+    const loc = oLoc.value, hien = ds.filter(x => !loc || (loc === 'fail' ? x.kq === 'fail' : loc === 'chot' ? /chot|coc/.test(x.kq || '') : loc === 'chua_tv' ? (x.lt || x.tv) && !x.kq : !(x.lt || x.tv)));
+    const fail = ds.filter(x => x.kq === 'fail');
     kq.replaceChildren(
       h('div', {class: 'the'}, h('h2', {text: `Theo telesale (${ds.length} phiếu)`}),
         bang(h, [['Telesale', x => x.t], ['Phiếu bàn giao', x => String(x.n), 1], ['Đã tới', x => String(x.den), 1],
           ['Tiền dịch vụ', x => tienO(x.dv), 1], ['Phụ phí', x => tienO(x.pp), 1], ['Tổng', x => h('b', {text: tienO(x.tong)}), 1]], teles),
         h('p', {class: 'm', text: `Cả team: Tiền dịch vụ ${vndT(cong(ds, 'tienDv'))} · Phụ phí ${vndT(cong(ds, 'phuPhi'))} · Tổng ${vndT(cong(ds, 'tong'))}`})),
-      h('div', {class: 'the'}, h('h2', {text: 'Từng khách'}),
+      h('div', {class: 'the'}, h('h2', {text: `Từng khách (${hien.length}${loc ? '/' + ds.length : ''})`}), h('div', {class: 'row'}, h('label', {class: 'o'}, 'Lọc ', oLoc), ' ', h('span', {class: 'm', text: `${fail.length} khách không chốt`})),
         bang(h, [['Gửi lúc', x => gioVN(x.luc)], ['Telesale', x => x.tele || '-'], ['Mã KH', x => x.ma], ['Tên khách', x => x.ten || '-'], ['Dịch vụ', x => x.dv || '-'],
           ['Hẹn đến', x => [x.ngayHen, x.gioHen].filter(Boolean).join(' ') || '-'], ['Trạng thái', x => { const [t, c] = tt(x); return h('span', {class: c, text: t}); }],
-          ['Tiền dịch vụ', x => tienO(x.t?.tienDv), 1], ['Phụ phí', x => tienO(x.t?.phuPhi), 1], ['Tổng', x => h('b', {text: tienO(x.t?.tong)}), 1]], ds),
-        h('p', {class: 'm', text: 'Tiền tính như form tele: Tiền dịch vụ (tư vấn + lễ tân thu + điều dưỡng bán thêm, đã trừ cọc/khám và tiền xe) · Phụ phí (xét nghiệm, giảm đau, truyền nhiễm, dụng cụ).'})));
+          ['Lý do không chốt', x => x.kq === 'fail' ? (x.lyDo || '(tư vấn chưa ghi)') : ''],
+          ['Tiền dịch vụ', x => tienO(x.t?.tienDv), 1], ['Phụ phí', x => tienO(x.t?.phuPhi), 1], ['Tổng', x => h('b', {text: tienO(x.t?.tong)}), 1]], hien),
+        h('p', {class: 'm', text: 'Tiền tính như form tele: Tiền dịch vụ (tư vấn + lễ tân thu + điều dưỡng bán thêm, đã trừ cọc/khám và tiền xe) · Phụ phí (xét nghiệm, giảm đau, truyền nhiễm, dụng cụ).'})),
+      fail.length && (!loc || loc === 'fail') ? h('div', {class: 'the'}, h('h2', {text: `Khách không chốt (${fail.length})`}), h('p', {class: 'm', text: 'Lý do tư vấn ghi và ghi âm buổi tư vấn (không kèm chấm điểm), để tele gọi kéo khách lại.'}),
+        fail.map(x => h('div', {class: 'bg-kq', style: 'margin:8px 0'}, h('b', {text: `${x.ma} · ${x.ten || '-'} · ${x.dv || '-'} · tele ${x.tele || '-'}${x.tvFail ? ' · tư vấn ' + x.tvFail : ''}`}),
+          h('div', {style: 'white-space:pre-line;margin:4px 0', text: 'Lý do: ' + (x.lyDo || '(tư vấn chưa ghi)')}),
+          x.ga_n ? [h('button', {type: 'button', class: 'btn phu', text: '🎧 Nghe ghi âm tư vấn', onclick: nghe(x)}), h('div')] : h('div', {class: 'm', text: 'Chưa có ghi âm gửi kèm (ghi âm chỉ gắn với khách fail từ 30/12).'})))) : null);
   };
   oNgay.addEventListener('change', nap);
   el.replaceChildren(h('div', {class: 'the dau'}, h('h1', {text: 'Bàn giao của team'}),

@@ -59,7 +59,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, NID
 - [x] Bị trĩ ăn cay được không -> bi-tri-an-cay-duoc-khong
 - [x] Chất xơ hoà tan và không hoà tan -> chat-xo-hoa-tan-va-khong-hoa-tan
 - [x] Tư thế ngồi bồn cầu đúng, ghế kê chân -> tu-the-ngoi-bon-cau-dung-ghe-ke-chan
-- [ ] Bài tập tốt cho người bị trĩ, bài tập nên tránh
+- [x] Bài tập tốt cho người bị trĩ, bài tập nên tránh -> bai-tap-tot-cho-nguoi-bi-tri-bai-tap-nen-tranh
 - [ ] Bị trĩ có nên chạy bộ, đạp xe, tập gym
 - [ ] Ngồi nhiều có gây trĩ không: mẹo cho dân văn phòng
 - [ ] Vệ sinh hậu môn đúng cách khi bị trĩ

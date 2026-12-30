@@ -18,3 +18,8 @@
 .ceo-cd{padding:4px 10px;font-size:13px;margin:4px 6px 0 0}
 .ceo-cd.chon{background:#1b4f8a;color:#fff;border-color:#1b4f8a}
 .ceo-canh{background:#fff7e0;border:1px solid #f0d78a;border-radius:8px;padding:7px 10px;font-size:13px}
+
+.ceo-ht{flex-basis:100%;font-size:13px;line-height:1.45;border-top:1px dashed #e1e8f0;padding-top:5px;margin-top:2px;color:#2b3a4a}
+.ceo-ht-buoc{font-weight:500}
+.ceo-ht-do{color:#b42318}
+.ceo-ht-tom{background:#f4f8fd;border-radius:6px;padding:4px 8px;margin-top:3px}

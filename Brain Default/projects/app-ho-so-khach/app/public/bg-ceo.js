@@ -3,6 +3,7 @@
 //  - Báo cáo: doanh thu, chi phí ads / doanh thu, KPI, theo ngày, dịch vụ, team, từng telesale, từng tư vấn
 //  - Giao việc: giao việc cho toàn bộ công ty (dùng chung bg-cv.js)
 // Phiếu giải mã trên máy CEO bằng khoá K của link như form lead tư vấn.
+import {chiaCua, chiaTien as chiaDs} from './chia-ds.js';
 import {lapDongKhach, bang, tien, tienGon, phanTram, oSo, MAU_DG, mauP} from './bg-lead.js';
 
 export async function moCeo({GOC, thanhTab, $, h, api, giaiK, lay, soNo, soTien, gioVN, ngayDep, ddTom, dl, SOAT}) {
@@ -26,7 +27,7 @@ export async function moCeo({GOC, thanhTab, $, h, api, giaiK, lay, soNo, soTien,
     return nho.get(k);
   };
 
-  if (!document.getElementById('ceo-css')) document.head.append(Object.assign(document.createElement('link'), {id: 'ceo-css', rel: 'stylesheet', href: '/bg-ceo.css'}));
+  if (!document.getElementById('ceo-css')) document.head.append(Object.assign(document.createElement('link'), {id: 'ceo-css', rel: 'stylesheet', href: '/bg-ceo.css?v=1230b'}));
   // ---------- Tab Khách hàng ----------
   const $kh = h('div', {}), $bc = h('div', {hidden: true}), $cv = h('div', {hidden: true});
   const mai = congN(hom, 1); // chủ 29/12: chọn nhanh ngày mai
@@ -90,6 +91,30 @@ export async function moCeo({GOC, thanhTab, $, h, api, giaiK, lay, soNo, soTien,
       nhomGa('Chat Zalo', ga.filter(g => g.loai === 'zalo')),
       !ga.length ? h('div', {class: 'm', style: 'margin-top:6px', text: 'Chưa có ghi âm hay chat Zalo gắn với khách này.'}) : null);
   };
+  // chủ 30/12: tóm tắt hành trình hiện ngay trên list khách, không cần bấm mở
+  const cat = (v, n) => { v = String(v || '').replace(/\s+/g, ' ').trim(); return v.length > n ? v.slice(0, n - 1) + '…' : v; };
+  const hanhTrinh = d => {
+    const x = d.goc, b = [];
+    const kqV = z => z?.nd ? cat(lay(z.nd, 'ket qua'), 40) : '';
+    if (x) {
+      b.push(`${x.buoc === 'tele' ? 'Tele ' + x.nguoi : 'Lễ tân nhận thẳng ' + x.nguoi}${d.hen ? ' · hẹn ' + d.hen : ''}`);
+      if (x.lt && x.buoc === 'tele') b.push(`Đến ${gioVN(x.lt.luc)} (LT ${x.lt.nguoi})`); else if (!d.coDen) b.push('Chưa đến');
+      if (x.dv) b.push(`TV1 ${x.dv.nguoi}${kqV(x.dv) ? ': ' + kqV(x.dv) : ''}`);
+      if (x.dv2) b.push(`TV2 ${x.dv2.nguoi}${kqV(x.dv2) ? ': ' + kqV(x.dv2) : ''}`);
+      for (const z of x.dd || []) b.push(`${{upsale: 'ĐD bán dv', san_pham: 'ĐD bán SP', tai_kham: 'Tái khám'}[z.muc] || 'ĐD'} ${z.nguoi}${z.nd ? ': ' + cat(lay(z.nd, 'dich vu', 'san pham', 'tinh trang'), 30) : ''}`);
+    }
+    for (const z of [d.rieng, ...d.them].filter(Boolean)) b.push(`TV${z.vong === 2 ? 2 : 1} ${z.nguoi}${kqV(z) ? ': ' + kqV(z) : ''}`);
+    const ga = [...(x?.ga || []), ...[d.rieng, ...d.them].filter(Boolean).flatMap(z => z.ga || [])];
+    const cham = ga.filter(g => g.diem != null && g.loai !== 'zalo'), zl = ga.filter(g => g.loai === 'zalo').length;
+    const nd = [...(x ? [x.dv2, x.dv] : []), d.rieng, ...d.them].find(z => z?.nd)?.nd;
+    const lyDo = d.loai === 'fail' && nd ? cat(lay(nd, 'ly do', 'ly do khong chot', 'ghi chu'), 90) : '';
+    const tom = ga.filter(g => g.tom_tat && g.loai !== 'zalo').sort((p, q) => q.luc - p.luc)[0];
+    return h('div', {class: 'ceo-ht'},
+      h('div', {class: 'ceo-ht-buoc', text: b.join(' → ')}),
+      ga.length ? h('div', {class: 'm', text: [cham.length ? `🎧 ${cham.length} ghi âm đã chấm, TB ${(cham.reduce((a, g) => a + g.diem, 0) / cham.length).toFixed(1)}/10` : ga.length - zl ? `🎧 ${ga.length - zl} ghi âm` : '', zl ? `💬 ${zl} chat Zalo` : ''].filter(Boolean).join(' · ')}) : null,
+      lyDo ? h('div', {class: 'ceo-ht-do', text: 'Lý do: ' + lyDo}) : null,
+      tom ? h('div', {class: 'ceo-ht-tom', text: '📝 ' + cat(tom.tom_tat, 220)}) : null);
+  };
   // dòng khách của 1 lần tải (dùng chung tab Khách hàng và Hỏi AI)
   const dongCua = (r, k = '') => {
     const {dong: tat} = lapDongKhach({dl: {ngay: r.tu, tele: r.tele, dv_rieng: r.dv_rieng}, lay, soNo, soTien, gioVN, ddTom, tuy: {coNgay: r.tu !== r.den}});
@@ -130,7 +155,8 @@ export async function moCeo({GOC, thanhTab, $, h, api, giaiK, lay, soNo, soTien,
             h('span', {class: 'ceo-ma', text: `${nhieu ? ngayDep(d.ngay).slice(0, 5) + ' · ' : ''}${d.ma}`}),
             h('span', {class: 'ceo-ten'}, h('b', {text: d.ten || '-'}), d.tk ? h('span', {class: 'ceo-tk', text: 'Tái khám'}) : null, h('small', {class: 'm', text: ` ${d.dv || ''}${d.tele ? ' · ' + d.tele : ''}`})),
             h('span', {class: 'dg ' + NHAN[d.loai][1], text: NHAN[d.loai][0]}),
-            h('span', {class: 'ceo-tien', text: d.bill + d.sp ? tienGon(d.bill + d.sp) : ''})),
+            h('span', {class: 'ceo-tien', text: d.bill + d.sp ? tienGon(d.bill + d.sp) : ''}),
+            hanhTrinh(d)),
           chiTiet(d)))
           : h('p', {class: 'm', text: 'Không có khách nào.'})));
   };
@@ -228,7 +254,9 @@ export async function moCeo({GOC, thanhTab, $, h, api, giaiK, lay, soNo, soTien,
       const o = tv[x.nguoi] ||= {ten: x.nguoi, luot: 0, chot: 0, fail: 0, bill: 0, thu: 0, no: 0};
       const kq = lay(x.nd, 'ket qua'), t = soNo(x);
       o.luot++; if (laChot(kq)) o.chot++; else if (laFail(kq)) o.fail++;
-      o.bill += t.tong; o.thu += t.tt; o.no += t.no;
+      o.thu += t.tt; o.no += t.no;
+      // chia doanh số (chủ 30/12): bill chia cho tư vấn hỗ trợ theo số tiền đã ghi, người giữ form còn phần lại
+      for (const [ai, b] of chiaDs(x.nguoi, chiaCua(x.nd), t.tong)) (tv[ai] ||= {ten: ai, luot: 0, chot: 0, fail: 0, bill: 0, thu: 0, no: 0}).bill += b;
     }
     const ds = Object.values(tv).sort((a, b) => b.bill - a.bill);
     const tong = ds.reduce((a, x) => { for (const f of ['luot', 'chot', 'fail', 'bill', 'thu', 'no']) a[f] += x[f]; return a; }, {ten: 'Tổng', luot: 0, chot: 0, fail: 0, bill: 0, thu: 0, no: 0});

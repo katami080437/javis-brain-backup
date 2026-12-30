@@ -1249,5 +1249,38 @@
     "lam_sang": false,
     "rong": 1200,
     "cao": 1600
+  },
+  "bia-bai-tap-tot-cho-nguoi-bi-tri-bai-tap-nen-tranh": {
+    "title": "Sneakers Weights",
+    "tac_gia": "Kristin Hardwick",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/sneakers-weights-DAVLOF8C3R",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 522
+  },
+  "phu-nu-chau-a-nam-gian-co-tren-tham": {
+    "title": "Woman Stretch",
+    "tac_gia": "Burst",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/woman-stretch-SUQUSI7SXM",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 640
+  },
+  "phu-nu-chau-a-gian-co-tu-the-chung": {
+    "title": "City Stretched",
+    "tac_gia": "Burst",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/city-stretched-FPVFLV8R7I",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 640
   }
 }
