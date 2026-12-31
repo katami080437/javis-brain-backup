@@ -66,7 +66,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, CDC
 - [x] Tân trang tiểu Eva là gì, các phương pháp hiện nay
 - [x] Vùng kín lỏng lẻo sau sinh: vì sao và cải thiện thế nào
 - [x] Tạo hình môi bé: ai nên làm, quy trình và rủi ro
-- [ ] Laser trẻ hoá âm đạo: hiệu quả thật đến đâu, cảnh báo của FDA
+- [x] Laser trẻ hoá âm đạo: hiệu quả thật đến đâu, cảnh báo của FDA -> laser-tre-hoa-am-dao-hieu-qua-va-canh-bao-fda
 - [ ] Sóng RF trẻ hoá vùng kín: cơ chế và giới hạn bằng chứng
 - [ ] Thu hẹp âm đạo bằng phẫu thuật: chỉ định, hồi phục, biến chứng
 - [ ] Bài tập Kegel đúng cách: hướng dẫn từng bước

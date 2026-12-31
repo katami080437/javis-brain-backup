@@ -626,3 +626,5 @@
 - [Tele ngoài giờ ở nhà + mức trực](facts/tele-ngoai-gio-o-nha-va-muc-truc.md) - Ca1 17-19h 20k (40k nếu nghỉ ca ngày), Ca2 19-20h30 30k, Ca3 20h30-22h 30k; số CRM 10 phút không gọi thì loại cả ca, bot báo nhóm trực page
 - [Chủ đặt lịch thợ lắp máy chấm công ngày 31/12/2026](facts/may-cham-cong-lap-31-12-2026.md) - Thợ lắp máy chấm công ngày 31/12/2026, app chưa nhận dữ liệu từ máy
 - [Thông tư 13/2025 yêu cầu hồ sơ bệnh án điện tử, hạn 31/12/2026](facts/tt13-benh-an-dien-tu-han-31-12-2026.md) - Chủ nêu cơ sở khám chữa bệnh có điều trị ngoại trú phải có hồ sơ bệnh án điện tử theo TT 13/2025, chậm nhất 31/12/2026
+- [Đang so giá phần mềm phòng khám có liên thông](facts/so-gia-phan-mem-phong-kham-lien-thong.md) - Chủ đang so giá phần mềm phòng khám có liên thông, chưa có báo giá nào
+- [Công mổ bác sĩ trên bảng lương chưa có mức giá](facts/cong-mo-bac-si-chua-co-muc-gia.md) - Bảng lương bác sĩ đã đếm công mổ nhưng tiền 0đ, chờ chủ chọn mức giá theo loại ca

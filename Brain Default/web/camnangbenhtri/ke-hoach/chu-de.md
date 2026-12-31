@@ -61,7 +61,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, NID
 - [x] Tư thế ngồi bồn cầu đúng, ghế kê chân -> tu-the-ngoi-bon-cau-dung-ghe-ke-chan
 - [x] Bài tập tốt cho người bị trĩ, bài tập nên tránh -> bai-tap-tot-cho-nguoi-bi-tri-bai-tap-nen-tranh
 - [x] Bị trĩ có nên chạy bộ, đạp xe, tập gym -> bi-tri-co-nen-chay-bo-dap-xe-tap-gym
-- [ ] Ngồi nhiều có gây trĩ không: mẹo cho dân văn phòng
+- [x] Ngồi nhiều có gây trĩ không: mẹo cho dân văn phòng -> ngoi-nhieu-co-gay-tri-khong
 - [ ] Vệ sinh hậu môn đúng cách khi bị trĩ
 - [ ] Táo bón kéo dài: cách xử lý để không thành trĩ
 

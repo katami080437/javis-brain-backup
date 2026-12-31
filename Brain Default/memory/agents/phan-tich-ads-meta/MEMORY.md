@@ -1,5 +1,4 @@
 ## Bài học (tự học)
-- when: gộp map_moi_tu_ten_ad của meta_media_totals vào map-video-ad.json | do: bỏ mọi video_id và post_id đã thuộc mã khác trước khi ghi, rồi đối chiếu post_id với cột AA trước khi ghép SĐT | evidence: CTC031 bị gộp thêm 2 video_id và 2 post_id vốn của CDT029 và CFB027, phải gỡ ra
 - when: chạy meta_media_totals cập nhật bảng media khi có tài khoản bị tắt hoặc không chi | do: gọi với moi_tai_khoan true để quét đủ tài khoản, rồi mới so với số trong bảng | evidence: lần mặc định bỏ 22 tài khoản, TFB001 ra 79.392.407 so với 85.982.689 trong bảng; quét đủ 31 tài khoản ra 92.594.858
 - when: ffmpeg cắt khung đầu từ link tải Drive báo Invalid data | do: kiểm bằng curl loại nội dung và dung lượng trước, nếu là text/html tiêu đề "Quota exceeded" thì báo lỗi quota Drive, không thử lại nhiều lần | evidence: curl trả HTTP 200 text/html 2.040 byte "Google Drive - Quota exceeded", cả 9 v…
 - when: cần tải ảnh nhị phân từ /tmp lên Drive bằng create_file | do: đặt base64Content là tham chiếu `sha256:<hex>:<đường dẫn tuyệt đối>` (tính bằng sha256sum), không gõ base64 | evidence: 20 ảnh JPEG tải lên thành công, fileSize Drive trả về khớp từng file, không phải gõ base64
@@ -14,6 +13,7 @@
 - when: gọi get_values của Google Sheets | do: chỉ truyền spreadsheetId và range, không thêm valueRenderOption | evidence: lần gọi có valueRenderOption trả HTTP 400 "Unknown name", gọi lại không có thì đọc được
 - when: kiểm quyền video Drive bằng curl trước khi cắt khung đầu | do: luôn thêm -L, không có -L chỉ thấy 302 và dễ tưởng video mở được | evidence: CFB051 và CFB052 không -L chỉ ra 302, có -L trả HTTP 200 text/html là trang accounts.google.com/v3/signin
 - when: ghi dải R:Y của bảng media bằng update_values khi mảng giá trị có dòng cuối toàn… | do: sau khi ghi, đọc lại cột D và R:W cùng dải, đối chiếu từng mã với file giá trị đã tính, vì tool cắt bỏ dòng null ở cuối nên updatedRange ngắn hơn dải gửi | evidence: lệnh gửi R2:Y53 nhưng trả updatedRange…
+- when: tải ảnh nhị phân từ /tmp lên Drive bằng mcp__claude_ai_Google_Drive__create_file | do: nếu base64Content dạng `sha256:<hex>:<đường dẫn>` bị từ chối thì báo lỗi upload, để trống Z và AA, không gõ tay base64 cho ảnh lớn, ghi rõ ảnh còn ở /tmp | evidence: lượt 31/12 cả 6 lần gọi create_file trả…
 
 ## Luật chủ dặn
 - Bài chưa chạy lần nào: gọi là chạy test, không gọi là nhân (chủ sửa ngày 14/11).

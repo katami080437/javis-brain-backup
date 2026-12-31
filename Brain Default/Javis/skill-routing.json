@@ -3,17 +3,17 @@
  "skills": {
   "html-to-webcake": {
    "learned": [],
-   "shown": 128,
+   "shown": 129,
    "used": 0
   },
   "javis-builder": {
    "learned": [],
-   "shown": 131,
+   "shown": 132,
    "used": 0
   },
   "notes": {
    "learned": [],
-   "shown": 139,
+   "shown": 142,
    "used": 0
   },
   "security-audit": {
@@ -28,12 +28,12 @@
   },
   "lint-wiki": {
    "learned": [],
-   "shown": 343,
+   "shown": 346,
    "used": 0
   },
   "ingest-source": {
    "learned": [],
-   "shown": 46,
+   "shown": 47,
    "used": 0
   },
   "deploy-cloudflare": {

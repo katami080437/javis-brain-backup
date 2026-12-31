@@ -1293,5 +1293,16 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 640
+  },
+  "bia-ngoi-nhieu-co-gay-tri-khong": {
+    "title": "File:Sihoo M57 mesh office chair 14.jpg",
+    "tac_gia": "Waldyrious",
+    "giay_phep": "CC BY-SA 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Sihoo_M57_mesh_office_chair_14.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 900
   }
 }

@@ -1335,5 +1335,27 @@
     "lam_sang": false,
     "rong": 1200,
     "cao": 848
+  },
+  "co2-laser-phan-doan-dau-phat-tren-da": {
+    "title": "File:Co2-fractional-laser-face-ama-regenerative-medicine.jpg",
+    "tac_gia": "[&lt;a href=\"https://www.amaskincare.com/about/alice-pien-md-medical-director/\"&gt;Alice Pien, MD&lt;/a&gt;]",
+    "giay_phep": "CC BY-SA 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Co2-fractional-laser-face-ama-regenerative-medicine.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": true,
+    "rong": 1200,
+    "cao": 675
+  },
+  "bia-laser-tre-hoa": {
+    "title": "Stretch Woman",
+    "tac_gia": "Burst",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/stretch-woman-DVXC6W7TW8",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 640
   }
 }
