@@ -648,3 +648,13 @@
 - [Ba quản lý không đưa vào danh sách đăng ký người chấm công](facts/ba-quan-ly-khong-dang-ky-may-cham-cong.md) - ID 1, 25, 26 (quản lý) không nằm trong 43 người đăng ký máy
 - [Máy chấm 044540 đã gửi lượt chấm thử về app (31/12/2026)](facts/may-cham-cong-044540-gui-du-lieu-kieu-khac.md) - Máy AYUD15044540 đã nối app, gửi dữ liệu không theo kiểu ADMS chuẩn
 - [Chủ muốn nhận danh sách và file qua Telegram](facts/gui-danh-sach-qua-telegram-cho-chu.md) - Gửi file danh sách cho chủ qua Telegram, không chỉ dán trên chat
+- [Xuất ứng cho điều dưỡng ghi cột riêng, không vào kho mini](facts/ung-dieu-duong-cot-rieng-khong-vao-kho-mini.md) - Ứng điều dưỡng là cột riêng trong Tồn kho, không tính là chuyển kho mini
+- [Tái khám điều dưỡng phải ghi tên bác sĩ tái khám](facts/tai-kham-dieu-duong-ghi-ten-bac-si.md) - Form tái khám có ô Bác sĩ tái khám bắt buộc, chọn từ nhóm Bác sĩ trong Kho
+- [Kho ứng có 3 kho riêng, mỗi kho một chu kỳ đối soát](facts/kho-ung-3-bo-phan-chu-ky.md) - Điều dưỡng 1 tuần, tư vấn 1 tuần, tạp vụ 2 tuần; mỗi bộ phận một kho ứng riêng
+- [Kho ứng điều dưỡng là kho chung cả tổ](facts/kho-ung-dieu-duong-chung-ca-to.md) - Phiếu công của mọi điều dưỡng trừ vào cùng một lượt; người nhận đồ chỉ là đại diện nhận
+- [Mốc đối soát kho là kiểm kê 31/12, không truy lệch cũ](facts/kho-moc-kiem-ke-31-12.md) - Số kiểm kê ngày 31/12/2026 là số chuẩn; các lệch trước mốc này không đối soát nữa
+- [Xếp tủ làm ở tab Kiểm kê, Tồn kho chỉ xem](facts/ton-kho-xep-tu-o-kiem-ke.md) - Cột Tủ ở Tồn kho không sửa được; muốn đổi tủ của món thì vào Kiểm kê
+- [Bảng công dịch vụ nằm ở Nhân sự, không để trong Kho](facts/bang-cong-dich-vu-o-nhan-su.md) - Chủ không muốn bảng công dịch vụ nằm trong Kho
+- [Mỗi lần nhập xuất kho phải ghi ai điền bao nhiêu để đối chiếu ảnh bill](facts/nhat-ky-kho-ai-dien-doi-chieu-bill.md) - Lịch sử kho phải có người điền và số lượng để chủ soát lại với ảnh bill
+- [Lịch sử kho nằm trong từng tab và gom theo ngày](facts/lich-su-kho-tach-theo-tab-gom-ngay.md) - Không gộp lịch sử nhập xuất chung; mỗi tab có lịch sử riêng, xem theo ngày thu gọn
+- [Kho ứng và kho mini trình bày chung một khung trong một tab](facts/kho-ung-va-mini-cung-khung-mot-tab.md) - Kho mini nằm trong tab Ứng đồ; bốn kho cùng khung Đã ứng, Đã dùng, Còn phải trả

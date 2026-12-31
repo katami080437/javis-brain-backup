@@ -1,5 +1,13 @@
 # Nhật ký rà nhắc thiếu hồ sơ
 
+## 2026-12-31 17:00
+
+Rà 1 dòng, duyệt 1, bỏ 0.
+
+**KH32058 - Nguyễn Thị Vui (Trang le_tan, 30/12/2026)**
+- Mục duyệt: ảnh Đơn xin hoàn tiền
+- Kết luận: DUYỆT - bg_hoan id=4 (Linh Chi_ LT, 31/12, cho_chi) xác nhận có hoàn thật. goc_id=169 (Trang le_tan), bg_ky=0 entry, phieu_id=6 chưa nộp. coHoan() = true (bg_hoan.luc >= bg_phieu.luc). Thiếu thật.
+
 ## 2026-12-31 11:00
 
 Rà 7 dòng, duyệt 7, bỏ 0.
