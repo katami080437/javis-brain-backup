@@ -46,7 +46,7 @@
     },
     {
       "id": "r_5a38f92287",
-      "text": "Cập nhật bảng media Google Sheets (hai tab TRĨ và CÔ BÉ) theo ĐÚNG file /brains/Brain Default/bao-cao/media-sheet/QUY-TRINH-JOB-TOI.md. Đọc file đó trước rồi làm đủ 3 bước: (1) cắt khung đầu video, (2) chi phí, mess, VPCS bằng tool meta_media_totals, (3) SĐT bằng tool pos_sdt_theo_video. BỐ CỤC CỘT ĐÃ ĐỔI từ 10/12/2026 (Trạng thái sang B, Kết quả sang C): trước khi ghi PHẢI đọc hàng 1 của từng tab để chắc tên cột khớp chữ cột, lệch thì dừng và báo. Cột Javis được ghi: B (Trạng thái), R (Chi phí ads), S (Mess), U (SĐT), W, X, Y, Z, AA, AB, AC, AD. Không ghi đè cột công thức A, C, D, F, T, V. Chỉ đọc Meta và POS. Cuối cùng báo cáo về chat theo mục BÁO CÁO trong file, lỗi nào ghi rõ là lỗi, không đoán số.",
+      "text": "Cập nhật mục Media trên APP HỒ SƠ (hai tab TRĨ và CÔ BÉ) theo ĐÚNG file /brains/Brain Default/bao-cao/media-sheet/QUY-TRINH-JOB-TOI.md. Bảng media đã chuyển hẳn lên app, KHÔNG đọc hay ghi tab TRĨ/CÔ BÉ trên Google Sheet nữa (chỉ tab VPCS vẫn ở Sheet). Đọc và ghi bằng script `python3 \"/brains/Brain Default/bao-cao/media-sheet/media_app.py\"` (ds <TAB> --ra file / ghi file.json / map), ghi theo tên trường, không theo cột. Đọc file quy trình trước rồi làm đủ 3 bước: (1) cắt khung đầu video, (2) TỪ 31/12/2026 APP TỰ KÉO chi phí, mess, VPCS, lý do VPCS, trạng thái \"Đã lên ads\" từ Meta 3 tiếng/lần: Javis KHÔNG ghi các trường chi, mess, vpcs, ly_do_vpcs, cap_nhat, trang_thai nữa; chỉ chạy `media_app.py map` để tải map video-ad từ app về, gọi meta_media_totals chỉ để lấy anh_meta và danh sách ad chưa ghép được mã cho báo cáo, (3) SĐT bằng tool pos_sdt_theo_video (sau khi đã chạy map). Chỉ ghi các trường Javis còn được ghi (sdt, anh_meta, anh_dau, anh_xt, post_id, link_bai, ghi_chu, da_sua, can_sua); app tự tính giá và kết quả WIN/FAIL. Script báo lỗi thì dừng và báo nguyên văn, không quay lại ghi Sheet. Chỉ đọc Meta và POS. Cuối cùng báo cáo về chat theo mục BÁO CÁO trong file, lỗi nào ghi rõ là lỗi, không đoán số.",
       "mode": "task",
       "due_at": 1798761600.0,
       "chat_id": "web:b95410534a9a4027b73aa28b1c693859",
@@ -265,7 +265,7 @@
     },
     {
       "id": "r_bf104205d7",
-      "text": "Chuẩn bị video YouTube hằng ngày cho kênh Bác sĩ Toàn (CHỈ đăng TRĨ, không lấy CÔ BÉ). Đọc và làm ĐÚNG từng bước trong file /brains/Brain Default/bao-cao/youtube/QUY-TRINH-GUI-VIDEO-8H.md (file này là chuẩn, nếu khác với câu dưới thì theo file). Tóm tắt: chọn 1 video tab TRĨ chưa gửi từ bảng media 12HGF2JI8rkqDdIsw4EONgXRePjMBCbh5iz5u1Pfhag0; tạo 1 thư mục con \"<YYYY-MM-DD> TRĨ - <tiêu đề>\" trong thư mục Drive \"YouTube hằng ngày\" (1mjykQ1roFXkGGQHLuzfFjTSShQkuPuyp), bên trong có <tiêu đề>.mp4, THUMBNAIL.jpg (từ cột Z), MÔ TẢ.txt. Chỉ xoá thư mục con của clip ĐÃ đăng lên kênh (so tiêu đề với youtube_list); clip chưa đăng giữ nguyên dù bao lâu. KHÔNG dùng youtube_upload. Báo ngắn vào chat web: tên thư mục con, mô tả, clip nào đã dọn, còn bao nhiêu clip chờ đăng, còn bao nhiêu video TRĨ chưa gửi trong bảng.",
+      "text": "Chuẩn bị video YouTube hằng ngày cho kênh Bác sĩ Toàn (CHỈ đăng TRĨ, không lấy CÔ BÉ). Đọc và làm ĐÚNG từng bước trong file /brains/Brain Default/bao-cao/youtube/QUY-TRINH-GUI-VIDEO-8H.md (file này là chuẩn, nếu khác với câu dưới thì theo file). Tóm tắt: chọn 1 video tab TRĨ chưa gửi từ mục Media trên APP HỒ SƠ, đọc bằng `python3 \"/brains/Brain Default/bao-cao/media-sheet/media_app.py\" ds TRĨ` (từ 01/01/2027 bảng media không còn ở Google Sheet); tạo 1 thư mục con \"<YYYY-MM-DD> TRĨ - <tiêu đề>\" trong thư mục Drive \"YouTube hằng ngày\" (1mjykQ1roFXkGGQHLuzfFjTSShQkuPuyp), bên trong có <tiêu đề>.mp4, THUMBNAIL.jpg (từ trường anh_dau), MÔ TẢ.txt. Chỉ xoá thư mục con của clip ĐÃ đăng lên kênh (so tiêu đề với youtube_list); clip chưa đăng giữ nguyên dù bao lâu. KHÔNG dùng youtube_upload. Báo ngắn vào chat web: tên thư mục con, mô tả, clip nào đã dọn, còn bao nhiêu clip chờ đăng, còn bao nhiêu video TRĨ chưa gửi trong mục Media.",
       "mode": "task",
       "due_at": 1798765200.0,
       "chat_id": "web:e1f1f79b2c2d4025aad82448d06f77ce",
@@ -439,7 +439,7 @@
     },
     {
       "id": "r_6f6a9d50e9",
-      "text": "Đọc file /brains/Brain Default/bao-cao/media-sheet/QUY-TRINH-DANG-CLIP-TRI.md rồi làm ĐÚNG đủ 3 bước trong đó: (1) đọc ads trên Meta và ghi lịch test vào cột P, trạng thái cột B của tab TRĨ; (2) tự đăng clip Trĩ mới trong bảng media lên page, không cần chủ duyệt caption, trừ clip có hình lâm sàng thật hoặc cần cắt thì KHÔNG đăng mà báo chủ; (3) xếp lịch test cho clip vừa đăng và gửi lệnh. Meta Ads chỉ đọc, không bật, tắt, sửa. Lỗi nào báo rõ là lỗi, không đoán số, không bịa post ID. Báo cáo theo mục Báo cáo trong file.",
+      "text": "Đọc file /brains/Brain Default/bao-cao/media-sheet/QUY-TRINH-DANG-CLIP-TRI.md rồi làm ĐÚNG đủ 3 bước trong đó. Từ 01/01/2027 bảng media nằm trên APP HỒ SƠ (mục Media), đọc và ghi bằng `python3 \"/brains/Brain Default/bao-cao/media-sheet/media_app.py\"` (ds TRĨ / ghi file.json), KHÔNG dùng Google Sheet nữa. (1) đọc ads trên Meta và ghi lịch test vào trường ghi_chu, trạng thái vào trường trang_thai của tab TRĨ; (2) tự đăng clip Trĩ mới trong mục Media lên page, không cần chủ duyệt caption; clip dễ VPCS hoặc có hình lâm sàng VẪN đăng và test (ghi chú VPCS chỉ tham khảo, chủ chốt 27/12), không tự cắt, ghi chú lỗi chi tiết vào ghi_chu và đặt can_sua=true cho media sửa; (3) xếp lịch test cho clip vừa đăng và gửi lệnh. Meta Ads chỉ đọc, không bật, tắt, sửa. Lỗi nào báo rõ là lỗi, không đoán số, không bịa post ID. Báo cáo theo mục Báo cáo trong file.",
       "mode": "task",
       "due_at": 1798767000.0,
       "chat_id": "web:1751b5ec4d7b4403aa0efb268a661e8e",
@@ -555,7 +555,7 @@
       "id": "r_1ab8cea87a",
       "text": "Theo dõi web, app, bot Telegram, ổ đĩa và sao lưu của máy chủ app hồ sơ Bizfly; chỉ báo khi lỗi 2 lần liên tiếp hoặc hồi phục.",
       "mode": "script",
-      "due_at": 1798732200.0,
+      "due_at": 1798753800.0,
       "chat_id": "web:b543ed5485cd42008d11c9cdb0bcdb13",
       "repeat_min": 0,
       "cron": "*/5 * * * *",
@@ -568,12 +568,12 @@
       "call": false,
       "created_by": "javis_schedule",
       "created_at": 1798479774.2775152,
-      "fired_at": 1798731912.0094678,
+      "fired_at": 1798753513.5362816,
       "result": "[SILENT]\n",
       "error": "",
       "origin_chat": "web:b543ed5485cd42008d11c9cdb0bcdb13",
-      "last_slot": 1798731900.0
+      "last_slot": 1798753500.0
     }
   ],
-  "updated": 1798731912.0103936
+  "updated": 1798753513.5369134
 }

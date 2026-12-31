@@ -6,10 +6,10 @@ Chủ chốt 2026-12-12: mỗi sáng 8h chép 1 video TRĨ vào thư mục Drive
 Script: `python3 -I "/brains/Brain Default/bao-cao/youtube/chuan-bi-video.py" <lệnh>`. Thư mục Drive đích: ID `1mjykQ1roFXkGGQHLuzfFjTSShQkuPuyp`.
 
 ## Bước 1, chọn video
-Đọc bảng media Google Sheets `12HGF2JI8rkqDdIsw4EONgXRePjMBCbh5iz5u1Pfhag0`, tab `TRĨ` (KHÔNG lấy tab `CÔ BÉ`), dải B2:I (B Trạng thái, C Kết quả, D Mã, E Ngày tạo, H Định dạng, I Link Drive).
-Mỗi tab chọn 1 dòng, theo thứ tự Ngày tạo cũ nhất trước, BỎ QUA dòng:
+Từ 01/01/2027 bảng media nằm trên APP HỒ SƠ (mục Media), không còn ở Google Sheet. Đọc: `python3 "/brains/Brain Default/bao-cao/media-sheet/media_app.py" ds TRĨ --ra /tmp/media_tri.json` (KHÔNG lấy tab `CÔ BÉ`). Trường: `trang_thai`, `ket_qua`, `ma`, `ngay` (ngày tạo), `dinh_dang`, `link` (link Drive), `anh_dau` (ID ảnh khung đầu). Lệnh lỗi thì báo nguyên văn, không quay lại đọc Sheet.
+Mỗi tab chọn 1 video, theo thứ tự Ngày tạo cũ nhất trước, BỎ QUA dòng:
 - Mã đã có trong `bao-cao/youtube/da-gui.json`.
-- B = "Huỷ", hoặc I trống.
+- `trang_thai` = "Huỷ", hoặc `link` trống.
 - KHÔNG loại video vì "Vi phạm CS" hay VPCS: đó là bị Meta từ chối quảng cáo, không liên quan YouTube (chủ chốt 2026-12-12).
 Không còn video hợp lệ thì báo rõ tab đó đã hết, không gửi trùng.
 
@@ -20,7 +20,7 @@ Tiêu đề tiếng Việt, 50 đến 90 ký tự, nói đúng nội dung video,
 ## Bước 3, chép vào Drive (MỖI CLIP 1 THƯ MỤC CON, chủ dặn 12/12/2026)
 1. Tạo thư mục con: `create_file(title="<YYYY-MM-DD> TRĨ - <tiêu đề>", parentId=1mjykQ1roFXkGGQHLuzfFjTSShQkuPuyp, contentMimeType="application/vnd.google-apps.folder")`, lấy `<id thư mục con>`.
 2. Video: `copy_file(fileId=<ID từ link I>, parentId=<id thư mục con>, title="<tiêu đề>.mp4")`. Rồi `ghidrive <Mã> "<tiêu đề>" <id bản chép>`. Tên file mp4 = tiêu đề vì Studio lấy tên file làm tiêu đề.
-3. Thumbnail: nếu cột Z "Ảnh khung đầu (Javis)" của dòng đó có ID, `copy_file(fileId=<ID cột Z>, parentId=<id thư mục con>, title="THUMBNAIL.jpg")`. Cột Z trống thì bỏ qua, báo trong tin nhắn. Studio chỉ cho chọn 3 khung tự động, nên chủ dùng "Tải tệp lên" chọn file này (kênh cần xác minh SĐT).
+3. Thumbnail: nếu trường `anh_dau` của video đó có ID, `copy_file(fileId=<ID anh_dau>, parentId=<id thư mục con>, title="THUMBNAIL.jpg")`. `anh_dau` trống thì bỏ qua, báo trong tin nhắn. Studio chỉ cho chọn 3 khung tự động, nên chủ dùng "Tải tệp lên" chọn file này (kênh cần xác minh SĐT).
 4. Mô tả: viết theo mẫu ở Bước 5 rồi `create_file(title="MÔ TẢ.txt", parentId=<id thư mục con>, textContent=<mô tả>, contentMimeType="text/plain", disableConversionToGoogleType=true)`. Chủ mở file, Cmd+A, Cmd+C, dán vào ô mô tả.
 Chép lỗi (hết dung lượng, không có quyền) thì báo rõ lỗi. Dự phòng: `tai <Mã> "<link I>" "<tiêu đề>"` để tải về máy chủ, rồi `ghi <Mã> "<tiêu đề>" "<file>"`, gửi link tải dạng `[Tải video](<youtube-hang-ngay/YYYY-MM-DD/<tên file>.mp4>)`.
 

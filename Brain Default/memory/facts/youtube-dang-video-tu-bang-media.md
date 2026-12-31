@@ -24,3 +24,5 @@ Chủ có kênh YouTube, muốn Javis tự đăng video, nguồn lấy từ bả
 - 12/12/2026 chủ dặn: clip nào đã đăng lên kênh thì xoá cả mp4 lẫn THUMBNAIL.jpg khỏi thư mục "YouTube hằng ngày" ngay ở lượt 8h kế tiếp (so tiêu đề với youtube_list), để chủ không chọn nhầm clip cũ. Mỗi clip kèm ảnh `<tiêu đề> - THUMBNAIL.jpg` chép từ cột Y và file `<tiêu đề> - MÔ TẢ.txt` (caption) để chủ copy dán.
 - 12/12/2026: mỗi clip 1 thư mục con `<ngày> <TRĨ|CÔ BÉ> - <tiêu đề>` trong "YouTube hằng ngày" (video, THUMBNAIL.jpg, MÔ TẢ.txt). Chỉ xoá thư mục của clip đã đăng; chủ bận thì để dồn.
 - 12/12/2026 chủ chốt TÁCH KÊNH: kênh Bác sĩ Toàn (UCIKoXB7ZgNx4QbcscwTujRw) chỉ đăng TRĨ, 1 video/ngày lúc 8h. CÔ BÉ sẽ sang kênh YouTube riêng (chưa tạo); khi có kênh thì làm thư mục và lịch riêng.
+
+**Cập nhật 2026-12-31:** bảng media đã chuyển lên app hồ sơ (mục Media), job YouTube đọc bằng `media_app.py ds TRĨ`, ảnh khung đầu lấy trường `anh_dau`.

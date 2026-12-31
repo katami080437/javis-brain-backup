@@ -17,7 +17,7 @@
 - [Mục tiêu chi ngày và KPI giá inbox](facts/muc-tieu-chi-ngay-ads.md) - Mục tiêu chi ngày Trĩ 15-20tr, Cô bé 35-40tr, KPI giá inbox 300k
 - [Tăng ngân sách phải check lịch sử](facts/tang-ngan-sach-check-lich-su.md) - Cách lần đổi trước >=72h, tối đa +20%, tối đa 2 lệnh tăng/TK/ngày
 - [Hệ thống Checking Ads Telesale (Sheets kế toán)](facts/he-thong-checking-ads-telesale.md) - ID file, quy tắc, công thức ở bao-cao/checking-ads-telesale/ban-giao.md
-- [Bảng media chuyển từ Lark sang Google Sheets](facts/bang-media-chuyen-google-sheets.md) - Gắn mã media vào tên ad, Javis điền giá mess và WIN/FAIL theo mã
+- [Bảng media nằm trên app hồ sơ](facts/bang-media-chuyen-google-sheets.md) - từ 01/01/2027 mục Media trên app là nơi chính (media_app.py), Sheet chỉ còn tab VPCS; gắn mã media vào tên ad
 - [Chạy bài có sẵn trên page, không chạy dark post](facts/chay-post-co-san-tren-page-khong-dark-post.md) - Chủ chỉ bốc bài đã đăng trên page đi chạy ads, không tải file lên camp
 - [Chủ không muốn tự điền chỉ số media](facts/khong-dien-tay-chi-so-media.md) - Chỉ muốn bốc media chạy và nhận chỉ số về bảng, không điền tay
 - [Các định dạng video của Tân trang tiểu Eva](facts/dinh-dang-video-tan-trang-tieu-eva.md) - Chủ chốt danh sách định dạng video: tư vấn, độc thoại, feedback, tái khám, TVC, ads
@@ -627,7 +627,6 @@
 - [Chủ đặt lịch thợ lắp máy chấm công ngày 31/12/2026](facts/may-cham-cong-lap-31-12-2026.md) - Thợ lắp máy chấm công ngày 31/12/2026, app chưa nhận dữ liệu từ máy
 - [Thông tư 13/2025 yêu cầu hồ sơ bệnh án điện tử, hạn 31/12/2026](facts/tt13-benh-an-dien-tu-han-31-12-2026.md) - Chủ nêu cơ sở khám chữa bệnh có điều trị ngoại trú phải có hồ sơ bệnh án điện tử theo TT 13/2025, chậm nhất 31/12/2026
 - [Đang so giá phần mềm phòng khám có liên thông](facts/so-gia-phan-mem-phong-kham-lien-thong.md) - Chủ đang so giá phần mềm phòng khám có liên thông, chưa có báo giá nào
-- [Công mổ bác sĩ trên bảng lương chưa có mức giá](facts/cong-mo-bac-si-chua-co-muc-gia.md) - Bảng lương bác sĩ đã đếm công mổ nhưng tiền 0đ, chờ chủ chọn mức giá theo loại ca
 - [Công nợ: một danh sách chung cho người liên quan](facts/cong-no-chung-cho-nguoi-lien-quan.md) - Nợ không tính doanh thu, nhưng ai liên quan đều thấy chung một danh sách để cùng theo dõi và nhắc khách
 - [Doanh thu và doanh số chỉ tính trên tiền đã thu](facts/chi-tinh-tien-da-thu-cho-doanh-thu-va-doanh-so.md) - Tư vấn, tele, điều dưỡng và hoa hồng đều tính theo tiền thực thu, bill nợ không tính
 - [Tái khám chỉ khi lần trước đã chốt dịch vụ vòng 1](facts/tai-kham-chi-khi-da-chot-dv-vong-1.md) - Khách fail, cọc hay hẹn lại quay lại là khách mới, không vào mục tái khám
@@ -658,3 +657,5 @@
 - [Mỗi lần nhập xuất kho phải ghi ai điền bao nhiêu để đối chiếu ảnh bill](facts/nhat-ky-kho-ai-dien-doi-chieu-bill.md) - Lịch sử kho phải có người điền và số lượng để chủ soát lại với ảnh bill
 - [Lịch sử kho nằm trong từng tab và gom theo ngày](facts/lich-su-kho-tach-theo-tab-gom-ngay.md) - Không gộp lịch sử nhập xuất chung; mỗi tab có lịch sử riêng, xem theo ngày thu gọn
 - [Kho ứng và kho mini trình bày chung một khung trong một tab](facts/kho-ung-va-mini-cung-khung-mot-tab.md) - Kho mini nằm trong tab Ứng đồ; bốn kho cùng khung Đã ứng, Đã dùng, Còn phải trả
+- [Hoàn luôn: tích ngay trên form, kèm tài khoản nhận hoàn](facts/hoan-luon-tick-kem-tk-nhan-hoan.md) - Lễ tân tích Hoàn luôn cạnh ngày hoàn; chuyển khoản phải có TK và QR để quản lý nhận ngay
+- [Chủ muốn app gọn: menu xổ xuống ghim mục hay dùng, trang dài chia tab](facts/chu-muon-app-gon-tab-va-menu-ghim.md) - Menu chữ to, mục hay dùng ghim lên đầu; trang Bàn giao và Nhân sự chia tab và nhóm theo bộ phận

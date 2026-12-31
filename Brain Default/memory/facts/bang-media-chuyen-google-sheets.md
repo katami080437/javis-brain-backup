@@ -1,7 +1,7 @@
 ---
 type: decision
 created: 2026-11-12
-updated: 2026-12-10
+updated: 2027-01-01
 source: chat 2026-11-11 (61e4be66)
 ---
 Bảng quản lý team media (đang ở Lark Base) sẽ chuyển sang Google Sheets (user chốt 2026-11-12). Mục tiêu: mỗi bài media có mã, tên ad Meta chứa mã đó, Javis tự điền chi phí, số mess, giá mess và WIN/FAIL theo mã vào bảng để media xem.
@@ -62,3 +62,12 @@ Chủ yêu cầu đưa Trạng thái và Kết quả sang cạnh Thumbnail cho d
 **Cập nhật 2026-12-10 12:14 (ngưỡng WIN Trĩ):** chủ chốt nâng giá SĐT tối đa để WIN của Trĩ từ 800.000 lên 1.000.000đ/SĐT (tiền Meta, ô K5 tab DANH MỤC). Cô bé giữ 1.600.000 (K4), giá mess giữ 300.000 (K3).
 
 **Cập nhật 2026-12-23 (chèn cột Q):** chủ muốn ô tích sửa xong nằm cạnh Ghi chú. Đã chèn cột Q "Media đã sửa (tích khi xong)" ở cả TRĨ và CÔ BÉ; mọi cột từ Chi phí ads lùi 1: R Chi phí, S Mess, T Giá mess, U SĐT, V Giá SĐT, W VPCS, X Ảnh Meta, Y Cập nhật, Z Khung đầu, AA Xem trước, AB Post ID, AC Link bài, AD Lý do VPCS. Ghi chú cũ nói Q/T/AA/AB là bố cục trước 23/12.
+
+## Cập nhật 2026-12-31: CHUYỂN HẲN LÊN APP HỒ SƠ (MỚI NHẤT, thay mọi chữ cột ở trên)
+Chủ chốt "t muốn chuyển nguyên bảng sang xài ở app", không đồng bộ 2 chiều. Từ 01/01/2027 bảng media (tab TRĨ, CÔ BÉ) nằm ở mục **Media** của app hồ sơ (hs.byetri.vn), bảng `media_video` + log `media_log`. Google Sheet `12HGF2JI...` chỉ còn tab VPCS dùng, tab TRĨ/CÔ BÉ đóng băng làm lưu trữ (111 video đã chuyển: Trĩ 59, Cô bé 52, kết quả khớp 100%).
+- Javis đọc/ghi bằng `bao-cao/media-sheet/media_app.py` (ds / ghi), khoá ở `/data/home/hoso-cai/media-app.key`. Ghi theo tên trường, không theo cột; app tự tính giá mess, giá SĐT, WIN/FAIL.
+- Dòng đỏ + ô tích Q cũ thay bằng `can_sua` + `da_sua`.
+- Vai `media` trong app chỉ thấy mục Media. Media sửa: ngày, tên, định dạng, link, ekip, đã sửa, ghi chú media. Chủ/quản lý thêm trạng thái, ghi chú, cần sửa, lý do VPCS; chủ sửa danh mục và ngưỡng.
+- Job 7h (r_5a38f92287), 8h30/17h30 (r_6f6a9d50e9), YouTube 8h (r_bf104205d7) đã đổi sang app.
+
+**Cập nhật 2027-01-01:** bảng media đã chuyển hẳn vào app hồ sơ (mục Media). App tự kéo chi phí, mess, VPCS từ Meta 3 tiếng/lần và tự cắt khung đầu; Javis chỉ ghi SĐT (POS), map video-ad, ảnh Meta, post ID, lịch test. Các mô tả Sheet ở trên là lịch sử.
