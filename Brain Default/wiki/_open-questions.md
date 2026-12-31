@@ -76,3 +76,5 @@ Câu hỏi wiki chưa trả lời đủ. Format mỗi dòng:
 - [ ] (2026-12-30) [[Sửa bản ghi đã gửi: ghi bản mới, giữ lịch sử]]: mâu thuẫn với quan điểm mới - status: open
 
 - [ ] (2026-12-30) [[Hoa hồng bậc thang theo % đạt KPI]]: đề xuất bổ sung từ chat 2026-12-30 (dedup) - status: open
+
+- [ ] (2026-12-31) [[Tái khám trong hồ sơ khách]]: mâu thuẫn với quan điểm mới - status: open

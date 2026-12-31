@@ -97,3 +97,4 @@ Tên, nhóm, mặt hàng, liên hệ, SĐT, email, mã số thuế, địa chỉ
 
 - Đầu ca hoặc đầu n
 - [[Xác nhận hai bước cho nút duyệt trên Telegram]] - Nút duyệt gửi thật trên Telegram cần hai lần bấm để tránh bấm nhầm khi lướt [[co
+- [[Doanh thu theo tiền thực thu]] - Doanh thu và doanh số chỉ tính trên tiền khách đã trả, bill còn nợ không tính [[

@@ -1,0 +1,47 @@
+﻿Mã chấm công (PIN),Mã NV,Họ tên,Bộ phận
+1,MNV001,"Trần Hoài Nam",Quản lý
+4,MNV011,"Trần Hồng Nhung",Tele
+5,MNV012,"Bùi Diệu Linh",Tư vấn
+7,MNV014,"Nguyễn Phương Anh",CSKH
+13,MNV021,"Phạm Trần Văn",Bác sĩ
+16,MNV024,"Nguyễn Lợi Trinh",HCNS
+19,MNV027,"Phạm Hoài Thu",Điều dưỡng
+20,MNV028,"Đỗ Thị Linh Chi",Lễ tân
+25,MNV002,"Nguyễn Thị Hồng Ánh",Quản lý
+26,MNV003,"Phạm Thanh Thuỷ",Quản lý
+27,MNV004,"Nguyễn Văn Hoàng",Điều dưỡng
+30,MNV038,"Đỗ Xuân Quân",Điều dưỡng
+33,MNV041,"Mai Thị Kim Trang",Điều dưỡng
+39,TƯ VẤN 1,"Nguyễn Văn Lượng",Tư vấn
+59,MNV069,"Đinh Trọng Văn",Bác sĩ
+61,DN0018,"Nguyễn Thị Thanh Hải",Tele
+62,DN0113,"Bùi Thị Hoài Thu",Kế toán
+63,DN0119,"Trần Hoàng Duy",HCNS
+64,DN0129,"Hoàng Thị Ngọc Anh",Tele
+65,DN0122,"Nông Quỳnh Anh",Marketing
+66,DN0126,"Đinh Huy Hoàng",Marketing
+67,DN0135,"Nguyễn Vân Anh",Tele
+68,DN0145,"Hoàng Thị Hậu",Tele
+69,DN0147,"Nguyễn Thị Huệ",Tele
+70,DN0137,"Đào Thị Thơm",Tele
+71,DN0136,"Đoàn Thị Tâm",Tele
+72,DN0125,"Đặng Hà Linh",Marketing
+74,DN0151,"Bùi Thị Hải",Tele
+75,DN0155,"Trần Thị Thu Huyền",Tele
+83,DN0168,"Bùi Thị Dinh",HCNS
+84,DN0120,"Tôn Thị Hương",Khác
+85,DN0139,"Lê Văn Tuấn",Tư vấn
+86,DN0142,"Cao Thị Thanh",Tư vấn
+87,DN0141,"Đào Thu Hiền",Tư vấn
+88,DN0153,"Nguyễn Thị Hoa",Lễ tân
+89,DN0157,"Vũ Ngọc Diệu",Điều dưỡng
+90,DN0160,"Phan Thị Yến Trang",Lễ tân
+91,DN0164,"Vũ Như Quỳnh",Điều dưỡng
+92,DN0162,"Trần Thị Trung Kiên",Điều dưỡng
+93,BSPT001,"Phan Thị Thanh Hằng",Bác sĩ
+94,BSPT002,"Đặng Thị Hồng Ngọc",Bác sĩ
+95,BSPT003,"Đào Vân Anh",Bác sĩ
+96,TAM12405,"Trịnh Thị Hoa",Marketing
+97,NV097,"Bác sĩ Toàn",Bác sĩ
+98,NV098,"Bác sĩ Dũng",Bác sĩ
+99,NV099,"Nguyễn Thị Yến",HSCC

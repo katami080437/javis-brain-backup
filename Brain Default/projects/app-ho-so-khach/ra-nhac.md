@@ -1,5 +1,21 @@
 # Nhật ký rà nhắc thiếu hồ sơ
 
+## 2026-12-31 11:00
+
+Rà 7 dòng, duyệt 7, bỏ 0.
+
+**KH44229 - Lê Hữu (Đào Hiền dv + Trang le_tan, 30/12/2026)**
+- 4 mục duyệt: ảnh Phiếu thông tin KH, ảnh Sổ khám bệnh, ghi âm tư vấn, ảnh Đơn xin hoàn tiền
+- Kết luận: DUYỆT CẢ 4 - goc_id=155, bg_ky=0 entry, anh=0 cho record dv, so_am=0, coAmTg=false. Có bg_hoan ID 1 (le_tan Trang, da_hoan) nên Đơn xin hoàn tiền bắt buộc. Tất cả đều thiếu thật.
+
+**KH8723 - SỸ THỊ OANH (Linh Chi_LT le_tan, 30/12/2026)**
+- 2 mục duyệt: ảnh Đơn xin hoàn tiền, ảnh Giấy hẹn thanh toán
+- Kết luận: DUYỆT CẢ 2 - goc_id=156, bg_ky có phieu_ids 1&3 nhưng không có 6 và 7. bg_hoan ID 2 (da_hoan) nên Đơn xin hoàn tiền bắt buộc; con_no=1 trên dv phieu 188 nên Giấy hẹn thanh toán bắt buộc. 3 ảnh trong bảng anh của le_tan là ảnh tiếp nhận chuẩn (cả 5 khách Linh Chi có bill đều có đúng 3 ảnh), không phải ảnh biểu mẫu.
+
+**KH32058 - Nguyễn Thị Vui (Thanh dv, 30/12/2026)**
+- 1 mục duyệt: ảnh Sổ khám bệnh
+- Kết luận: DUYỆT - goc_id=166, bg_ky chỉ có phieu_id=1 (Phiếu thông tin KH), không có phieu_id=3. 1 ảnh trong bảng anh không phải biểu mẫu ký (giống pattern Đào Hiền có 2 anh riêng bên cạnh bg_ky). Thiếu thật.
+
 ## 2026-12-30 17:00
 
 Rà 1 dòng, duyệt 1, bỏ 0.

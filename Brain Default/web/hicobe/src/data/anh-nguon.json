@@ -1357,5 +1357,27 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 640
+  },
+  "collagen-da-mo-hoc-nhuom-he": {
+    "title": "File:Histology of collagen of skin - high magnification.jpg",
+    "tac_gia": "Mikael Häggström, M.D. Author info - Reusing images- Conflicts of interest: None Mikael Häggström, M.D.Consent note: Consent from the patient or patient's relatives is regarded as redundant, because of absence of identifiable features (List of HIPAA identifiers) in the media and case information (See also HIPAA case reports guidance).",
+    "giay_phep": "CC0",
+    "link_giay_phep": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Histology_of_collagen_of_skin_-_high_magnification.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": true,
+    "rong": 1200,
+    "cao": 1600
+  },
+  "bia-song-rf-tre-hoa-vung-kin": {
+    "title": "Doctors Hospital",
+    "tac_gia": "Oles kanebckuu",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/doctors-hospital-5YUFL6LC0E",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 720
   }
 }

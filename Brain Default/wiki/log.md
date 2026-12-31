@@ -331,3 +331,8 @@ Nhật ký thời gian (append-only). Mỗi entry: `## [YYYY-MM-DD] loại | ti�
 
 Đã tạo:
 - [[Xác nhận hai bước cho nút duyệt trên Telegram]]
+
+## [2026-12-31] ingest | tự học từ chat
+
+Đã tạo:
+- [[Doanh thu theo tiền thực thu]]

@@ -628,3 +628,23 @@
 - [Thông tư 13/2025 yêu cầu hồ sơ bệnh án điện tử, hạn 31/12/2026](facts/tt13-benh-an-dien-tu-han-31-12-2026.md) - Chủ nêu cơ sở khám chữa bệnh có điều trị ngoại trú phải có hồ sơ bệnh án điện tử theo TT 13/2025, chậm nhất 31/12/2026
 - [Đang so giá phần mềm phòng khám có liên thông](facts/so-gia-phan-mem-phong-kham-lien-thong.md) - Chủ đang so giá phần mềm phòng khám có liên thông, chưa có báo giá nào
 - [Công mổ bác sĩ trên bảng lương chưa có mức giá](facts/cong-mo-bac-si-chua-co-muc-gia.md) - Bảng lương bác sĩ đã đếm công mổ nhưng tiền 0đ, chờ chủ chọn mức giá theo loại ca
+- [Công nợ: một danh sách chung cho người liên quan](facts/cong-no-chung-cho-nguoi-lien-quan.md) - Nợ không tính doanh thu, nhưng ai liên quan đều thấy chung một danh sách để cùng theo dõi và nhắc khách
+- [Doanh thu và doanh số chỉ tính trên tiền đã thu](facts/chi-tinh-tien-da-thu-cho-doanh-thu-va-doanh-so.md) - Tư vấn, tele, điều dưỡng và hoa hồng đều tính theo tiền thực thu, bill nợ không tính
+- [Tái khám chỉ khi lần trước đã chốt dịch vụ vòng 1](facts/tai-kham-chi-khi-da-chot-dv-vong-1.md) - Khách fail, cọc hay hẹn lại quay lại là khách mới, không vào mục tái khám
+- [Kế toán cần ô tra cứu khách về tiền và dịch vụ](facts/ke-toan-can-tra-cuu-khach.md) - Kế toán xem tiền, dịch vụ, bác sĩ làm và bác sĩ khám, không cần phần tele, ghi âm hay hình ảnh
+- [Bác sĩ Dũng tính 500.000đ mỗi ngày có chấm công đến](facts/bac-si-dung-cong-den-500k.md) - Bác đi làm khoảng 2 ngày mỗi tuần không cố định, chỉ chấm công đến
+- [Công mổ bác sĩ có mức giá, HSCC gom về một người](facts/cong-mo-bac-si-co-muc-gia.md) - Mổ trĩ 2 triệu mỗi ca, HSCC 1 triệu mỗi ca, mọi ca HSCC tính cho Nguyễn Thị Yến
+- [Cuộc gọi tổng đài không nghe máy vẫn lưu trên CRM](facts/crm-cuoc-goi-0-giay-van-luu.md) - Tele bấm gọi qua tổng đài là CRM ghi lại, kể cả khách không nghe và 0 giây
+- [Ô Sử dụng máy RFA trong phiếu điều dưỡng dịch vụ trĩ](facts/tick-may-rfa-trong-phieu-dieu-duong.md) - Chỉ phiếu điều dưỡng có ô này, để bác sĩ biết ca nào dùng máy RFA
+- [Biên lai: 4 nội dung thu và cách tự lấy tiền](facts/bien-lai-noi-dung-thu-va-quy-tac-tien.md) - Biên lai lễ tân có 4 nội dung thu; Hoàn thành dịch vụ không gồm sản phẩm
+- [Biên lai in A5 ngang, không khung, không ngoặc](facts/bien-lai-khung-a5-ngang-khong-ngoac.md) - Chủ muốn biên lai A5 ngang, bỏ khung, tiêu đề không có ngoặc, in trực tiếp trong Telegram
+- [Lễ tân: nick Telegram và họ tên đầy đủ để in biên lai](facts/le-tan-nick-tele-ten-day-du.md) - Ghép nick Telegram lễ tân với họ tên đầy đủ, Trang chưa có
+- [Hai phòng khám in trên biên lai và địa chỉ](facts/hai-phong-kham-bien-lai.md) - Ngoại (Trĩ) và Phụ Sản (Cô bé), cùng địa chỉ 547 Vũ Tông Phan
+- [Tele chấm công bằng máy mặt, không dựa wifi hay IP](facts/tele-cham-cong-bang-may-mat-khong-wifi.md) - Chủ chọn 2 máy chấm mặt, một ở văn phòng tele, thay cho chấm wifi
+- [Máy chấm công gọi app bằng IP hoặc tên miền](facts/may-cham-cong-ket-noi-bang-ip.md) - Máy gọi được bằng IP 123.31.39.58 cổng 80, không chỉ tên miền
+- [Quản lý xem và tính lương, không chốt](facts/quan-ly-xem-tinh-luong-khong-chot.md) - Tài khoản quản lý xem bảng lương, lưu nháp; chốt vẫn là chủ hoặc HCNS
+- [Duyệt hoàn tiền phải có bill khách, giấy tờ và lý do](facts/duyet-hoan-tien-kem-bill-va-giay-to.md) - Tab Duyệt của quản lý hiện đủ bill khách đã chuyển, giấy tờ hoàn và lý do
+- [Mã chấm công số 1 trên máy là Trần Hoài Nam (admin)](facts/ma-cham-cong-id-1-la-hoai-nam.md) - ID 1 trên máy chấm công là admin Trần Hoài Nam, giữ nguyên
+- [Ba quản lý không đưa vào danh sách đăng ký người chấm công](facts/ba-quan-ly-khong-dang-ky-may-cham-cong.md) - ID 1, 25, 26 (quản lý) không nằm trong 43 người đăng ký máy
+- [Máy chấm 044540 đã gửi lượt chấm thử về app (31/12/2026)](facts/may-cham-cong-044540-gui-du-lieu-kieu-khac.md) - Máy AYUD15044540 đã nối app, gửi dữ liệu không theo kiểu ADMS chuẩn
+- [Chủ muốn nhận danh sách và file qua Telegram](facts/gui-danh-sach-qua-telegram-cho-chu.md) - Gửi file danh sách cho chủ qua Telegram, không chỉ dán trên chat

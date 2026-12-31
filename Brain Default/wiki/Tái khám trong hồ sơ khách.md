@@ -18,3 +18,10 @@ Trong app hồ sơ khách, nhãn Tái khám chỉ áp dụng từ 22/12/2026. C�
 Ví dụ chủ nêu: khách có BCCK ngày 21 (không phải bill cọc), sang ngày 22 có tin mới thì ngày 22 hiện nhãn Tái khám. [[conversations/2026-12-22]]
 
 Xem thêm [[Cách đếm khách đến và tỉ lệ chuyển đổi]] về cách đếm khách đến.
+
+
+## Mâu thuẫn
+- Quan điểm mới ([[conversations/2026-12-31]]): Chủ nói khách tái khám là khách đã chốt dịch vụ ở vòng 1 của lần trước [[conversations/2026-12-31]]. Khách fail, khách cọc và khách hẹn lại quay lại là khách mới [[conversations/2026-12-31]].
+
+Định nghĩa này khác định nghĩa ngày 22/12 (đã đến lần đầu trước ngày đang xét) [[conversations/2026-12-22]]. Cần chủ xác nhận định nghĩa nào áp dụng (cần xác minh).
+- Cần xác minh (append _open-questions).
