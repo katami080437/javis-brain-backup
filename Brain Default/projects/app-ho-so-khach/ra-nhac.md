@@ -1,5 +1,18 @@
 # Nhật ký rà nhắc thiếu hồ sơ
 
+## 2027-01-01 17:00
+
+Rà 6 dòng, duyệt 2, bỏ 4.
+
+**Duyệt (2 dòng):**
+- KH47325 dv Lượng TV-Trần: Phiếu thông tin KH, Sổ khám bệnh (2) - bg_ky trống, root 201 và 252 (2 khách kia của Lượng cùng ngày) đều có đủ pid:1,3,4,5,8 - xác nhận KHÔNG phải tích nhầm. Phiếu thông tin KH và Sổ khám bệnh là giấy tờ cơ bản (bat:1, không điều kiện khi), không phải hồ sơ thủ thuật, áp dụng cả khách fail.
+
+**Bỏ (4 dòng):**
+- KHTR2129 le_tan Linh Chi_ LT: Đơn xin hoàn tiền (1) - mã KHTR = CTV/Legacy, không nhắc theo quy tắc.
+- KH48280 dd Trang Mai: Hồ sơ bệnh án trước phẫu, Biên bản xác nhận sử dụng dịch vụ, Ảnh sau phẫu (3) - dv env_k "Không chốt", dd duy nhất là san_pham phiếu (không có phiếu thủ thuật riêng). Giấy tờ dd là hồ sơ thủ thuật, không chắc bệnh nhân có làm thủ thuật - KHÔNG duyệt.
+
+*Ghi chú: Lần 11:00 cùng ngày bỏ KH47325 nhầm vì áp logic ghi âm (so_am). Đã điều chỉnh tại lần 17:00.*
+
 ## 2027-01-01 11:00
 
 Rà 19 dòng, duyệt 13, bỏ 6.

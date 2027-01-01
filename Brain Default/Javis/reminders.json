@@ -397,7 +397,7 @@
       "id": "r_9512709a58",
       "text": "chạy script fb_clone_tri.py",
       "mode": "script",
-      "due_at": 1798802400.0,
+      "due_at": 1798845600.0,
       "chat_id": "web:61e4be667ed14f3bad67ab7dfc277bba",
       "repeat_min": 0,
       "cron": "20 6-22/2 * * *",
@@ -410,10 +410,10 @@
       "call": false,
       "created_by": "javis_schedule",
       "created_at": 1797324981.2889917,
-      "fired_at": 1798795219.2855492,
+      "fired_at": 1798816820.4668138,
       "result": "Clone Trĩ (script):\n- TRĨ 2: đã đăng xong toàn bộ hàng đợi.\n- TRĨ 2: còn 0 video, 0 bài ảnh.\n- TRĨ 3: đã đăng xong toàn bộ hàng đợi.\n- TRĨ 3: còn 0 video, 0 bài ảnh.\n",
       "error": "",
-      "last_slot": 1798795200.0
+      "last_slot": 1798816800.0
     },
     {
       "id": "r_e3f9bcc581",
@@ -441,7 +441,7 @@
       "id": "r_6f6a9d50e9",
       "text": "Đọc file /brains/Brain Default/bao-cao/media-sheet/QUY-TRINH-DANG-CLIP-TRI.md rồi làm ĐÚNG đủ 3 bước trong đó. Từ 01/01/2027 bảng media nằm trên APP HỒ SƠ (mục Media), đọc và ghi bằng `python3 \"/brains/Brain Default/bao-cao/media-sheet/media_app.py\"` (ds TRĨ / ghi file.json), KHÔNG dùng Google Sheet nữa. (1) đọc ads trên Meta và ghi lịch test vào trường ghi_chu, trạng thái vào trường trang_thai của tab TRĨ; (2) tự đăng clip Trĩ mới trong mục Media lên page, không cần chủ duyệt caption; clip dễ VPCS hoặc có hình lâm sàng VẪN đăng và test (ghi chú VPCS chỉ tham khảo, chủ chốt 27/12), không tự cắt, ghi chú lỗi chi tiết vào ghi_chu và đặt can_sua=true cho media sửa; (3) xếp lịch test cho clip vừa đăng và gửi lệnh. Meta Ads chỉ đọc, không bật, tắt, sửa. Lỗi nào báo rõ là lỗi, không đoán số, không bịa post ID. Báo cáo theo mục Báo cáo trong file.",
       "mode": "task",
-      "due_at": 1798799400.0,
+      "due_at": 1798853400.0,
       "chat_id": "web:1751b5ec4d7b4403aa0efb268a661e8e",
       "repeat_min": 0,
       "cron": "30 8,17 * * *",
@@ -454,11 +454,11 @@
       "call": false,
       "created_by": "javis_schedule",
       "created_at": 1797762719.6157303,
-      "fired_at": 1798767912.4633126,
-      "result": "Em đã đăng 2 clip mới (TKT058, TKT059) và ghi hết vào mục Media trên app, đã đọc lại thấy đã lưu. Không có bài nào bị Meta từ chối, các ad đều không có mã lỗi.\n\n**Anh cần quyết:**\n- **TCA014** (clip rò hậu môn, không phải trĩ, có cảnh que đầu dò đưa vào vùng mổ) em chưa đăng. Lượt 29/12 đã để chờ anh quyết có đăng lên page Trĩ không. Anh bảo đăng thì lượt sau em đăng.\n- **TCA039, TCA040, TCA041** vẫn đang \"Chờ chủ duyệt\" vì trùng nội dung với TCA002, TTK008, TCA022. Em không đăng.\n- **TKT033** vẫn có 2 camp ACTIVE trên Via 2026 3 (1,2tr và 840k/ngày), dù ghi chú ghi \"Đã test xong 25/12\". Em coi là anh tự set, không sửa ghi chú.\n\n**Clip mới đã đăng:**\n\n| Mã | Page | Tài khoản test | Bắt đầu | Kết thúc | Post ID |\n|---|---|---|---|---|---|\n| TKT058 | TRĨ 2 | Hoài Nam 09 | 04/01 00:00 | 06/01 00:00 | 1363645636830786_122133697683506051 |\n| TKT059 | Trĩ 1 | NHA | 04/01 00:00 | 06/01 00:00 | 891648370695417_122150447511088670 |\n\nLink bài: facebook.com/<post ID>. Cả hai đều có caption khớp, đã published, đã gắn nút nhắn tin. Hình sạch (bác sĩ nói chính diện, hình giải phẫu xám 2D), chỉ có icon phân trong phụ đề, em ghi tham khảo. Không trùng file hay nội dung với clip nào đã đăng.\n\n**Lệnh test cho anh lên camp:**\n- **TKT058:** lên tối 03/01, Hoài Nam 09, camp \"HN09 - TRĨ 2 - 04/01 - TEST TKT058\", ABO, nhóm \"TKT058 - 800k\", 800k/ngày, một ad dùng post 1363645636830786_122133697683506051.\n- **TKT059:** lên tối 03/01, NHA, camp \"NHA - TRĨ 1 - 04/01 - TEST TKT059\", ABO, nhóm \"TKT059 - 800k\", 800k/ngày, một ad dùng post 891648370695417_122150447511088670.\n- **Target cả hai:** 28-50 tuổi, thiết bị di động, đích Messenger, tối ưu Conversations. Tỉnh và vị trí copy từ nhóm test hôm nay của cùng tài khoản: Hoài Nam 09 theo camp TKT042, NHA theo camp TKT037.\n- **Link clip Drive:** TKT058 là drive.google.com/file/d/1ZgPeL-7Ft7rSddf024hOolm31ng2uUlU, TKT059 là drive.google.com/file/d/17KJAY79d5cwAYRI2NLlYSzyH2HVQgqxa.\n\n**Cập nhật ghi chú từ Meta (chỉ đọc):**\n- **Đang test từ 01/01, ACTIVE, 800k/ngày:** TKT037 (NHA), TCA038 (Via 2026 3), TKT042, TKT044, TFB045 (Hoài Nam 09).\n- **Đã test xong, adset đã tắt:** TCA019 (chi 2.673.082), TTK008 (2.716.282), TCA022 (2.662.150), cả ba trên Hoài Nam 09.",
+      "fired_at": 1798799506.5751305,
+      "result": "Em đã ghi xong 4 ghi chú lịch test, nhưng không có clip mới để đăng, nên Bước 2 và 3 bỏ qua.\n\n**Có 4 clip đang chờ anh quyết, em chưa đăng:**\n- **TCA014:** clip nói về rò hậu môn, không phải trĩ, và có cảnh que đầu dò đưa vào vùng mổ. Anh cho em biết có đăng lên page Trĩ không.\n- **TCA039, TTK040, TCA041:** trùng nội dung với bài đã đăng (TCA002, TTK008, TCA022), chỉ crop lại hoặc đổi ảnh. Em giữ nguyên trạng thái \"Chờ chủ duyệt\" như lượt trước và không kiểm tra lại file Drive.\n\n**Meta (chỉ đọc, em không tắt gì):** 3 ad vẫn ACTIVE dù đã quá mốc kết thúc, anh cần tắt tay:\n- **TKT046** (Via 2026 3): quá mốc 00:00 31/12, đã chi 3.342.958, adset chạy 960k/ngày.\n- **TCA002** (NHA): quá mốc 00:00 31/12, đã chi 2.948.045.\n- **TCA043** (NHA): quá mốc 00:00 28/12, đã chi 6.424.530, adset 770k/ngày.\n\n**TKT033:** trước đây ghi \"Đã test xong 25/12\", nhưng Meta vẫn thấy ad ACTIVE. Camp 20/12 chạy 1,2tr/ngày, đã chi 14.120.238. Camp 24/12 chạy 840k/ngày, đã chi 6.945.116. Một ad trên Via 2026 10 chạy 200k/ngày. Em sửa ghi chú thành \"Đang test từ 20/12\" kèm các số này.\n\n**Kế hoạch chưa có camp:** TKT047 (Via 2026 3) và TKT048 (NHA) được xếp 31/12-01/01 nhưng Meta chưa có ad nào, em giữ nguyên \"Kế hoạch test\". Các kế hoạch cũ trên Via 8 và Via 9 (TCA011, TCA020, TKT025, TFB031) thì 2 tài khoản này đã bị vô hiệu hoá, nên không chạy được.\n\nScript `lich_test_tri.py` không đọc Hoài Nam 09 (không nằm trong danh sách tài khoản của script), nên em không kiểm lại ad của tài khoản này. Các ghi chú Hoài Nam 09 hiện có lấy từ lượt trước.",
       "error": "",
       "origin_chat": "web:1751b5ec4d7b4403aa0efb268a661e8e",
-      "last_slot": 1798767000.0
+      "last_slot": 1798799400.0
     },
     {
       "id": "r_e261191ae0",
@@ -509,7 +509,7 @@
       "id": "r_db87c26fad",
       "text": "Đẩy danh sách khách (mã KH + tên) và tiền kế toán lên app hồ sơ https://hs.byetri.vn để app tự ghép tin/ảnh nhóm Telegram vào đúng khách. BẢO MẬT: tuyệt đối không in, không ghi ra báo cáo tên khách, SĐT hay nội dung dòng nào; chỉ báo SỐ ĐẾM.\n\nBước 1. Đọc bằng Google Sheets connector (mcp__claude_ai_Google_Sheets__get_values). Chỉ lấy dòng có ngày trong 10 ngày gần nhất tính tới hôm nay (giờ Việt Nam), năm theo tháng của tab:\n- 3 bảng team, tab tháng hiện tại (tên tab dạng 'Tháng 12'; nếu hôm nay là ngày 1-10 thì đọc thêm tab tháng trước), range 'Tháng N'!B2:F2500. Cột B = ngày (d/m), D = mã KH, F = tên khách. Spreadsheet: 14lA5Xj7OOLlQ1SuZrYtbJb_EqWu_wYPz0G3-EYubvcc, 1fTAp5995SrJLHLSw3MMXH7UJCj50H2dFx2cBXb41yYg, 1IAKgQ3HcEM3zjam2RQTfm76sVlxzL58eflbDVEZ7Eag. Bỏ dòng thiếu mã hoặc tên. Mỗi dòng -> {\"ma_kh\":..., \"ngay\":\"YYYY-MM-DD\", \"ten\":...}.\n- Sheet KẾ TOÁN 1tmRBbVZbaEoWQeJbJQs0JQB9nT-m66WRIP9UXPHpa3Y, range Tong_hop!A3:L3000 (tháng hiện tại, 3 team). Cột: A Team, B Ngày hẹn, C Giờ hẹn, D Mã KH, E Tên KH, F Dịch vụ, G TELE, H Trạng thái, I Cọc, J Doanh thu, K XN + GĐVC. Bỏ dòng thiếu mã KH hoặc ngày. Mỗi dòng -> {\"ma_kh\",\"ngay_hen\":\"YYYY-MM-DD\",\"gio\",\"ten\",\"dich_vu\",\"tele\",\"trang_thai\",\"coc\",\"doanh_thu\",\"xn_gdvc\"} (giữ nguyên chuỗi số tiền như trên sheet).\n\nBước 2. Ghi một file JSON {\"ten_ma\":[...],\"tien\":[...]} vào /tmp/hs-day.json (quyền 600) rồi chạy:\nnode \"/brains/Brain Default/projects/app-ho-so-khach/app/scripts/day-lich.mjs\" /tmp/hs-day.json\nScript tự đẩy lên app, tự xoá file và chỉ in số đếm. Không gọi API app bằng cách khác, không đọc token ra màn hình.\n\nBước 3. Báo lại ngắn bằng tiếng Việt, xưng em gọi anh, không dùng ký tự gạch dài: số dòng tên-mã đã đẩy (thêm mới bao nhiêu), số dòng tiền (mới / sửa / giữ / ghép thêm / lỗi). Nếu Google Sheets báo lỗi quyền hoặc script lỗi (HTTP khác 200, loi_chay) thì nêu đúng lỗi đó.",
       "mode": "task",
-      "due_at": 1798812000.0,
+      "due_at": 1798866000.0,
       "chat_id": "web:b543ed5485cd42008d11c9cdb0bcdb13",
       "repeat_min": 0,
       "cron": "0 12,21 * * *",
@@ -522,17 +522,17 @@
       "call": false,
       "created_by": "javis_schedule",
       "created_at": 1797905617.9534118,
-      "fired_at": 1798779709.57683,
-      "result": "Em đã đẩy xong lên app hồ sơ, không có lỗi.\n\n- **Tên và mã KH:** đẩy 86 dòng, HTTP 200. Thêm mới 0 dòng, vì app đã có đủ từ lần đẩy trước. Tên hiển thị được cập nhật cho 84 mã.\n- **Tiền kế toán:** đẩy 86 dòng. Mới 0, sửa 3, giữ nguyên 83, ghép thêm 0, lỗi 0.\n\nLưu ý là bảng 3 team chưa có tab \"Tháng 1\", nên em chỉ đọc tab \"Tháng 12\". Lấy các dòng từ 22/12 đến 31/12, chưa có dòng nào của ngày 1/1. Bảng team thứ 3 trống ở tab Tháng 12. Sheet kế toán Tong_hop em cũng lọc cùng khoảng ngày đó.\n\nFile tạm đã được xoá, báo cáo này không ghi tên khách hay SĐT.",
+      "fired_at": 1798812080.6208465,
+      "result": "Anh ơi, em đã đẩy xong lên app hồ sơ, không có lỗi.\n\n- **Nguồn đọc:** 10 ngày gần nhất, từ 23/12/2026 đến 01/01/2027. Các bảng team chưa có tab \"Tháng 1\" nên em đọc tab \"Tháng 12\". Trong 3 bảng team chỉ có 74 dòng thuộc khoảng này, tất cả từ bảng Trĩ, vì bảng team Dung chỉ có dòng đến 22/12 và bảng thứ ba đang trống.\n- **Tên và mã KH:** đẩy 74 dòng, thêm mới 0 (app đã có sẵn cả 74). Tên hiển thị cập nhật cho 72 mã, bỏ 0.\n- **Tiền kế toán:** đẩy 74 dòng từ Tong_hop, gồm mới 0, sửa 0, giữ nguyên 74, ghép thêm 0, lỗi 0. Số liệu chưa đổi so với lần đẩy trước.\n\nScript trả HTTP 200 và file tạm đã bị xoá. Em không in tên khách hay SĐT ra báo cáo.",
       "error": "",
       "origin_chat": "web:b543ed5485cd42008d11c9cdb0bcdb13",
-      "last_slot": 1798779600.0
+      "last_slot": 1798812000.0
     },
     {
       "id": "r_f8aa1ba33d",
       "text": "Bối cảnh: app hồ sơ khách (Hostinger, chạy lệnh root bằng `timeout 100 python3 /data/home/hoso-cai/r.py <<'EOF' ... EOF`). LUẬT CỦA CHỦ (28/12): bot KHÔNG được tự gửi nhắc thiếu hồ sơ khi Javis chưa rà kỹ. Code đã chặn: chỉ dòng được DUYỆT (key bg_nhac_ok) mới được nhắc. Chủ KHÔNG muốn nhận báo cáo danh sách (chủ không rà được), chỉ cần Javis check đúng. Việc sửa tin nhắc cũ khi nhân sự bổ sung tự chạy, không cần duyệt.\n\nViệc cần làm:\n1. Xem trước: `echo '{\"xem_nhac\":1}' > /opt/hoso/data/bao-tam.json; chown hoso:hoso /opt/hoso/data/bao-tam.json; systemctl kill -s USR2 hoso; sleep 4; cat /opt/hoso/data/xem-nhac.json` (mỗi dòng: k, duyet, bac, vai, nguoi, ma, ten, ngay, muc). Dòng đã duyet=true và còn hạn thì bỏ qua.\n2. Với TỪNG dòng chưa duyệt, kiểm dữ liệu thật có đúng là thiếu không: phiếu bàn giao của khách (bảng bg_phieu theo ma_tra/ngày, cả phiếu con và vòng 2), tệp đã gửi (giay_to_cho, anh_cho, records, anh). Đọc nội dung bằng `node /root/doc-may.cjs <bang> <cot> <rowid>` (mở được mọi gói). Luật: tái khám chỉ cần ảnh tái khám (không cần ảnh trước sau); khách fail không làm thủ thuật thì không cần hồ sơ thủ thuật; nhóm CTV/Legacy (mã TR/KHTR) không nhắc; tệp có thể bị tích nhầm sang khách khác cùng ngày (vd tư vấn Lượng từng tích nhầm Lan Phương / Dương Thị Tính) thì coi là đã gửi, không nhắc.\n3. DUYỆT chỉ dòng chắc chắn thiếu thật: `echo '{\"duyet_nhac\":[\"<k1>\",\"<k2>\"]}' > /opt/hoso/data/bao-tam.json; chown hoso:hoso /opt/hoso/data/bao-tam.json; systemctl kill -s USR2 hoso` rồi kiểm `journalctl -u hoso --since \"-1min\" -o cat | grep \"duyệt nhắc\"`. Không chắc thì KHÔNG duyệt. Lỗi code rõ ràng gây nhắc nhầm thì sửa /brains/Brain Default/projects/app-ho-so-khach/app/server.mjs, chạy npm test (timeout 450), deploy cả Bizfly (rb.py) và Hostinger (r.py).\n4. Ghi nhật ký ngắn vào /brains/Brain Default/projects/app-ho-so-khach/ra-nhac.md (ngày giờ, số dòng duyệt/bỏ, lý do bỏ). Kết quả trả về chỉ MỘT dòng ngắn (vd \"Đã rà 7 dòng, duyệt 5, bỏ 2\"), trừ khi phải sửa code hoặc gặp lỗi thì nói rõ.\nKhông tự gửi tin Telegram. Không in SĐT, token, nội dung /etc/hoso.env.",
       "mode": "task",
-      "due_at": 1798797600.0,
+      "due_at": 1798862400.0,
       "chat_id": "web:b543ed5485cd42008d11c9cdb0bcdb13",
       "repeat_min": 0,
       "cron": "0 11,17 * * *",
@@ -545,17 +545,17 @@
       "call": false,
       "created_by": "javis_schedule",
       "created_at": 1798475202.5966663,
-      "fired_at": 1798776937.9243393,
-      "result": "Đã rà 19 dòng, duyệt 13, bỏ 6.",
+      "fired_at": 1798798289.489559,
+      "result": "Đã rà 6 dòng, duyệt 2, bỏ 4.\n\n- **Duyệt KH47325** (LÒ VĂN PHÍCH): Phiếu thông tin KH + Sổ khám bệnh - bg_ky trống, 2 khách kia của Lượng cùng ngày đều có đủ giấy tờ riêng (không phải tích nhầm). Giấy tờ cơ bản cho mọi lượt khám, áp dụng cả khách fail.\n- **Bỏ KHTR2129**: mã CTV/Legacy, không nhắc.\n- **Bỏ KH48280** (3 item dd): dv \"Không chốt\", phiếu dd duy nhất là san_pham (không có phiếu thủ thuật), không chắc có làm thủ thuật - không duyệt.\n\nLần 11:00 hôm nay bỏ nhầm KH47325 do áp logic ghi âm vào giấy tờ ký - đã sửa.",
       "error": "",
       "origin_chat": "web:b543ed5485cd42008d11c9cdb0bcdb13",
-      "last_slot": 1798776000.0
+      "last_slot": 1798797600.0
     },
     {
       "id": "r_1ab8cea87a",
       "text": "Theo dõi web, app, bot Telegram, ổ đĩa và sao lưu của máy chủ app hồ sơ Bizfly; chỉ báo khi lỗi 2 lần liên tiếp hoặc hồi phục.",
       "mode": "script",
-      "due_at": 1798797000.0,
+      "due_at": 1798818600.0,
       "chat_id": "web:b543ed5485cd42008d11c9cdb0bcdb13",
       "repeat_min": 0,
       "cron": "*/5 * * * *",
@@ -568,12 +568,12 @@
       "call": false,
       "created_by": "javis_schedule",
       "created_at": 1798479774.2775152,
-      "fired_at": 1798796722.2676222,
+      "fired_at": 1798818323.3719413,
       "result": "[SILENT]\n",
       "error": "",
       "origin_chat": "web:b543ed5485cd42008d11c9cdb0bcdb13",
-      "last_slot": 1798796700.0
+      "last_slot": 1798818300.0
     }
   ],
-  "updated": 1798796722.2687426
+  "updated": 1798818323.3727453
 }
