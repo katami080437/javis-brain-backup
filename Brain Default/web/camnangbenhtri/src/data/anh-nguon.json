@@ -1315,5 +1315,16 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 640
+  },
+  "bia-tao-bon-keo-dai-cach-xu-ly-de-khong-thanh-tri": {
+    "title": "Fruit Papaya",
+    "tac_gia": "Joe deSousa",
+    "giay_phep": "CC0",
+    "link_giay_phep": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "trang_commons": "https://stocksnap.io/photo/fruit-papaya-3SWC1TTVYS",
+    "nguon_ten": "stocksnap",
+    "lam_sang": false,
+    "rong": 960,
+    "cao": 652
   }
 }

@@ -1379,5 +1379,49 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 720
+  },
+  "rectocele-so-do-vach-truc-trang-am-dao": {
+    "title": "File:Rectocele Diagram.png",
+    "tac_gia": "BruceBlaus",
+    "giay_phep": "CC BY-SA 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Rectocele_Diagram.png",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 1200
+  },
+  "chau-nu-mat-cat-giua-gray": {
+    "title": "File:WeiblichesBeckenMedian.gif",
+    "tac_gia": "Henry Vandyke Carter",
+    "giay_phep": "Public domain",
+    "link_giay_phep": "",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:WeiblichesBeckenMedian.gif",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 600,
+    "cao": 600
+  },
+  "phong-mo-phau-thuat": {
+    "title": "File:Laparoscopic operating theatre.jpg",
+    "tac_gia": "Dr.jayesh amin",
+    "giay_phep": "CC BY-SA 3.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/3.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Laparoscopic_operating_theatre.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 800
+  },
+  "dung-cu-phau-thuat-tren-khan-xanh": {
+    "title": "File:Surgical instrument arranged in a theatre.jpg",
+    "tac_gia": "Ibrahim Achiri",
+    "giay_phep": "CC BY-SA 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Surgical_instrument_arranged_in_a_theatre.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 1600
   }
 }

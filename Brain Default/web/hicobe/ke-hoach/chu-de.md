@@ -68,7 +68,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, CDC
 - [x] Tạo hình môi bé: ai nên làm, quy trình và rủi ro
 - [x] Laser trẻ hoá âm đạo: hiệu quả thật đến đâu, cảnh báo của FDA -> laser-tre-hoa-am-dao-hieu-qua-va-canh-bao-fda
 - [x] Sóng RF trẻ hoá vùng kín: cơ chế và giới hạn bằng chứng -> song-rf-tre-hoa-vung-kin-co-che-va-gioi-han-bang-chung
-- [ ] Thu hẹp âm đạo bằng phẫu thuật: chỉ định, hồi phục, biến chứng
+- [x] Thu hẹp âm đạo bằng phẫu thuật: chỉ định, hồi phục, biến chứng -> thu-hep-am-dao-bang-phau-thuat-chi-dinh-hoi-phuc-bien-chung
 - [ ] Bài tập Kegel đúng cách: hướng dẫn từng bước
 - [ ] Vật lý trị liệu sàn chậu cho phụ nữ sau sinh
 - [ ] Khô âm đạo tuổi tiền mãn kinh: các lựa chọn điều trị

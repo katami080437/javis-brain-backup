@@ -63,7 +63,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, NID
 - [x] Bị trĩ có nên chạy bộ, đạp xe, tập gym -> bi-tri-co-nen-chay-bo-dap-xe-tap-gym
 - [x] Ngồi nhiều có gây trĩ không: mẹo cho dân văn phòng -> ngoi-nhieu-co-gay-tri-khong
 - [x] Vệ sinh hậu môn đúng cách khi bị trĩ -> ve-sinh-hau-mon-khi-bi-tri
-- [ ] Táo bón kéo dài: cách xử lý để không thành trĩ
+- [x] Táo bón kéo dài: cách xử lý để không thành trĩ -> tao-bon-keo-dai-cach-xu-ly-de-khong-thanh-tri
 
 ## Phụ nữ, mang thai và sau sinh (phu-nu-mang-thai)
 - [ ] Vì sao bà bầu dễ bị trĩ
