@@ -1,5 +1,23 @@
 # Nhật ký rà nhắc thiếu hồ sơ
 
+## 2027-01-01 11:00
+
+Rà 19 dòng, duyệt 13, bỏ 6.
+
+**Duyệt (13 dòng):**
+- KH39432 dd Nguyễn Hoàng: Hồ sơ bệnh án, Biên bản, Ảnh sau phẫu (3) - tien_dv=27tr, làm phẫu thật
+- KH48080 dd Trang Mai: Hồ sơ bệnh án, Biên bản, Ảnh sau phẫu (3) - tien_dv=22tr
+- KH48231 dv Thanh: Phiếu thông tin KH, Sổ khám bệnh, ghi âm tư vấn (3) - chốt, so_am=0, bg_ky trống
+- KH48213 le_tan Linh Chi LT: Giấy hẹn thanh toán (1) - con_no=1 (còn nợ 40tr/50tr)
+- KH41445 le_tan Hoa LT: Giấy hẹn thanh toán (1) - con_no=1 (còn nợ 18.2tr)
+- KH47387 le_tan Hoa LT: Đơn xin hoàn tiền (1) - bg_hoan=1
+- KH47172 dv Thanh: ghi âm tư vấn vòng 1 (1) - so_am=0, vòng 2 đã có (so_am=1), coAmTg=0
+
+**Bỏ (6 dòng):**
+- KH48280 dd Trang Mai: Hồ sơ bệnh án, Biên bản, Ảnh sau phẫu (3) - tien_dv=0, chỉ phí khám, không làm phẫu
+- KH47325 dv Lượng TV-Trần: Phiếu thông tin KH, Sổ khám bệnh (2) - Lượng có 3 khách cùng ngày (so_am=1 cả 3), bg_ky=[] không xác định được tích ở đâu, nguy cơ nhầm theo luật
+- KHTR2129 le_tan Linh Chi LT: Đơn xin hoàn tiền (1) - nhóm CTV/Legacy, không nhắc
+
 ## 2026-12-31 17:00
 
 Rà 1 dòng, duyệt 1, bỏ 0.

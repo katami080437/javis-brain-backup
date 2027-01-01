@@ -69,7 +69,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, CDC
 - [x] Laser trẻ hoá âm đạo: hiệu quả thật đến đâu, cảnh báo của FDA -> laser-tre-hoa-am-dao-hieu-qua-va-canh-bao-fda
 - [x] Sóng RF trẻ hoá vùng kín: cơ chế và giới hạn bằng chứng -> song-rf-tre-hoa-vung-kin-co-che-va-gioi-han-bang-chung
 - [x] Thu hẹp âm đạo bằng phẫu thuật: chỉ định, hồi phục, biến chứng -> thu-hep-am-dao-bang-phau-thuat-chi-dinh-hoi-phuc-bien-chung
-- [ ] Bài tập Kegel đúng cách: hướng dẫn từng bước
+- [x] Bài tập Kegel đúng cách: hướng dẫn từng bước -> bai-tap-kegel-dung-cach-huong-dan-tung-buoc
 - [ ] Vật lý trị liệu sàn chậu cho phụ nữ sau sinh
 - [ ] Khô âm đạo tuổi tiền mãn kinh: các lựa chọn điều trị
 - [ ] Hội chứng niệu dục thời kỳ mãn kinh (GSM)

@@ -659,3 +659,7 @@
 - [Kho ứng và kho mini trình bày chung một khung trong một tab](facts/kho-ung-va-mini-cung-khung-mot-tab.md) - Kho mini nằm trong tab Ứng đồ; bốn kho cùng khung Đã ứng, Đã dùng, Còn phải trả
 - [Hoàn luôn: tích ngay trên form, kèm tài khoản nhận hoàn](facts/hoan-luon-tick-kem-tk-nhan-hoan.md) - Lễ tân tích Hoàn luôn cạnh ngày hoàn; chuyển khoản phải có TK và QR để quản lý nhận ngay
 - [Chủ muốn app gọn: menu xổ xuống ghim mục hay dùng, trang dài chia tab](facts/chu-muon-app-gon-tab-va-menu-ghim.md) - Menu chữ to, mục hay dùng ghim lên đầu; trang Bàn giao và Nhân sự chia tab và nhóm theo bộ phận
+- [Tin bot nhắn riêng nhân viên tự xoá sau 47 giờ](facts/bot-nhan-rieng-nhan-vien-tu-xoa-47-gio.md) - Chủ chọn tự xoá tin riêng sau 47 giờ, áp dụng từ 01/01/2027
+- [Kích nhân viên nghỉ khỏi nhóm nhưng giữ nguyên tin đã gửi](facts/kich-nhan-vien-nghi-giu-nguyen-tin-nhom.md) - Chủ chọn giữ tin của người nghỉ trong nhóm, không xoá sạch
+- [App media đọc Drive bằng tài khoản dịch vụ, chỉ đọc](facts/media-drive-tai-khoan-dich-vu-chi-doc.md) - Nối Drive bằng khoá tài khoản dịch vụ media-app, chỉ xem thư mục được chia sẻ
+- [Email tuyển dụng tự động gửi từ Gmail công ty](facts/tuyen-dung-email-tu-dong-gmail-cong-ty.md) - Chủ đồng ý để app gửi lịch phỏng vấn, thư mời và nhắc đi làm qua Gmail công ty

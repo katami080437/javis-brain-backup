@@ -1326,5 +1326,27 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 652
+  },
+  "bia-vi-sao-ba-bau": {
+    "title": "File:Standing pregnant woman with her mobilphone.jpg",
+    "tac_gia": "Peter van der Sluijs",
+    "giay_phep": "CC BY-SA 3.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/3.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Standing_pregnant_woman_with_her_mobilphone.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 983
+  },
+  "me-bau-xem-dien-thoai-cho-kham": {
+    "title": "File:Pregnant woman in Vietnam 2.jpg",
+    "tac_gia": "Mickey Đại Phát",
+    "giay_phep": "CC BY-SA 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Pregnant_woman_in_Vietnam_2.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 1733
   }
 }

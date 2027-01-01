@@ -66,7 +66,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, NID
 - [x] Táo bón kéo dài: cách xử lý để không thành trĩ -> tao-bon-keo-dai-cach-xu-ly-de-khong-thanh-tri
 
 ## Phụ nữ, mang thai và sau sinh (phu-nu-mang-thai)
-- [ ] Vì sao bà bầu dễ bị trĩ
+- [x] Vì sao bà bầu dễ bị trĩ -> vi-sao-ba-bau-de-bi-tri
 - [ ] Bị trĩ khi mang thai: chăm sóc an toàn
 - [ ] Trĩ sau sinh: bao lâu thì đỡ
 - [ ] Bị trĩ có sinh thường được không
