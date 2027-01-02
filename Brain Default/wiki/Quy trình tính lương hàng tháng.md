@@ -47,3 +47,8 @@ Lấy từ tab Khen thưởng - Kỷ luật trong app [[conversations/2026-12-26
 ## Mâu thuẫn
 Thử việc: trang Quy trình tính lương hàng tháng ghi hoàn 3 công = 85% lương cứng [[conversations/2026-12-26]]. Bảng Cơ chế ghi thử việc 1-2 tháng nhận 85% lương, chưa rõ áp cho lương cứng hay cả phụ cấp (cần xác minh) [[Cơ chế lương (Google
 - Cần xác minh (append _open-questions).
+
+
+## Mâu thuẫn
+- Quan điểm mới ([[conversations/2027-01-02]]): Trang này ghi lương đóng BH mặc định 5.350.000 đ khi hồ sơ chưa có lương BH [[Ảnh chụp Cài đặt lương trong app (02/01/2027)]]. Ảnh cài đặt cho thấy ô này vẫn là 5.350.000 đ, tỉ lệ BH người lao động 10,5% [[Ảnh chụp Cài đặt lương trong app (02/01/2027)]]. Nhưng chủ chốt 02/01/2027 rằng lương cơ bản là lương đóng BH tối thiểu 5,7 triệu [[noi-quy-giam-kpi-300k-tren-luong-bh]]. Hai mức chưa khớp; chưa rõ chủ có đổi ô mặc định sang 5,7 triệu không (cần xác minh).
+- Cần xác minh (append _open-questions).

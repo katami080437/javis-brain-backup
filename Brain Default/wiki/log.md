@@ -346,3 +346,8 @@ Nhật ký thời gian (append-only). Mỗi entry: `## [YYYY-MM-DD] loại | ti�
 
 Đã tạo:
 - [[Hồ sơ kỷ luật theo từng nhân sự]]
+
+## [2027-01-02] ingest | tự học từ chat
+
+Đã tạo:
+- [[Chấm có mặt bằng wifi đăng nhập theo tài khoản]]

@@ -1,5 +1,13 @@
 # Nhật ký rà nhắc thiếu hồ sơ
 
+## 2027-01-02 17:00
+
+Rà 2 dòng, duyệt 2, bỏ 0.
+
+**Duyệt (2 dòng):**
+- KH33534 (NGUYỄN THỊ THUỶ) dd Trang Mai: phiếu tái khám - khách CSKH hẹn tái khám, lễ tân đã nhận >2 tiếng, điều dưỡng chưa gửi phiếu dd mục tai_kham. Server xác nhận thiếu thật. Phiếu trong hệ thống, không phải tệp - không thể tích nhầm.
+- KH22472 (HOÀNG THỊ HIỀN) dd Trang Mai: phiếu tái khám - cùng lý do trên.
+
 ## 2027-01-02 11:00
 
 Rà 1 dòng, duyệt 0, bỏ 1.

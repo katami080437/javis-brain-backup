@@ -684,3 +684,8 @@
 - [Bật báo lệch tên máy chấm công qua Telegram](facts/bat-bao-lech-ten-may-cham-cong.md) - Từ 02/01/2027 bot Telegram báo khi tên trên máy chấm công khác tên của ID đó trong app.
 - [Bản in biên bản: không ghi nội dung vi phạm, có số BB, không có link đầu chân trang](facts/ban-in-bien-ban-khong-noi-dung-co-ma.md) - Bản in biên bản cho nhân sự ký bỏ nội dung vi phạm, có số BB-năm-số thứ tự, và không in đường link ở đầu hay chân trang.
 - [Canh chấm công bằng wifi, không ép bật GPS](facts/cham-cong-canh-bang-wifi-khong-ep-gps.md) - Chủ chọn canh rời chỗ làm bằng wifi văn phòng, không bắt nhân sự bật vị trí vì riêng tư
+- [Nội quy: giảm 300k mỗi lần, chỉ trừ vào phần thưởng trên lương đóng BH](facts/noi-quy-giam-kpi-300k-tren-luong-bh.md) - Chủ chốt 02/01/2027: 300k mỗi lần; lương cơ bản là lương đóng BH tối thiểu 5,7tr, phần còn lại là thưởng
+- [Kho trả bớt món ứng nhầm cho điều dưỡng mà không đóng cả lượt ứng](facts/ung-dieu-duong-tra-bot-ung-nham.md) - Nút Trả bớt (ứng nhầm/thừa) ở Kho > Ứng đồ và kho mini > Ứng điều dưỡng, từ 02/01/2027
+- [Nhân viên đăng nhập wifi nhân viên một lần, máy đó bị chặn trên wifi khách](facts/wifi-nhan-vien-dang-nhap-mot-lan-chan-wifi-khach.md) - Chủ chọn: đăng nhập một lần rồi máy nhớ; máy đã vào wifi nhân viên thì chặn trên wifi khách
+- [BS Dũng: lương cứng 15tr cộng 500k mỗi công đến](facts/bac-si-dung-luong-co-dinh-15tr-cong-den-500k.md) - Chủ xác nhận 02/01/2027: lương cứng cố định 15 triệu, cộng 500.000đ cho mỗi công chấm đến.
+- [Lỗi bàn giao của từng người: nhắn riêng, không báo nhóm](facts/nhac-loi-ban-giao-rieng-tung-nguoi-khong-nhom.md) - Khi báo lỗi cụ thể của một người trong bàn giao, chủ muốn bot nhắn riêng, không đăng nhóm.

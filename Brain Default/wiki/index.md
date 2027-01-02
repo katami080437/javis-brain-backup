@@ -100,3 +100,4 @@ Tên, nhóm, mặt hàng, liên hệ, SĐT, email, mã số thuế, địa chỉ
 - [[Doanh thu theo tiền thực thu]] - Doanh thu và doanh số chỉ tính trên tiền khách đã trả, bill còn nợ không tính [[
 - [[Biên bản nhắc nhở nội bộ qua bot]] - Quy trình chủ đã chốt để xử lý vi phạm nội quy của nhân sự [[conversations/2027
 - [[Hồ sơ kỷ luật theo từng nhân sự]] - Mỗi lần kỷ luật được lưu trong hồ sơ của đúng nhân sự đó để không phải tìm lại [
+- [[Chấm có mặt bằng wifi đăng nhập theo tài khoản]] - - Khách sạn cho dùng wifi sau khi xác nhận số phòng qua trang đăng nhập (captive
