@@ -71,7 +71,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, CDC
 - [x] Thu hẹp âm đạo bằng phẫu thuật: chỉ định, hồi phục, biến chứng -> thu-hep-am-dao-bang-phau-thuat-chi-dinh-hoi-phuc-bien-chung
 - [x] Bài tập Kegel đúng cách: hướng dẫn từng bước -> bai-tap-kegel-dung-cach-huong-dan-tung-buoc
 - [x] Vật lý trị liệu sàn chậu cho phụ nữ sau sinh -> vat-ly-tri-lieu-san-chau-cho-phu-nu-sau-sinh
-- [ ] Khô âm đạo tuổi tiền mãn kinh: các lựa chọn điều trị
+- [x] Khô âm đạo tuổi tiền mãn kinh: các lựa chọn điều trị -> kho-am-dao-tuoi-tien-man-kinh-cac-lua-chon-dieu-tri
 - [ ] Hội chứng niệu dục thời kỳ mãn kinh (GSM)
 - [ ] Môi lớn chảy xệ, thâm: nguyên nhân và lựa chọn
 - [ ] Tiêm PRP và chất làm đầy vùng kín: cần biết gì

@@ -98,3 +98,5 @@ Tên, nhóm, mặt hàng, liên hệ, SĐT, email, mã số thuế, địa chỉ
 - Đầu ca hoặc đầu n
 - [[Xác nhận hai bước cho nút duyệt trên Telegram]] - Nút duyệt gửi thật trên Telegram cần hai lần bấm để tránh bấm nhầm khi lướt [[co
 - [[Doanh thu theo tiền thực thu]] - Doanh thu và doanh số chỉ tính trên tiền khách đã trả, bill còn nợ không tính [[
+- [[Biên bản nhắc nhở nội bộ qua bot]] - Quy trình chủ đã chốt để xử lý vi phạm nội quy của nhân sự [[conversations/2027
+- [[Hồ sơ kỷ luật theo từng nhân sự]] - Mỗi lần kỷ luật được lưu trong hồ sơ của đúng nhân sự đó để không phải tìm lại [

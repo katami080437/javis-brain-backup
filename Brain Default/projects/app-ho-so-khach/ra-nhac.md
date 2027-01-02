@@ -1,5 +1,12 @@
 # Nhật ký rà nhắc thiếu hồ sơ
 
+## 2027-01-02 11:00
+
+Rà 1 dòng, duyệt 0, bỏ 1.
+
+**Bỏ (1 dòng):**
+- KH40251 (NGUYỄN THỊ LIÊM) dd Trang Mai: phiếu tái khám (kèm ảnh tái khám) - KHÔNG duyệt vì phiếu 299 (buoc='dd', muc='tai_kham', cha_id=291) đã tồn tại từ 10:17, có 5 ảnh đính kèm (anh record_id=4545). "Thử nhắc thiếu" trả về [] xác nhận app không còn thấy thiếu. Đây là false positive do xem-nhac.json cũ chưa được cập nhật lúc job bắt đầu chạy.
+
 ## 2027-01-01 17:00
 
 Rà 6 dòng, duyệt 2, bỏ 4.

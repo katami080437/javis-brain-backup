@@ -68,7 +68,7 @@ Mỗi bài: 900-1.600 chữ, ít nhất 2 nguồn uy tín (Bộ Y tế, NHS, NID
 ## Phụ nữ, mang thai và sau sinh (phu-nu-mang-thai)
 - [x] Vì sao bà bầu dễ bị trĩ -> vi-sao-ba-bau-de-bi-tri
 - [x] Bị trĩ khi mang thai: chăm sóc an toàn -> tri-khi-mang-thai-cham-soc-an-toan
-- [ ] Trĩ sau sinh: bao lâu thì đỡ
+- [x] Trĩ sau sinh: bao lâu thì đỡ -> tri-sau-sinh-bao-lau-thi-do
 - [ ] Bị trĩ có sinh thường được không
 - [ ] Thuốc trĩ nào dùng được khi cho con bú (hỏi bác sĩ)
 - [ ] Táo bón sau sinh và cách phòng trĩ

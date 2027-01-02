@@ -666,3 +666,21 @@
 - [Quy tắc 2 tiếng: lượt chấm sát giờ vào không tính là giờ ra](facts/quy-tac-2-tieng-gio-ra-tren-may-cham-cong.md) - Lượt chấm dưới 2 tiếng sau giờ vào không tính là giờ ra; quên chấm về thì hiện thiếu giờ ra để HCNS xử lý.
 - [Công ngày 31/12 đã xoá, HCNS tự điền tay nếu cần](facts/cong-31-12-da-xoa-tu-dong.md) - 20 dòng công tự động ngày 31/12 đã xoá; app không tự tính lại ngày này.
 - [Máy chấm công thứ hai AYUD15044598 đã nối app, chưa duyệt](facts/may-cham-cong-044598-chua-duyet.md) - Máy AiFace mã 044598 đã nối app từ 02/01/2027 nhưng chưa duyệt; vị trí đặt chưa rõ.
+- [Chỉ Chủ, Quản lý và HCNS được đề xuất tuyển](facts/de-xuat-tuyen-chi-chu-quan-ly-hcns.md) - Lead và nhân viên thường chưa có chỗ đề xuất tuyển; chủ chọn giữ nguyên (02/01/2027)
+- [Nguyễn Lợi Trinh (MNV024) chuyển sang phòng Kho](facts/nguyen-loi-trinh-chuyen-sang-kho.md) - Chủ xác nhận 02/01/2027; công chuẩn có thể đổi từ 26 lên 27 (cần xác minh)
+- [Tôn Thị Hương chuyển sang bộ phận Tạp vụ](facts/ton-thi-huong-chuyen-bo-phan-tap-vu.md) - Chủ báo 02/01/2027; mã chấm công 84 giữ nguyên
+- [Thêm 4 nhân sự mới, mã chấm công 100 đến 103](facts/nhan-su-them-4-nguoi-ma-cc-100-103.md) - Trang, Hùng, Linh, Vũ thêm ngày 02/01/2027, chưa lấy mặt
+- [Tiền xe chi chỉ tính chuyến công ty thanh toán](facts/tien-xe-chi-chi-chuyen-cong-ty-thanh-toan.md) - Chủ chốt 02/01/2027: chuyến khách tự trả không tính vào tiền xe chi
+- [Chủ bảo bỏ mã hoá app tele, lớp lưu vẫn chưa gỡ](facts/bo-ma-hoa-app-tele.md) - 02/01/2027: máy chủ đọc thẳng phiếu tele; gỡ mã khi lưu chờ chủ quyết
+- [Khởi động lại app hồ sơ trên Bizfly gây lỗi 502 ngắn](facts/khoi-dong-lai-app-ho-so-bizfly-502.md) - Mỗi lần khởi động lại mất khoảng 25-30 giây; không phải máy chủ sập
+- [Sheet danh sách lấy mặt máy chấm công](facts/sheet-danh-sach-lay-mat-cham-cong.md) - Google Sheet có ô tích đã lấy mặt; 31/47 người tính đến 02/01/2027
+- [Nhân sự tích biên bản: bot báo HCNS in và up bản ký](facts/ky-luat-bao-hcns-in-va-ky.md) - Khi nhân sự tích xác nhận, bot báo trưởng HCNS Bùi Thị Dinh để in biên bản, cho ký và up bản ký
+- [Tin gửi nhân sự, ứng viên phải chủ duyệt trước](facts/duyet-truoc-khi-gui-tin-nhan-su.md) - Mọi tin thật gửi nhân sự hoặc ứng viên phải gửi bản thử cho chủ và chờ chủ duyệt
+- [Nút xác nhận cho nhân sự: bấm một lần là tích](facts/nut-xac-nhan-nhan-su-bam-mot-lan.md) - Nút xác nhận biên bản cho nhân sự phải bấm một lần, không hỏi lại
+- [Hồ sơ kỷ luật nằm trong hồ sơ từng nhân sự](facts/ho-so-ky-luat-trong-ho-so-nhan-su.md) - Hồ sơ kỷ luật gắn trong hồ sơ nhân sự, chỉ chủ và HCNS xem
+- [Máy chấm công telesale 044598 đã duyệt và đang kết nối](facts/may-cham-cong-044598-da-duyet.md) - Máy telesale 044598 đã duyệt, lên mạng riêng, chưa có lượt chấm qua mạng mới
+- [Đơn đi muộn, về sớm, quên chấm: Lead duyệt, nghỉ từ 2 ngày thêm quản lý](facts/don-di-muon-ve-som-duyet-hai-cap.md) - Đơn đi muộn, về sớm, quên chấm và nghỉ đến 1 ngày do Lead bộ phận duyệt; nghỉ từ 2 ngày Lead duyệt rồi chuyển quản lý.
+- [Mỗi tháng 3 lần đi muộn có đơn được miễn trừ tiền](facts/dem-di-muon-3-lan-mien-tru-thang.md) - Mỗi tháng 3 lần đi muộn hoặc về sớm có đơn đã duyệt được miễn tiền; từ lần thứ 4 hoặc mọi lần không đơn thì trừ theo mức trong Cài đặt lương.
+- [Bật báo lệch tên máy chấm công qua Telegram](facts/bat-bao-lech-ten-may-cham-cong.md) - Từ 02/01/2027 bot Telegram báo khi tên trên máy chấm công khác tên của ID đó trong app.
+- [Bản in biên bản: không ghi nội dung vi phạm, có số BB, không có link đầu chân trang](facts/ban-in-bien-ban-khong-noi-dung-co-ma.md) - Bản in biên bản cho nhân sự ký bỏ nội dung vi phạm, có số BB-năm-số thứ tự, và không in đường link ở đầu hay chân trang.
+- [Canh chấm công bằng wifi, không ép bật GPS](facts/cham-cong-canh-bang-wifi-khong-ep-gps.md) - Chủ chọn canh rời chỗ làm bằng wifi văn phòng, không bắt nhân sự bật vị trí vì riêng tư

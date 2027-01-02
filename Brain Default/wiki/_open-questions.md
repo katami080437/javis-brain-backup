@@ -80,3 +80,5 @@ Câu hỏi wiki chưa trả lời đủ. Format mỗi dòng:
 - [ ] (2026-12-31) [[Tái khám trong hồ sơ khách]]: mâu thuẫn với quan điểm mới - status: open
 
 - [ ] (2026-12-31) [[Ứng vật tư điều dưỡng theo lượt ca]]: đề xuất bổ sung từ chat 2026-12-31 (dedup) - status: open
+
+- [ ] (2027-01-02) [[Doanh thu theo tiền thực thu]]: mâu thuẫn với quan điểm mới - status: open

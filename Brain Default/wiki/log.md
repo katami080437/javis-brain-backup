@@ -336,3 +336,13 @@ Nhật ký thời gian (append-only). Mỗi entry: `## [YYYY-MM-DD] loại | ti�
 
 Đã tạo:
 - [[Doanh thu theo tiền thực thu]]
+
+## [2027-01-02] ingest | tự học từ chat
+
+Đã tạo:
+- [[Biên bản nhắc nhở nội bộ qua bot]]
+
+## [2027-01-02] ingest | tự học từ chat
+
+Đã tạo:
+- [[Hồ sơ kỷ luật theo từng nhân sự]]
