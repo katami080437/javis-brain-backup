@@ -1434,5 +1434,49 @@
     "lam_sang": false,
     "rong": 960,
     "cao": 640
+  },
+  "co-sang-chau-nu-nhin-tu-duoi-openstax": {
+    "title": "File:1115 Muscles of the Pelvic Floor.jpg",
+    "tac_gia": "OpenStax",
+    "giay_phep": "CC BY 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by/4.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:1115_Muscles_of_the_Pelvic_Floor.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 874
+  },
+  "co-sang-chau-nu-nhin-ngang-blausen": {
+    "title": "File:Pelvic Muscles (Female Side).png",
+    "tac_gia": "BruceBlaus",
+    "giay_phep": "CC BY-SA 4.0",
+    "link_giay_phep": "https://creativecommons.org/licenses/by-sa/4.0",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Pelvic_Muscles_(Female_Side).png",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": false,
+    "rong": 1200,
+    "cao": 1200
+  },
+  "sieu-am-tach-co-thang-bung": {
+    "title": "File:Ultrasonography of diastasis recti - Annotated.jpg",
+    "tac_gia": "Mikael Häggström, M.D. Author info - Reusing images- Conflicts of interest: None Mikael Häggström, M.D.Consent note: Written informed consent was obtained from the individual, including online publication.",
+    "giay_phep": "CC0",
+    "link_giay_phep": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Ultrasonography_of_diastasis_recti_-_Annotated.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": true,
+    "rong": 1200,
+    "cao": 448
+  },
+  "bung-sau-sinh-tach-co-thang-bung": {
+    "title": "File:Diastasis recti.jpg",
+    "tac_gia": "Gmralf",
+    "giay_phep": "CC0",
+    "link_giay_phep": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "trang_commons": "https://commons.wikimedia.org/wiki/File:Diastasis_recti.jpg",
+    "nguon_ten": "Wikimedia Commons",
+    "lam_sang": true,
+    "rong": 932,
+    "cao": 520
   }
 }

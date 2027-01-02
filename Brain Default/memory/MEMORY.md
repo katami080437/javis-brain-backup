@@ -663,3 +663,6 @@
 - [Kích nhân viên nghỉ khỏi nhóm nhưng giữ nguyên tin đã gửi](facts/kich-nhan-vien-nghi-giu-nguyen-tin-nhom.md) - Chủ chọn giữ tin của người nghỉ trong nhóm, không xoá sạch
 - [App media đọc Drive bằng tài khoản dịch vụ, chỉ đọc](facts/media-drive-tai-khoan-dich-vu-chi-doc.md) - Nối Drive bằng khoá tài khoản dịch vụ media-app, chỉ xem thư mục được chia sẻ
 - [Email tuyển dụng tự động gửi từ Gmail công ty](facts/tuyen-dung-email-tu-dong-gmail-cong-ty.md) - Chủ đồng ý để app gửi lịch phỏng vấn, thư mời và nhắc đi làm qua Gmail công ty
+- [Quy tắc 2 tiếng: lượt chấm sát giờ vào không tính là giờ ra](facts/quy-tac-2-tieng-gio-ra-tren-may-cham-cong.md) - Lượt chấm dưới 2 tiếng sau giờ vào không tính là giờ ra; quên chấm về thì hiện thiếu giờ ra để HCNS xử lý.
+- [Công ngày 31/12 đã xoá, HCNS tự điền tay nếu cần](facts/cong-31-12-da-xoa-tu-dong.md) - 20 dòng công tự động ngày 31/12 đã xoá; app không tự tính lại ngày này.
+- [Máy chấm công thứ hai AYUD15044598 đã nối app, chưa duyệt](facts/may-cham-cong-044598-chua-duyet.md) - Máy AiFace mã 044598 đã nối app từ 02/01/2027 nhưng chưa duyệt; vị trí đặt chưa rõ.
